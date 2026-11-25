@@ -137,7 +137,7 @@ router.post('/finance/invoices', _auth, async (req, res) => {
         if (!title) return res.status(400).json({ ok: false, error: 'title required' });
         if (amount == null) return res.status(400).json({ ok: false, error: 'amount required' });
         const { data, error } = await sb().from('apex_invoices')
-            .insert({ title, amount: Number(amount), client_name: client_name || null, due_date: due_date || null, status: status || 'draft', notes: notes || null })
+            .insert({ human_id: req.identity?.humanId, title, amount: Number(amount), client_name: client_name || null, due_date: due_date || null, status: status || 'draft', notes: notes || null })
             .select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, invoice: data });
@@ -168,7 +168,7 @@ router.post('/finance/subscriptions', _auth, async (req, res) => {
         const { name, amount, billing_cycle, category, active, next_billing_date } = req.body || {};
         if (!name) return res.status(400).json({ ok: false, error: 'name required' });
         const { data, error } = await sb().from('apex_subscriptions')
-            .insert({ name, amount: amount != null ? Number(amount) : null, billing_cycle: billing_cycle || 'monthly', category: category || null, active: active !== false, next_billing_date: next_billing_date || null })
+            .insert({ human_id: req.identity?.humanId, name, amount: amount != null ? Number(amount) : null, billing_cycle: billing_cycle || 'monthly', category: category || null, active: active !== false, next_billing_date: next_billing_date || null })
             .select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, subscription: data });
@@ -200,7 +200,7 @@ router.post('/finance/investments', _auth, async (req, res) => {
         const { name, type, amount, current_value, platform, notes } = req.body || {};
         if (!name) return res.status(400).json({ ok: false, error: 'name required' });
         const { data, error } = await sb().from('apex_investments')
-            .insert({ name, type: type || null, amount: amount != null ? Number(amount) : null, current_value: current_value != null ? Number(current_value) : null, platform: platform || null, notes: notes || null })
+            .insert({ human_id: req.identity?.humanId, name, type: type || null, amount: amount != null ? Number(amount) : null, current_value: current_value != null ? Number(current_value) : null, platform: platform || null, notes: notes || null })
             .select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, investment: data });
