@@ -2,7 +2,7 @@
 const router = require('express').Router();
 const fs = require('fs');
 const path = require('path');
-const { requireAppAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireMasterSession } = require('../../lib/middleware');
 
 const LAYOUT_FILE = path.join(__dirname, '../../..', 'layout.json');
 
@@ -26,7 +26,7 @@ router.get('/load-layout', requireAppAccess, (req, res) => {
     }
 });
 
-router.post('/save-layout', requireAppAccess, (req, res) => {
+router.post('/save-layout', requireAppAccess, requireMasterSession, (req, res) => {
     try {
         const html = req.body?.html || "";
         const css = req.body?.css || "";

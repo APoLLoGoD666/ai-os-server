@@ -1,25 +1,19 @@
 'use strict';
 const router = require('express').Router();
-const { createClient } = require('@supabase/supabase-js');
+const { getSupabaseClient } = require('../lib/clients');
 const _auth = require('../lib/app-auth');
 
-// Singleton Supabase client
-const _sbClient = (() => {
-    let c;
-    return () => {
-        if (!c) c = createClient(
-            process.env.SUPABASE_URL,
-            process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY
-        );
-        return c;
-    };
-})();
-function sb() { return _sbClient(); }
+const sb = getSupabaseClient;
+
+function _scope(q, req) {
+    const hid = req.identity?.humanId || null;
+    return hid ? q.or(`human_id.eq.${hid},human_id.is.null`) : q;
+}
 
 // ── Habits ─────────────────────────────────────────────────────────────────────
 router.get('/habits', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_habits').select('*').order('habit_name', { ascending: true }).limit(200);
+        const { data, error } = await _scope(sb().from('apex_habits').select('*').order('habit_name', { ascending: true }).limit(200), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, habits: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -59,7 +53,7 @@ router.post('/habits/log', _auth, async (req, res) => {
 router.get('/psychology/crisis-check', _auth, async (req, res) => {
     try {
         const ago = new Date(Date.now() - 7 * 86400000).toISOString();
-        const { data, error } = await sb().from('apex_journal_entries').select('mood_score,sentiment_score').gte('created_at', ago).limit(500);
+        const { data, error } = await _scope(sb().from('apex_journal_entries').select('mood_score,sentiment_score').gte('created_at', ago).limit(500), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         if (!data || !data.length) return res.json({ ok: true, flagged: false, message: 'No recent entries' });
         const avg = data.reduce((s, e) => s + (e.mood_score || 5), 0) / data.length;
@@ -71,7 +65,7 @@ router.get('/psychology/crisis-check', _auth, async (req, res) => {
 router.get('/life/journal/entries', _auth, async (req, res) => {
     try {
         const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-        const { data, error } = await sb().from('apex_journal_entries').select('id,entry_text,sentiment_score,mood_score,created_at').order('created_at', { ascending: false }).limit(limit);
+        const { data, error } = await _scope(sb().from('apex_journal_entries').select('id,entry_text,sentiment_score,mood_score,created_at').order('created_at', { ascending: false }).limit(limit), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, entries: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -80,14 +74,15 @@ router.post('/life/journal/entries', _auth, async (req, res) => {
     const { entry_text, sentiment_score, mood_score } = req.body || {};
     if (!entry_text?.trim()) return res.status(400).json({ ok: false, error: 'entry_text required' });
     try {
-        const { data, error } = await sb().from('apex_journal_entries').insert({ entry_text: entry_text.trim(), sentiment_score: sentiment_score || null, mood_score: mood_score || null }).select().single();
+        const _hid = req.identity?.humanId || null;
+        const { data, error } = await sb().from('apex_journal_entries').insert({ entry_text: entry_text.trim(), sentiment_score: sentiment_score || null, mood_score: mood_score || null, human_id: _hid }).select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, entry: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/habits', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_habits').select('*').order('habit_name', { ascending: true }).limit(200);
+        const { data, error } = await _scope(sb().from('apex_habits').select('*').order('habit_name', { ascending: true }).limit(200), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, habits: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -95,7 +90,7 @@ router.get('/life/habits', _auth, async (req, res) => {
 router.get('/life/psychology/crisis-check', _auth, async (req, res) => {
     try {
         const ago = new Date(Date.now() - 7 * 86400000).toISOString();
-        const { data, error } = await sb().from('apex_journal_entries').select('mood_score,sentiment_score').gte('created_at', ago).limit(500);
+        const { data, error } = await _scope(sb().from('apex_journal_entries').select('mood_score,sentiment_score').gte('created_at', ago).limit(500), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         if (!data?.length) return res.json({ ok: true, flagged: false });
         const avg = data.reduce((s, e) => s + (e.mood_score || 5), 0) / data.length;
@@ -104,7 +99,7 @@ router.get('/life/psychology/crisis-check', _auth, async (req, res) => {
 });
 router.get('/life/spiritual/sessions', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_spiritual_sessions').select('*').order('created_at', { ascending: false }).limit(20);
+        const { data, error } = await _scope(sb().from('apex_spiritual_sessions').select('*').order('created_at', { ascending: false }).limit(20), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, sessions: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -115,28 +110,29 @@ router.post('/life/spiritual/log', _auth, async (req, res) => {
     if (duration_minutes !== undefined && duration_minutes !== null && isNaN(Number(duration_minutes)))
         return res.status(400).json({ ok: false, error: 'duration_minutes must be a number' });
     try {
-        const { data, error } = await sb().from('apex_spiritual_sessions').insert({ practice_type, duration_minutes: duration_minutes != null ? Number(duration_minutes) : null, notes: notes || null }).select().single();
+        const _hid = req.identity?.humanId || null;
+        const { data, error } = await sb().from('apex_spiritual_sessions').insert({ practice_type, duration_minutes: duration_minutes != null ? Number(duration_minutes) : null, notes: notes || null, human_id: _hid }).select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, session: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/university/modules', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_university_modules').select('*').order('name', { ascending: true }).limit(100);
+        const { data, error } = await _scope(sb().from('apex_university_modules').select('*').order('name', { ascending: true }).limit(100), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, modules: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/university/assignments', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_university_assignments').select('*').order('due_date', { ascending: true }).limit(100);
+        const { data, error } = await _scope(sb().from('apex_university_assignments').select('*').order('due_date', { ascending: true }).limit(100), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, assignments: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/university/flashcards', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_university_flashcards').select('id,front,back,module_id,next_review_at').lte('next_review_at', new Date().toISOString()).order('next_review_at', { ascending: true }).limit(50);
+        const { data, error } = await _scope(sb().from('apex_university_flashcards').select('id,front,back,module_id,next_review_at').lte('next_review_at', new Date().toISOString()).order('next_review_at', { ascending: true }).limit(50), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, flashcards: data || [], due: (data || []).length });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -148,22 +144,27 @@ router.post('/life/university/flashcards/:id/review', _auth, async (req, res) =>
         const daysMap = { 1: 1, 2: 3, 3: 7 };
         const days = daysMap[ease] || 3;
         const next = new Date(Date.now() + days * 86400000).toISOString();
-        const { error } = await sb().from('apex_university_flashcards').update({ next_review_at: next }).eq('id', id);
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        let q = sb().from('apex_university_flashcards').update({ next_review_at: next }).eq('id', id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, next_review_at: next });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/university/sessions', _auth, async (req, res) => {
     try {
         const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-        const { data, error } = await sb().from('apex_university_sessions').select('*').order('created_at', { ascending: false }).limit(limit);
+        const { data, error } = await _scope(sb().from('apex_university_sessions').select('*').order('created_at', { ascending: false }).limit(limit), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, sessions: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 router.get('/life/university/reading-list', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_reading_list').select('*').order('created_at', { ascending: false }).limit(100);
+        const { data, error } = await _scope(sb().from('apex_reading_list').select('*').order('created_at', { ascending: false }).limit(100), req);
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, books: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -172,9 +173,13 @@ router.get('/life/university/reading-list', _auth, async (req, res) => {
 router.patch('/university/assignments/:id/complete', _auth, async (req, res) => {
     try {
         const { completed = true } = req.body || {};
-        const { data, error } = await sb().from('apex_university_assignments')
-            .update({ completed: !!completed }).eq('id', req.params.id).select().single();
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        let q = sb().from('apex_university_assignments').update({ completed: !!completed }).eq('id', req.params.id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, assignment: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

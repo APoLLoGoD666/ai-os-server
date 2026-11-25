@@ -1,6 +1,6 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireMasterSession } = require('../../lib/middleware');
 const sbAdmin = require('../../lib/clients').getSupabaseClient();
 
 router.post('/api/browser/aria-snapshot', requireAppAccess, async (req, res) => {
@@ -63,7 +63,7 @@ router.post('/api/browser/drag', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/browser/eval', requireAppAccess, async (req, res) => {
+router.post('/api/browser/eval', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { url, script, allowDangerous } = req.body;
         if (!url || !script) return res.status(400).json({ ok: false, error: 'url and script required' });
@@ -113,7 +113,7 @@ router.post('/api/browser/mock', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/browser/cookies', requireAppAccess, async (req, res) => {
+router.post('/api/browser/cookies', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { url, action, cookies } = req.body;
         if (!url || !action) return res.status(400).json({ ok: false, error: 'url and action required' });
@@ -166,7 +166,7 @@ router.post('/api/browser/research', requireAppAccess, async (req, res) => {
     });
 });
 
-router.post('/api/browser/fill-form', requireAppAccess, async (req, res) => {
+router.post('/api/browser/fill-form', requireAppAccess, requireMasterSession, async (req, res) => {
     const { url, fields, submitSelector } = req.body || {};
     if (!url || !fields) return res.status(400).json({
         ok: false, error: 'url and fields required'
@@ -246,7 +246,7 @@ router.post('/api/browser/monitor', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/browser/discover-api', requireAppAccess, async (req, res) => {
+router.post('/api/browser/discover-api', requireAppAccess, requireMasterSession, async (req, res) => {
     const { url, waitMs, interactions, sessionKey } = req.body || {};
     if (!url) return res.status(400).json({ ok: false, error: 'url required' });
     try {
@@ -255,7 +255,7 @@ router.post('/api/browser/discover-api', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/browser/batch-form', requireAppAccess, async (req, res) => {
+router.post('/api/browser/batch-form', requireAppAccess, requireMasterSession, async (req, res) => {
     const { submissions, delayMs, sessionKey } = req.body || {};
     if (!Array.isArray(submissions) || !submissions.length)
         return res.status(400).json({ ok: false, error: 'submissions[] required' });

@@ -69,10 +69,13 @@ router.get('/finance/balance', _auth, async (req, res) => {
 
 router.get('/finance/net-worth', _auth, async (req, res) => {
     try {
-        const { data, error } = await sb().from('apex_net_worth_snapshot')
+        const _hid = req.identity?.humanId || null;
+        let q = sb().from('apex_net_worth_snapshot')
             .select('assets_gbp,net_worth_gbp,snapped_at')
             .order('snapped_at', { ascending: false })
             .limit(1);
+        if (_hid) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q;
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, snapshot: data?.[0] || null });
     } catch(e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -143,13 +146,19 @@ router.post('/finance/invoices', _auth, async (req, res) => {
 
 router.patch('/finance/invoices/:id', _auth, async (req, res) => {
     try {
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        if (!_hid && !isMaster) return res.status(403).json({ ok: false, error: 'identity required' });
         const allowed = ['status', 'amount', 'due_date', 'client_name', 'notes'];
         const patch = {};
         for (const k of allowed) if (req.body?.[k] !== undefined) patch[k] = req.body[k];
         if (!Object.keys(patch).length) return res.status(400).json({ ok: false, error: 'no fields to update' });
         if (patch.amount) patch.amount = Number(patch.amount);
-        const { data, error } = await sb().from('apex_invoices').update(patch).eq('id', req.params.id).select().single();
+        let q = sb().from('apex_invoices').update(patch).eq('id', req.params.id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, invoice: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -168,14 +177,20 @@ router.post('/finance/subscriptions', _auth, async (req, res) => {
 
 router.patch('/finance/subscriptions/:id', _auth, async (req, res) => {
     try {
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        if (!_hid && !isMaster) return res.status(403).json({ ok: false, error: 'identity required' });
         const allowed = ['name', 'amount', 'active', 'next_billing_date', 'category', 'billing_cycle'];
         const patch = {};
         for (const k of allowed) if (req.body?.[k] !== undefined) patch[k] = req.body[k];
         if (!Object.keys(patch).length) return res.status(400).json({ ok: false, error: 'no fields to update' });
         if (patch.amount) patch.amount = Number(patch.amount);
         if (patch.active !== undefined) patch.active = !!patch.active;
-        const { data, error } = await sb().from('apex_subscriptions').update(patch).eq('id', req.params.id).select().single();
+        let q = sb().from('apex_subscriptions').update(patch).eq('id', req.params.id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, subscription: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -194,14 +209,20 @@ router.post('/finance/investments', _auth, async (req, res) => {
 
 router.patch('/finance/investments/:id', _auth, async (req, res) => {
     try {
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        if (!_hid && !isMaster) return res.status(403).json({ ok: false, error: 'identity required' });
         const allowed = ['name', 'type', 'amount', 'current_value', 'platform', 'notes'];
         const patch = {};
         for (const k of allowed) if (req.body?.[k] !== undefined) patch[k] = req.body[k];
         if (!Object.keys(patch).length) return res.status(400).json({ ok: false, error: 'no fields to update' });
         if (patch.amount) patch.amount = Number(patch.amount);
         if (patch.current_value) patch.current_value = Number(patch.current_value);
-        const { data, error } = await sb().from('apex_investments').update(patch).eq('id', req.params.id).select().single();
+        let q = sb().from('apex_investments').update(patch).eq('id', req.params.id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, investment: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

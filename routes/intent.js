@@ -4,11 +4,8 @@
 // Parses intent with Claude, executes matched action against Supabase, returns result + reply.
 
 const router = require('express').Router();
-const { createClient } = require('@supabase/supabase-js');
+const { getSupabaseClient } = require('../lib/clients');
 const _auth = require('../lib/app-auth');
-
-const _sbClient = (() => { let c; return () => { if (!c) c = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY); return c; }; })();
-function sb() { return _sbClient(); }
 
 const _today     = () => new Date().toISOString().split('T')[0];
 const _yesterday = () => new Date(Date.now() - 86400000).toISOString().split('T')[0];
@@ -43,8 +40,8 @@ async function _parseIntent(text) {
     return JSON.parse(raw);
 }
 
-async function _execute(intent, params) {
-    const client = sb();
+async function _execute(intent, params, _hid) {
+    const client = getSupabaseClient();
     switch (intent) {
 
         case 'log_workout': {
@@ -53,6 +50,7 @@ async function _execute(intent, params) {
                 duration_minutes: params.duration_minutes != null ? Number(params.duration_minutes) : null,
                 notes:            params.notes || null,
                 workout_date:     params.workout_date || _today(),
+                human_id:         _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -66,6 +64,7 @@ async function _execute(intent, params) {
                 carbs_g:   params.carbs_g   != null ? Number(params.carbs_g)   : null,
                 fat_g:     params.fat_g     != null ? Number(params.fat_g)     : null,
                 log_date:  params.log_date  || _today(),
+                human_id:  _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -78,6 +77,7 @@ async function _execute(intent, params) {
                 hours:         Number(params.hours),
                 quality_score: params.quality_score != null ? Number(params.quality_score) : null,
                 notes:         params.notes || null,
+                human_id:      _hid,
             }, { onConflict: 'date' }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -86,8 +86,9 @@ async function _execute(intent, params) {
         case 'log_mood': {
             if (params.score == null) throw new Error('score required');
             const { data, error } = await client.from('apex_mood_log').upsert({
-                date:  params.date || _today(),
-                score: Number(params.score),
+                date:     params.date || _today(),
+                score:    Number(params.score),
+                human_id: _hid,
             }, { onConflict: 'date' }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -98,6 +99,7 @@ async function _execute(intent, params) {
             const { data, error } = await client.from('apex_journal_entries').insert({
                 entry_text: params.entry_text,
                 mood_score: params.mood_score != null ? Number(params.mood_score) : null,
+                human_id:   _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -108,6 +110,7 @@ async function _execute(intent, params) {
                 type:       params.type || 'Meditation',
                 duration_m: params.duration_m != null ? Number(params.duration_m) : null,
                 notes:      params.notes || null,
+                human_id:   _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -121,6 +124,7 @@ async function _execute(intent, params) {
                 client_name: params.client_name || null,
                 due_date:    params.due_date    || null,
                 status:      params.status      || 'draft',
+                human_id:    _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -136,6 +140,7 @@ async function _execute(intent, params) {
                 all_day:    !params.start_time,
                 location:   params.location   || null,
                 status:     'confirmed',
+                human_id:   _hid,
             }).select().single();
             if (error) throw new Error(error.message);
             return data;
@@ -199,9 +204,10 @@ router.post('/intent/dispatch', _auth, async (req, res) => {
             return res.json({ ok: true, intent: 'unknown', result: null, reply: reply || "I couldn't understand that. Try: 'log a 5k run', 'add journal entry', 'create invoice for £500 for Client X'." });
         }
 
+        const _hid = req.identity?.humanId || null;
         let result;
         try {
-            result = await _execute(intent, params);
+            result = await _execute(intent, params, _hid);
         } catch (e) {
             return res.status(422).json({ ok: false, intent, error: e.message, params });
         }

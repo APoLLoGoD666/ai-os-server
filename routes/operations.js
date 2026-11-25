@@ -2,6 +2,7 @@
 const router = require('express').Router();
 const { createClient } = require('@supabase/supabase-js');
 const _auth = require('../lib/app-auth');
+const { requireMasterSession } = require('../lib/middleware');
 const counter = require('../lib/counter');
 
 const _sbClient = (() => { let c; return () => { if (!c) c = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY); return c; }; })();
@@ -227,7 +228,7 @@ router.get('/operations/proposals', _auth, async (req, res) => {
 // ── Migration runner ──────────────────────────────────────────────────────────
 // POST /api/operations/migrations/run — apply one migration file by number
 // Requires DATABASE_URL in Render env vars.
-router.post('/operations/migrations/run', _auth, async (req, res) => {
+router.post('/operations/migrations/run', _auth, requireMasterSession, async (req, res) => {
     const { migration } = req.body || {};
     if (!migration) return res.status(400).json({ ok: false, error: 'migration number required (e.g. "042")' });
 

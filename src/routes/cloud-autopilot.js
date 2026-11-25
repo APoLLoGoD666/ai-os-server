@@ -1,6 +1,6 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireMasterSession } = require('../../lib/middleware');
 const { previewCloudAutopilot, applyLatestCloudProposal } = require('../../agent-system/cloud_autopilot');
 
 router.post('/cloud-autopilot/preview', requireAppAccess, async (req, res) => {
@@ -28,7 +28,7 @@ router.post('/cloud-autopilot/preview', requireAppAccess, async (req, res) => {
     }
 });
 
-router.post('/cloud-autopilot/apply', requireAppAccess, async (req, res) => {
+router.post('/cloud-autopilot/apply', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const result = await applyLatestCloudProposal();
         return res.status(200).json({

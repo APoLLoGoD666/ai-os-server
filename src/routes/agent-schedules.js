@@ -1,6 +1,6 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess, requireCronAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireCronAccess, requireMasterSession } = require('../../lib/middleware');
 const { pgListAgentSchedules } = require('../../lib/supabase-helpers');
 const { runDueSchedules, formatScheduleRunSummary } = require('../../lib/agent-task-cycle');
 const sbAdmin = require('../../lib/clients').getSupabaseClient();
@@ -22,7 +22,7 @@ router.get('/agent-schedules', requireAppAccess, async (req, res) => {
     }
 });
 
-router.post('/run-schedules-now', requireAppAccess, async (req, res) => {
+router.post('/run-schedules-now', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const scheduleRun = await runDueSchedules();
         return res.status(200).json({

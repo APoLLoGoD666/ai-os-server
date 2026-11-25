@@ -2,10 +2,10 @@
 const router    = require('express').Router();
 const https     = require('https');
 const http      = require('http');
+const dns       = require('dns').promises;
 const { URL }   = require('url');
-const _auth     = require('../lib/app-auth');
+const { requireAppAccess, requireMasterSession } = require('../lib/middleware');
 const { getSupabaseClient } = require('../lib/clients');
-const fs        = require('fs');
 const path      = require('path');
 const pdfParse  = require('pdf-parse');
 const JSZip     = require('jszip');
@@ -14,6 +14,96 @@ const _runtime  = require('../lib/models/runtime');
 const { pgLoadMemory } = require('../lib/supabase-helpers');
 
 const sb = getSupabaseClient;
+
+// ── Moodle trust policy ───────────────────────────────────────────────────────
+// Production origin is a security constant — not a configuration value.
+// All outbound Moodle requests and every redirect are validated against this pin.
+const _APPROVED_HOSTNAME  = 'moodle.bcu.ac.uk';
+const _APPROVED_ORIGIN    = `https://${_APPROVED_HOSTNAME}`;
+const _DEV_MODE           = process.env.NODE_ENV === 'development';
+// Only these literal hostnames are permitted over HTTP in development mode.
+const _DEV_LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+const _PROHIBITED_V4 = [
+    /^127\./,                                     // loopback
+    /^10\./,                                      // RFC-1918
+    /^172\.(1[6-9]|2\d|3[01])\./,                // RFC-1918
+    /^192\.168\./,                                // RFC-1918
+    /^169\.254\./,                                // link-local
+    /^0\./,                                       // unspecified
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./,  // shared RFC-6598
+    /^2(2[4-9]|3\d|4\d|5[0-5])\./,                  // multicast/broadcast/reserved 224-255
+];
+const _PROHIBITED_V6 = [
+    /^::1$/i,               // loopback
+    /^fe[89ab][0-9a-f]*:/i, // link-local fe80::/10
+    /^fc[0-9a-f]{2}:/i,     // ULA fc00::/7
+    /^fd[0-9a-f]{2}:/i,     // ULA fd00::/7
+    /^ff/i,                 // multicast
+    /^::ffff:/i,            // IPv4-mapped IPv6
+    /^::/,                  // unspecified (catches :: and ::1)
+    /^2001:db8:/i,          // documentation
+];
+
+function _isProhibitedIp(addr) {
+    const v4mapped = addr.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+    if (v4mapped) return _PROHIBITED_V4.some(re => re.test(v4mapped[1]));
+    if (addr.includes(':')) return _PROHIBITED_V6.some(re => re.test(addr));
+    return _PROHIBITED_V4.some(re => re.test(addr));
+}
+
+/**
+ * Validates that a URL string targets the approved Moodle origin.
+ * Returns null on success, or a sanitised reason string on failure.
+ * Never leaks secrets or raw URL values in the returned string.
+ */
+function _validateMoodleOrigin(urlStr) {
+    let parsed;
+    try { parsed = new URL(String(urlStr)); } catch (_) { return 'malformed URL'; }
+    if (parsed.username || parsed.password) return 'URL credentials not permitted';
+
+    if (_DEV_MODE && _DEV_LOOPBACK_HOSTS.has(parsed.hostname)) {
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'unsupported protocol';
+        return null;
+    }
+    if (parsed.protocol !== 'https:')          return 'HTTPS required';
+    if (parsed.hostname !== _APPROVED_HOSTNAME) return 'hostname not approved';
+    if (parsed.port !== '')                    return 'non-default port not permitted';
+    return null;
+}
+
+/**
+ * Resolves the effective Moodle base URL.
+ * In production this is always _APPROVED_ORIGIN unless MOODLE_URL explicitly
+ * contains that same origin. Throws a sanitised error if configuration conflicts.
+ */
+function _getMoodleBase() {
+    const configured = (process.env.MOODLE_URL || '').replace(/\/$/, '');
+    if (!configured) return _APPROVED_ORIGIN;
+    const err = _validateMoodleOrigin(configured);
+    if (err) throw new Error('Moodle origin configuration rejected: ' + err);
+    return configured;
+}
+
+/**
+ * Pre-resolves hostname via DNS and checks for prohibited address ranges.
+ * Defense-in-depth against SSRF. Primary protection is the approved-hostname
+ * pin in _validateMoodleOrigin. DNS TOCTOU race cannot be eliminated with the
+ * built-in http/https client; this check catches direct IP literals and
+ * adds a best-effort layer for DNS hijacking.
+ */
+async function _checkHostNotProhibited(hostname) {
+    const bare = hostname.replace(/^\[|\]$/g, '');
+    if (_isProhibitedIp(bare)) return 'prohibited IP literal';
+    if (_DEV_MODE) return null; // loopback already permitted explicitly in dev
+    try {
+        const { address } = await dns.lookup(hostname);
+        if (_isProhibitedIp(address)) return 'DNS resolves to prohibited range';
+    } catch (_) {
+        return 'DNS resolution failed';
+    }
+    return null;
+}
 
 // ── Token persistence via documents table (survives Render restarts) ─────────
 async function _moodleSaveToken(token, url) {
@@ -34,13 +124,12 @@ async function _moodleLoadToken() {
 // Load token from DB on cold start (non-blocking)
 let _moodleBootDone = false;
 async function _moodleEnsureToken() {
-    if (process.env.MOODLE_TOKEN && process.env.MOODLE_URL) return;
+    if (process.env.MOODLE_TOKEN) return;
     if (_moodleBootDone) return;
     _moodleBootDone = true;
     const saved = await _moodleLoadToken();
     if (saved?.token && !process.env.MOODLE_TOKEN) process.env.MOODLE_TOKEN = saved.token;
-    if (saved?.url && !process.env.MOODLE_URL) process.env.MOODLE_URL = saved.url;
-    if (!process.env.MOODLE_URL) process.env.MOODLE_URL = 'https://moodle.bcu.ac.uk';
+    // DB-saved URL is intentionally not trusted — origin is pinned to _APPROVED_ORIGIN
 }
 _moodleEnsureToken().catch(() => {});
 
@@ -48,9 +137,10 @@ _moodleEnsureToken().catch(() => {});
 async function moodleCall(wsfunction, params = {}) {
     await _moodleEnsureToken();
     return new Promise((resolve, reject) => {
-        const base  = (process.env.MOODLE_URL || '').replace(/\/$/, '');
+        let base;
+        try { base = _getMoodleBase(); } catch (e) { return reject(new Error('Moodle integration unavailable')); }
         const token = process.env.MOODLE_TOKEN || '';
-        if (!base || !token) return reject(new Error('MOODLE_URL and MOODLE_TOKEN env vars required'));
+        if (!token) return reject(new Error('MOODLE_TOKEN not configured'));
 
         const qs = new URLSearchParams({ wstoken: token, moodlewsrestformat: 'json', wsfunction, ...params });
         const rawUrl = `${base}/webservice/rest/server.php?${qs}`;
@@ -71,37 +161,27 @@ async function moodleCall(wsfunction, params = {}) {
     });
 }
 
-// ── POST /api/moodle/set-token — directly set a known token ─────────────────
-router.post('/moodle/set-token', _auth, async (req, res) => {
+// ── POST /api/moodle/set-token — master only — directly set a known token ────
+router.post('/moodle/set-token', requireAppAccess, requireMasterSession, async (req, res) => {
     const { token } = req.body || {};
     if (!token || typeof token !== 'string' || token.length < 10)
         return res.status(400).json({ ok: false, error: 'token required' });
 
-    if (!process.env.MOODLE_URL) process.env.MOODLE_URL = 'https://moodle.bcu.ac.uk';
     process.env.MOODLE_TOKEN = token.trim();
-    await _moodleSaveToken(token.trim(), process.env.MOODLE_URL);
-
-    const envPath = path.join(__dirname, '..', '.env');
-    try {
-        let envText = fs.readFileSync(envPath, 'utf8');
-        if (/^MOODLE_TOKEN=/m.test(envText)) {
-            envText = envText.replace(/^MOODLE_TOKEN=.*/m, `MOODLE_TOKEN=${token.trim()}`);
-        } else {
-            envText += `\nMOODLE_TOKEN=${token.trim()}\n`;
-        }
-        fs.writeFileSync(envPath, envText, 'utf8');
-    } catch (_) {}
-
+    await _moodleSaveToken(token.trim(), _APPROVED_ORIGIN);
     res.json({ ok: true, message: 'Moodle token saved. Integration is active.' });
 });
 
-// ── POST /api/moodle/authenticate — fetch token via username+password ────────
-router.post('/moodle/authenticate', _auth, async (req, res) => {
+// ── POST /api/moodle/authenticate — master only — fetch token via username+password
+router.post('/moodle/authenticate', requireAppAccess, requireMasterSession, async (req, res) => {
     const { username, password } = req.body || {};
     if (!username || !password)
         return res.status(400).json({ ok: false, error: 'username and password required' });
 
-    const base = (process.env.MOODLE_URL || 'https://moodle.bcu.ac.uk').replace(/\/$/, '');
+    let base;
+    try { base = _getMoodleBase(); } catch (_) {
+        return res.status(503).json({ ok: false, error: 'Moodle integration unavailable' });
+    }
     const qs = new URLSearchParams({ username, password, service: 'moodle_mobile_app' });
     const tokenUrl = `${base}/login/token.php?${qs}`;
 
@@ -121,29 +201,15 @@ router.post('/moodle/authenticate', _auth, async (req, res) => {
         if (data.error) return res.status(401).json({ ok: false, error: data.error });
         if (!data.token) return res.status(500).json({ ok: false, error: 'No token returned' });
 
-        // Hot-patch running process + persist to documents table (survives Render restarts)
         process.env.MOODLE_TOKEN = data.token;
-        process.env.MOODLE_URL   = base;
-        await _moodleSaveToken(data.token, base);
-
-        // Persist to .env file so it survives local restarts
-        const envPath = path.join(__dirname, '..', '.env');
-        try {
-            let envText = fs.readFileSync(envPath, 'utf8');
-            if (/^MOODLE_TOKEN=/m.test(envText)) {
-                envText = envText.replace(/^MOODLE_TOKEN=.*/m, `MOODLE_TOKEN=${data.token}`);
-            } else {
-                envText += `\nMOODLE_TOKEN=${data.token}\n`;
-            }
-            fs.writeFileSync(envPath, envText, 'utf8');
-        } catch (_) {}
+        await _moodleSaveToken(data.token, _APPROVED_ORIGIN);
 
         res.json({ ok: true, message: 'Moodle token saved. Integration is active.', token_preview: data.token.slice(0, 8) + '...' });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // ── GET /api/moodle/status — check connection ─────────────────────────────────
-router.get('/moodle/status', _auth, async (req, res) => {
+router.get('/moodle/status', requireAppAccess, async (req, res) => {
     try {
         const info = await moodleCall('core_webservice_get_site_info');
         res.json({ ok: true, site: info.sitename, user: info.fullname, moodle_version: info.release });
@@ -151,7 +217,7 @@ router.get('/moodle/status', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/courses — enrolled courses ────────────────────────────────
-router.get('/moodle/courses', _auth, async (req, res) => {
+router.get('/moodle/courses', requireAppAccess, async (req, res) => {
     try {
         const data = await moodleCall('core_course_get_enrolled_courses_by_timeline_classification', {
             classification: 'inprogress', limit: 20, offset: 0
@@ -168,7 +234,7 @@ router.get('/moodle/courses', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/assignments — upcoming assignments ────────────────────────
-router.get('/moodle/assignments', _auth, async (req, res) => {
+router.get('/moodle/assignments', requireAppAccess, async (req, res) => {
     try {
         // Get course IDs from DB first
         const { data: modules } = await sb().from('apex_university_modules').select('code,name').eq('current', true);
@@ -205,7 +271,7 @@ router.get('/moodle/assignments', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/deadlines — next 30 days ─────────────────────────────────
-router.get('/moodle/deadlines', _auth, async (req, res) => {
+router.get('/moodle/deadlines', requireAppAccess, async (req, res) => {
     try {
         const data = await moodleCall('core_calendar_get_calendar_upcoming_view');
         const events = (data.events || []).map(e => ({
@@ -221,7 +287,7 @@ router.get('/moodle/deadlines', _auth, async (req, res) => {
 });
 
 // ── POST /api/moodle/sync — pull courses + assignments into apex tables ───────
-router.post('/moodle/sync', _auth, async (req, res) => {
+router.post('/moodle/sync', requireAppAccess, async (req, res) => {
     try {
         // 1. Sync in-progress courses → update progress on apex_university_modules
         const courses = await moodleCall('core_course_get_enrolled_courses_by_timeline_classification', {
@@ -276,7 +342,7 @@ router.post('/moodle/sync', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/weekly-plan — course sections with study files ─────────
-router.get('/moodle/weekly-plan', _auth, async (req, res) => {
+router.get('/moodle/weekly-plan', requireAppAccess, async (req, res) => {
     try {
         const enrolled = await moodleCall('core_course_get_enrolled_courses_by_timeline_classification', {
             classification: 'inprogress', limit: 20, offset: 0
@@ -317,7 +383,7 @@ router.get('/moodle/weekly-plan', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/dashboard — full aggregated view for the uni page ─────────
-router.get('/moodle/dashboard', _auth, async (req, res) => {
+router.get('/moodle/dashboard', requireAppAccess, async (req, res) => {
     try {
         const enrolled = await moodleCall('core_course_get_enrolled_courses_by_timeline_classification', {
             classification: 'inprogress', limit: 20, offset: 0
@@ -530,16 +596,37 @@ router.get('/moodle/dashboard', _auth, async (req, res) => {
 function downloadBuffer(rawUrl) {
     return new Promise((resolve, reject) => {
         const token = process.env.MOODLE_TOKEN || '';
-        const separator = rawUrl.includes('?') ? '&' : '?';
-        const url = `${rawUrl}${separator}token=${token}`;
 
-        function doGet(target, redirects) {
+        async function doGet(target, redirects, isInitial) {
             if (redirects > 5) return reject(new Error('Too many redirects'));
-            const parsed = new URL(target);
+
+            // Validate origin before any network connection
+            const originErr = _validateMoodleOrigin(target);
+            if (originErr) return reject(new Error('Moodle download URL rejected'));
+
+            let parsed;
+            try { parsed = new URL(target); } catch (_) {
+                return reject(new Error('Moodle download URL malformed'));
+            }
+
+            // Defense-in-depth: check DNS-resolved address is not in a prohibited range
+            const addrErr = await _checkHostNotProhibited(parsed.hostname);
+            if (addrErr) return reject(new Error('Moodle download URL rejected'));
+
+            // Append token only to the initial request, never to redirect destinations
+            const requestUrl = isInitial
+                ? `${target}${target.includes('?') ? '&' : '?'}token=${token}`
+                : target;
+
             const lib = parsed.protocol === 'https:' ? https : http;
-            lib.get(target, { headers: { 'User-Agent': 'APEX-AI/1.0' } }, res => {
+            lib.get(requestUrl, { headers: { 'User-Agent': 'APEX-AI/1.0' } }, res => {
                 if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                    return doGet(res.headers.location, redirects + 1);
+                    let next;
+                    try { next = new URL(res.headers.location, target).href; } catch (_) {
+                        return reject(new Error('Redirect URL invalid'));
+                    }
+                    // Validate redirect before following — cross-origin redirects are rejected
+                    return doGet(next, redirects + 1, false).catch(reject);
                 }
                 if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
                 const chunks = [];
@@ -547,7 +634,7 @@ function downloadBuffer(rawUrl) {
                 res.on('end', () => resolve(Buffer.concat(chunks)));
             }).on('error', reject);
         }
-        doGet(url, 0);
+        doGet(rawUrl, 0, true).catch(reject);
     });
 }
 
@@ -612,7 +699,7 @@ function isStudyFile(filename) {
 }
 
 // ── GET /api/moodle/notes — list stored study notes ──────────────────────────
-router.get('/moodle/notes', _auth, async (req, res) => {
+router.get('/moodle/notes', requireAppAccess, async (req, res) => {
     try {
         const { data, error } = await sb().from('apex_documents')
             .select('id,name,doc_type,content,created_at,updated_at')
@@ -625,7 +712,7 @@ router.get('/moodle/notes', _auth, async (req, res) => {
 });
 
 // ── GET /api/moodle/files — list available files without scanning ─────────────
-router.get('/moodle/files', _auth, async (req, res) => {
+router.get('/moodle/files', requireAppAccess, async (req, res) => {
     try {
         const courses = await moodleCall('core_course_get_enrolled_courses_by_timeline_classification', {
             classification: 'inprogress', limit: 20, offset: 0
@@ -659,7 +746,7 @@ router.get('/moodle/files', _auth, async (req, res) => {
 
 // ── POST /api/moodle/scan-content — scan + AI-process module files ────────────
 // Body: { courseId? (number), module? (e.g. "FIN6034"), force? (re-scan existing) }
-router.post('/moodle/scan-content', _auth, async (req, res) => {
+router.post('/moodle/scan-content', requireAppAccess, async (req, res) => {
     const { courseId, module: moduleFilter, force = false } = req.body || {};
 
     try {
@@ -734,7 +821,7 @@ router.post('/moodle/scan-content', _auth, async (req, res) => {
 
 // ── POST /api/moodle/week-revision — AI revision report for a single week ────
 // Body: { moduleCode: "FIN6034", weekNum: 3 }
-router.post('/moodle/week-revision', _auth, async (req, res) => {
+router.post('/moodle/week-revision', requireAppAccess, async (req, res) => {
     const { moduleCode, weekNum } = req.body || {};
     if (!moduleCode || !weekNum) return res.status(400).json({ ok: false, error: 'moduleCode and weekNum required' });
 
@@ -845,7 +932,7 @@ ${combinedText.slice(0, 16000)}`,
 
 // ── POST /api/moodle/module-revision — full AI revision guide for a module ────
 // Body: { moduleCode: "FIN6034" }
-router.post('/moodle/module-revision', _auth, async (req, res) => {
+router.post('/moodle/module-revision', requireAppAccess, async (req, res) => {
     const { moduleCode } = req.body || {};
     if (!moduleCode) return res.status(400).json({ ok: false, error: 'moduleCode required' });
 
@@ -917,3 +1004,5 @@ ${combinedNotes.slice(0, 20000)}`,
 });
 
 module.exports = router;
+// Exported for regression testing only
+module.exports._test = { _validateMoodleOrigin, _isProhibitedIp, _getMoodleBase, _checkHostNotProhibited, _APPROVED_ORIGIN, _APPROVED_HOSTNAME };

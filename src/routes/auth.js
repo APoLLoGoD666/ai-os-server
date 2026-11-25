@@ -2,7 +2,7 @@
 const router = require('express').Router();
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { requireAppAccess, requireAuth, resolveIdentity, requireRole, parseCookies } = require('../../lib/middleware');
+const { requireAppAccess, requireMasterSession, parseCookies } = require('../../lib/middleware');
 const { pgSaveGmailToken } = require('../../lib/supabase-helpers');
 const { generateSecret, generateTOTP, verifyTOTP, generateQRUri } = require('../../lib/totp');
 
@@ -239,7 +239,7 @@ router.get('/auth/gmail/callback', requireAppAccess, async (req, res) => {
 // ── Phase 3b — TOTP routes ────────────────────────────────────────────────────
 
 // POST /api/auth/totp/setup — requireAuth, master only — generate secret + QR URI
-router.post('/api/auth/totp/setup', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.post('/api/auth/totp/setup', requireAppAccess, requireMasterSession, async (req, res) => {
     const sb = require('../../lib/clients').getSupabaseClient();
     const secret = generateSecret();
     const label  = `Apex (${req.identity.email || 'master'})`;
@@ -254,7 +254,7 @@ router.post('/api/auth/totp/setup', requireAuth, resolveIdentity, requireRole('m
 });
 
 // POST /api/auth/totp/confirm — requireAuth, master only — verify first code, mark enabled
-router.post('/api/auth/totp/confirm', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.post('/api/auth/totp/confirm', requireAppAccess, requireMasterSession, async (req, res) => {
     const { code } = req.body || {};
     if (!code) return res.status(400).json({ ok: false, reply: 'code required.' });
     const sb = require('../../lib/clients').getSupabaseClient();
@@ -315,7 +315,7 @@ router.post('/api/auth/totp/verify', async (req, res) => {
 
 // ── Phase 3d — Audit log endpoint ────────────────────────────────────────────
 // POST /api/auth/audit — master only — returns last 50 audit events
-router.get('/api/auth/audit', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.get('/api/auth/audit', requireAppAccess, requireMasterSession, async (req, res) => {
     const sb = require('../../lib/clients').getSupabaseClient();
     try {
         const { data, error } = await sb

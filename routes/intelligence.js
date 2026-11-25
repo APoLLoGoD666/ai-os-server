@@ -79,11 +79,15 @@ router.get('/intelligence/agent-runs', requireAppAccess, async (req, res) => {
 // Uses a capped recent window (last 1000 runs) to avoid full-table scans as history grows
 router.get('/intelligence/cost-summary', requireAppAccess, async (req, res) => {
     try {
-        const { data, error } = await _sbClient()
+        const identity = req.identity || {};
+        const isMaster = identity.role === 'master';
+        let q = _sbClient()
             .from('apex_agent_runs')
             .select('success,cost_usd,complexity,created_at')
             .order('created_at', { ascending: false })
             .limit(1000);
+        if (!isMaster) q = q.or(`human_id.eq.${identity.humanId},human_id.is.null`);
+        const { data, error } = await q;
         if (error) throw new Error(error.message);
         const total      = data.length;
         const succeeded  = data.filter(r => r.success).length;

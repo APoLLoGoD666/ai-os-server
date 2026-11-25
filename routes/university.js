@@ -21,7 +21,8 @@ router.get('/university/assignments', _auth, async (req, res) => {
 router.post('/university/assignments', _auth, async (req, res) => {
     try {
         const { module, title, description, due_date, submission_type, weight_pct } = req.body || {};
-        const { data, error } = await sb().from('apex_university_assignments').insert({ module, title, description, due_date, submission_type, weight_pct, completed: false }).select().single();
+        const _hid = req.identity?.humanId || null;
+        const { data, error } = await sb().from('apex_university_assignments').insert({ module, title, description, due_date, submission_type, weight_pct, completed: false, human_id: _hid }).select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, assignment: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -35,8 +36,13 @@ router.patch('/university/assignments/:id', _auth, async (req, res) => {
         if (completed !== undefined) update.completed = completed;
         if (grade !== undefined) update.grade = grade;
         if (notes !== undefined) update.notes = notes;
-        const { data, error } = await sb().from('apex_university_assignments').update(update).eq('id', id).select().single();
+        const _hid = req.identity?.humanId || null;
+        const isMaster = req.identity?.role === 'master';
+        let q = sb().from('apex_university_assignments').update(update).eq('id', id);
+        if (!isMaster) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q.select().maybeSingle();
         if (error) return res.status(500).json({ ok: false, error: error.message });
+        if (!data) return res.status(404).json({ ok: false, error: 'not found' });
         res.json({ ok: true, assignment: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -55,7 +61,8 @@ router.get('/university/modules', _auth, async (req, res) => {
 router.post('/university/modules', _auth, async (req, res) => {
     try {
         const { code, name, credits, year } = req.body || {};
-        const { data, error } = await sb().from('apex_university_modules').insert({ code, name, credits, year, current: true }).select().single();
+        const _hid = req.identity?.humanId || null;
+        const { data, error } = await sb().from('apex_university_modules').insert({ code, name, credits, year, current: true, human_id: _hid }).select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, module: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -64,7 +71,8 @@ router.post('/university/modules', _auth, async (req, res) => {
 router.post('/university/study-sessions', _auth, async (req, res) => {
     try {
         const { module_id, topic, duration_min, notes } = req.body || {};
-        const { data, error } = await sb().from('apex_university_sessions').insert({ module_id, topic, duration_min, notes }).select().single();
+        const _hid = req.identity?.humanId || null;
+        const { data, error } = await sb().from('apex_university_sessions').insert({ module_id, topic, duration_min, notes, human_id: _hid }).select().single();
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, session: data });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -74,7 +82,10 @@ router.get('/university/study-sessions', _auth, async (req, res) => {
     try {
         const days = parseInt(req.query.days) || 7;
         const since = new Date(Date.now() - days * 86400000).toISOString();
-        const { data, error } = await sb().from('apex_university_sessions').select('*').gte('started_at', since).order('started_at', { ascending: false });
+        const _hid = req.identity?.humanId || null;
+        let q = sb().from('apex_university_sessions').select('*').gte('started_at', since).order('started_at', { ascending: false });
+        if (_hid) q = q.or(`human_id.eq.${_hid},human_id.is.null`);
+        const { data, error } = await q;
         if (error) return res.status(500).json({ ok: false, error: error.message });
         res.json({ ok: true, sessions: data || [] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

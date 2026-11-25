@@ -1,9 +1,9 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess, requireCronAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireCronAccess, requireMasterSession } = require('../../lib/middleware');
 
 // One-time migration runner — applies migrations/005_level9_governance.sql
-router.post('/api/governance/apply-migration-005', requireAppAccess, async (req, res) => {
+router.post('/api/governance/apply-migration-005', requireAppAccess, requireMasterSession, async (req, res) => {
     const { Pool } = require('pg');
     if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('[YOUR-PASSWORD]')) {
         return res.status(503).json({ ok: false, error: 'DATABASE_URL not configured or still has [YOUR-PASSWORD] placeholder. Set the real connection string in Render env vars.' });
@@ -22,7 +22,7 @@ router.post('/api/governance/apply-migration-005', requireAppAccess, async (req,
 });
 
 // One-time migration runner — applies migrations/063_consensus_sessions.sql
-router.post('/api/governance/apply-migration-063', requireAppAccess, async (req, res) => {
+router.post('/api/governance/apply-migration-063', requireAppAccess, requireMasterSession, async (req, res) => {
     const { Pool } = require('pg');
     if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('[YOUR-PASSWORD]')) {
         return res.status(503).json({ ok: false, error: 'DATABASE_URL not configured.' });
@@ -41,7 +41,7 @@ router.post('/api/governance/apply-migration-063', requireAppAccess, async (req,
 });
 
 // Run one civilization cycle on demand
-router.post('/api/governance/run-cycle', requireAppAccess, async (req, res) => {
+router.post('/api/governance/run-cycle', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const civRuntime = require('../../lib/intelligence/civilization-runtime');
         const result = await civRuntime.runOnce();

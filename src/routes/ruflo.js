@@ -1,8 +1,8 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess } = require('../../lib/middleware');
+const { requireAppAccess, requireMasterSession } = require('../../lib/middleware');
 
-router.post('/api/ruflo/task', requireAppAccess, async (req, res) => {
+router.post('/api/ruflo/task', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { agent, task, context } = req.body;
         if (!agent || !task) {

@@ -1,13 +1,13 @@
 'use strict';
 const router = require('express').Router();
-const { requireAppAccess, isMasterRequest } = require('../../lib/middleware');
+const { requireAppAccess, isMasterRequest, requireMasterSession } = require('../../lib/middleware');
 const sbAdmin = require('../../lib/clients').getSupabaseClient();
 const _mo = require('../../agent-system/master-orchestrator');
 const { runMasterOrchestrator, runFeature, parseRoadmap, runFeatureWithPermission, autoApproveStandardPermissions } =
     require('../../agent-system/master-orchestrator');
 const { classifyCapture } = require('../../agent-system/capture-classifier');
 
-router.post('/api/master/office-hours', requireAppAccess, async (req, res) => {
+router.post('/api/master/office-hours', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { topic } = req.body;
         if (!topic) return res.status(400).json({ ok: false, error: 'topic required' });
@@ -16,7 +16,7 @@ router.post('/api/master/office-hours', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/qa-review', requireAppAccess, async (req, res) => {
+router.post('/api/master/qa-review', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { featureId, files } = req.body;
         if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
@@ -25,7 +25,7 @@ router.post('/api/master/qa-review', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/release-check', requireAppAccess, async (req, res) => {
+router.post('/api/master/release-check', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { features } = req.body;
         const result = await _mo.releaseCheck(features || []);
@@ -33,7 +33,7 @@ router.post('/api/master/release-check', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/retro', requireAppAccess, async (req, res) => {
+router.post('/api/master/retro', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { period } = req.body;
         const result = await _mo.retro(period || 'week');
@@ -41,7 +41,7 @@ router.post('/api/master/retro', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/benchmark', requireAppAccess, async (req, res) => {
+router.post('/api/master/benchmark', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { urls } = req.body;
         if (!Array.isArray(urls) || !urls.length) return res.status(400).json({ ok: false, error: 'urls array required' });
@@ -50,7 +50,7 @@ router.post('/api/master/benchmark', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/investigate', requireAppAccess, async (req, res) => {
+router.post('/api/master/investigate', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { error: errorDesc, context } = req.body;
         if (!errorDesc) return res.status(400).json({ ok: false, error: 'error description required' });
@@ -59,7 +59,7 @@ router.post('/api/master/investigate', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/code-review', requireAppAccess, async (req, res) => {
+router.post('/api/master/code-review', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { files, context: ctx } = req.body;
         if (!Array.isArray(files) || !files.length) return res.status(400).json({ ok: false, error: 'files array required' });
@@ -68,7 +68,7 @@ router.post('/api/master/code-review', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/eng-review', requireAppAccess, async (req, res) => {
+router.post('/api/master/eng-review', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { featureId, plan } = req.body;
         if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
@@ -77,7 +77,7 @@ router.post('/api/master/eng-review', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/design-review', requireAppAccess, async (req, res) => {
+router.post('/api/master/design-review', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { featureId, spec } = req.body;
         if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
@@ -86,7 +86,7 @@ router.post('/api/master/design-review', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/design-consult', requireAppAccess, async (req, res) => {
+router.post('/api/master/design-consult', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { brief } = req.body;
         if (!brief) return res.status(400).json({ ok: false, error: 'brief required' });
@@ -95,7 +95,7 @@ router.post('/api/master/design-consult', requireAppAccess, async (req, res) => 
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/design-shotgun', requireAppAccess, async (req, res) => {
+router.post('/api/master/design-shotgun', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { brief, variants } = req.body;
         if (!brief) return res.status(400).json({ ok: false, error: 'brief required' });
@@ -104,7 +104,7 @@ router.post('/api/master/design-shotgun', requireAppAccess, async (req, res) => 
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/document-release', requireAppAccess, async (req, res) => {
+router.post('/api/master/document-release', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { features, version } = req.body;
         const result = await _mo.documentRelease(features || [], version || '');
@@ -112,7 +112,7 @@ router.post('/api/master/document-release', requireAppAccess, async (req, res) =
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/canary', requireAppAccess, async (req, res) => {
+router.post('/api/master/canary', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { urls, assertions } = req.body;
         if (!Array.isArray(urls) || !urls.length) return res.status(400).json({ ok: false, error: 'urls array required' });
@@ -121,7 +121,7 @@ router.post('/api/master/canary', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/ship', requireAppAccess, async (req, res) => {
+router.post('/api/master/ship', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { featureId, tag, force } = req.body;
         if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
@@ -130,7 +130,7 @@ router.post('/api/master/ship', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/codex', requireAppAccess, async (req, res) => {
+router.post('/api/master/codex', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { query } = req.body;
         if (!query) return res.status(400).json({ ok: false, error: 'query required' });
@@ -139,7 +139,7 @@ router.post('/api/master/codex', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/quality-gate', requireAppAccess, async (req, res) => {
+router.post('/api/master/quality-gate', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { html, urls, featureId } = req.body;
         const _imp = require('../../agent-system/impeccable-validator');
@@ -185,7 +185,7 @@ router.post('/api/master/quality-gate', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/autoplan', requireAppAccess, async (req, res) => {
+router.post('/api/master/autoplan', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { description, workstream } = req.body;
         if (!description) return res.status(400).json({ ok: false, error: 'description required' });
@@ -194,7 +194,7 @@ router.post('/api/master/autoplan', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/pair', requireAppAccess, async (req, res) => {
+router.post('/api/master/pair', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { task, currentCode, lastError } = req.body;
         if (!task) return res.status(400).json({ ok: false, error: 'task required' });
@@ -203,7 +203,7 @@ router.post('/api/master/pair', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/careful', requireAppAccess, async (req, res) => {
+router.post('/api/master/careful', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { file, change, existing } = req.body;
         if (!file || !change) return res.status(400).json({ ok: false, error: 'file and change required' });
@@ -212,7 +212,7 @@ router.post('/api/master/careful', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/freeze', requireAppAccess, async (req, res) => {
+router.post('/api/master/freeze', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { branch } = req.body;
         const result = await _mo.freeze(branch || 'main');
@@ -220,7 +220,7 @@ router.post('/api/master/freeze', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-router.post('/api/master/qa-run', requireAppAccess, async (req, res) => {
+router.post('/api/master/qa-run', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { featureId, urls, checklist } = req.body;
         if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
@@ -343,7 +343,7 @@ async function checkPendingMasterTasks() {
 
 // (checkPendingMasterTasks exported below after module.exports = router)
 
-router.post('/api/master/run', requireAppAccess, async (req, res) => {
+router.post('/api/master/run', requireAppAccess, requireMasterSession, async (req, res) => {
     const { workstreams } = req.body || {};
     await sbAdmin.from('apex_notifications').insert({
         id: `master-run-${Date.now()}`,
@@ -356,7 +356,7 @@ router.post('/api/master/run', requireAppAccess, async (req, res) => {
     setImmediate(() => checkPendingMasterTasks());
 });
 
-router.post('/api/master/feature', requireAppAccess, async (req, res) => {
+router.post('/api/master/feature', requireAppAccess, requireMasterSession, async (req, res) => {
     const { featureId } = req.body || {};
     if (!featureId) return res.status(400).json({ ok: false,
         error: 'featureId required' });
@@ -395,7 +395,7 @@ router.get('/api/master/permissions', requireAppAccess, async (req, res) => {
     }
 });
 
-router.post('/api/master/approve', requireAppAccess, async (req, res) => {
+router.post('/api/master/approve', requireAppAccess, requireMasterSession, async (req, res) => {
     const { featureId, approved } = req.body || {};
     if (!featureId) return res.status(400).json({ ok: false, error: 'featureId required' });
 
@@ -433,7 +433,7 @@ router.post('/api/master/approve', requireAppAccess, async (req, res) => {
     }
 });
 
-router.post('/api/capture', requireAppAccess, async (req, res) => {
+router.post('/api/capture', requireAppAccess, requireMasterSession, async (req, res) => {
     const { type, content, source } = req.body || {};
     if (!content) return res.status(400).json({ ok: false, error: 'content required' });
     try {
@@ -476,7 +476,7 @@ router.get('/api/master/schedules', requireAppAccess, async (req, res) => {
     } catch (e) { res.status(500).json({ ok: false, schedules: [], error: e.message }); }
 });
 
-router.post('/api/admin/sre/run', requireAppAccess, async (req, res) => {
+router.post('/api/admin/sre/run', requireAppAccess, requireMasterSession, async (req, res) => {
     try {
         const { scenarioIds, label, setAsBaseline = false } = req.body;
         const syntheticHarness = require('../../lib/synthetic');

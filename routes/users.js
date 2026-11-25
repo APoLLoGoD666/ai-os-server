@@ -6,7 +6,7 @@ const router  = require('express').Router();
 const crypto  = require('crypto');
 const jwt     = require('jsonwebtoken');
 const { getSupabaseClient } = require('../lib/clients');
-const { requireAuth, resolveIdentity, requireRole } = require('../lib/middleware');
+const { requireAppAccess, requireMasterSession } = require('../lib/middleware');
 
 // ── DB migration — run once at load time ─────────────────────────────────────
 (async function _migrate() {
@@ -61,7 +61,7 @@ function verifyPassword(password, stored) {
 }
 
 // ── POST /api/users/invite — master only ─────────────────────────────────────
-router.post('/users/invite', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.post('/users/invite', requireAppAccess, requireMasterSession, async (req, res) => {
     const sb = getSupabaseClient();
     const { email, role = 'user' } = req.body || {};
     const token   = crypto.randomBytes(32).toString('hex');
@@ -91,7 +91,7 @@ router.post('/users/invite', requireAuth, resolveIdentity, requireRole('master')
 });
 
 // ── GET /api/users — master only — list all humans ───────────────────────────
-router.get('/users', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.get('/users', requireAppAccess, requireMasterSession, async (req, res) => {
     const sb = getSupabaseClient();
     try {
         const { data, error } = await sb
@@ -106,7 +106,7 @@ router.get('/users', requireAuth, resolveIdentity, requireRole('master'), async 
 });
 
 // ── DELETE /api/users/:id — master only — suspend a user ─────────────────────
-router.delete('/users/:id', requireAuth, resolveIdentity, requireRole('master'), async (req, res) => {
+router.delete('/users/:id', requireAppAccess, requireMasterSession, async (req, res) => {
     const sb = getSupabaseClient();
     const { id } = req.params;
     try {
