@@ -12113,11 +12113,15 @@ if(pipe){
                         </div>
                         <!-- FT companies view (shown in FT mode) -->
                         <div id="ft-companies-root" style="display:none">
-                            <div class="ft-co-search" style="display:flex;align-items:center;gap:8px">
+                            <div class="ft-co-search" style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                                 <input id="ft-co-search-input" type="text" class="ds-input" placeholder="Search companies…" oninput="_ftCoSearch()" aria-label="Search companies" style="flex:1">
                                 <button id="ft-co-search-clear" onclick="ftClearSearch()" aria-label="Clear search" style="display:none;background:none;border:none;color:var(--text-faint);cursor:pointer;padding:4px 6px;border-radius:4px;font-size:12px;line-height:1;flex-shrink:0">&#10005;</button>
+                                <button onclick="fetchFTProjects()" aria-label="Refresh companies" title="Refresh now" style="background:none;border:none;color:var(--text-faint);cursor:pointer;padding:4px 6px;border-radius:4px;font-size:13px;line-height:1;flex-shrink:0;transition:color 150ms" onmouseover="this.style.color='#06b6d4'" onmouseout="this.style.color='var(--text-faint)'">&#8635;</button>
                             </div>
-                            <div id="ft-co-search-count" style="display:none;font:400 9px/1 'JetBrains Mono',monospace;color:var(--text-faint);padding:2px 2px 8px"></div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                                <div id="ft-co-search-count" style="display:none;font:400 9px/1 'JetBrains Mono',monospace;color:var(--text-faint)"></div>
+                                <span id="ft-co-sync-label" style="font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.18);margin-left:auto"></span>
+                            </div>
                             <div id="ft-companies-panel"></div>
                         </div>
                     </div>
@@ -22373,10 +22377,15 @@ function _ftDealRow(deal) {
 var _ftCompaniesData = { companies: [], unlinked_tasks: [] };
 var _ftExpandedCo = {};
 
-function fetchFTProjects() {
+function fetchFTProjects(silent) {
     var panel = document.getElementById('ft-companies-panel');
     if (!panel) return;
-    panel.innerHTML = '<div class="ds-loading-msg">Loading companies…</div>';
+    if (!silent) {
+        panel.innerHTML = '<div class="ds-loading-msg">Loading companies…</div>';
+    } else {
+        var syncEl = document.getElementById('ft-co-sync-label');
+        if (syncEl) { syncEl.textContent = 'Syncing…'; syncEl.style.color = 'var(--text-faint)'; }
+    }
     fetch('/api/funding-time/data?view=companies', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
@@ -22386,6 +22395,9 @@ function fetchFTProjects() {
             }
             _ftCompaniesData = d;
             _renderFTCompanies(panel, d.companies, d.unlinked_tasks);
+            var syncEl = document.getElementById('ft-co-sync-label');
+            var now = new Date();
+            if (syncEl) { syncEl.textContent = 'Synced ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0'); syncEl.style.color = 'rgba(255,255,255,0.18)'; }
             // Update stat cards
             var rev = document.getElementById('bizStatRevenue');
             var cl  = document.getElementById('bizStatClients');
@@ -22403,12 +22415,15 @@ function fetchFTProjects() {
             var pipeTab = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="ft-deals"]');
             if (pipeTab && liveDeals > 0) pipeTab.textContent = 'PIPELINE · ' + liveDeals;
         })
-        .catch(function() { panel.innerHTML = '<div class="ds-error-msg">Could not load companies.</div>'; });
+        .catch(function() { if (!silent) panel.innerHTML = '<div class="ds-error-msg">Could not load companies.</div>'; });
 }
 
 function _ftProjectsOnSwitch() {
-    if (_isFTBusiness && (!_ftCompaniesData.companies || !_ftCompaniesData.companies.length)) {
+    if (!_isFTBusiness) return;
+    if (!_ftCompaniesData.companies || !_ftCompaniesData.companies.length) {
         fetchFTProjects();
+    } else {
+        fetchFTProjects(true); // silent refresh — re-renders over existing data
     }
 }
 
