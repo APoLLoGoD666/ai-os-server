@@ -12020,6 +12020,7 @@ if(pipe){
                                 <button class="ds-btn xs green" onclick="ftQuickAddTask()" aria-label="Add task" style="font-size:9px">+ Task</button>
                                 <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note" style="font-size:9px">+ Note</button>
                                 <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh" title="Refresh CRM status" style="font-size:11px;padding:4px 8px">&#8635;</button>
+                                <button id="ft-autorefresh-btn" class="ds-btn xs" onclick="window._ftAutoRefreshOff=!window._ftAutoRefreshOff;this.style.opacity=window._ftAutoRefreshOff?'0.35':'1';this.title=window._ftAutoRefreshOff?'Auto-refresh OFF — click to enable':'Auto-refresh ON — click to disable'" title="Auto-refresh ON — click to disable" aria-label="Toggle auto-refresh" style="font-size:9px;letter-spacing:.06em">AUTO</button>
                                 <button class="ds-btn xs" onclick="ftDebugRaw()" title="Inspect raw CRM response" style="color:rgba(255,255,255,0.22);font-size:8px;letter-spacing:.06em">DBG</button>
                             </div>
                             <button class="ds-btn cyan xs" id="ft-connect-btn" onclick="ftInitConnect()" style="font-size:9px;letter-spacing:.08em">Connect</button>
@@ -15061,6 +15062,57 @@ function formatTimestamp(v) {
     const d = new Date(v);
     return isNaN(d.getTime()) ? "" : d.toLocaleString();
 }
+
+// ── Fix 16: Consistent date formatter ────────────────────────────────────
+function _fmtDate(v, opts) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var o = opts || {};
+    if (o.timeOnly) return d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    if (o.full)     return d.toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    var yearOpt = d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined;
+    return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year: yearOpt });
+}
+
+// ── Fix 3: Debounce utility ───────────────────────────────────────────────
+function _debounce(fn, ms) {
+    var t;
+    return function() { var a = arguments, ctx = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(ctx, a); }, ms); };
+}
+
+// ── Fix 1 + 15: Unified toast (showToast / _apexToast) ───────────────────
+function showToast(msg, type) {
+    var container = document.getElementById('ds-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'ds-toast-container';
+        container.className = 'ds-toast-container';
+        document.body.appendChild(container);
+    }
+    var toast = document.createElement('div');
+    var t = type === 'success' ? ' success' : type === 'error' ? ' error' : type === 'warning' ? ' warning' : '';
+    toast.className = 'ds-toast' + t;
+    var span = document.createElement('span');
+    span.textContent = msg;
+    toast.appendChild(span);
+    var close = document.createElement('button');
+    close.className = 'ds-toast-close';
+    close.innerHTML = '&times;';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    function rm() {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 240ms';
+        setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 250);
+    }
+    close.onclick = rm;
+    toast.appendChild(close);
+    container.appendChild(toast);
+    var live = document.getElementById('apex-aria-live');
+    if (live) live.textContent = msg;
+    setTimeout(rm, 3500);
+}
+window._apexToast = showToast;
 
 async function fetchJson(path, options = {}) {
     const res = await fetch(buildApiUrl(path), {
@@ -18438,6 +18490,7 @@ async function refreshMoodChart() {
         var grad = ctx.createLinearGradient(0, 0, 0, 70);
         grad.addColorStop(0, 'rgba(0,212,255,0.3)');
         grad.addColorStop(1, 'transparent');
+        if (typeof Chart === 'undefined') { console.warn('[APEX] Chart.js not ready'); return; }
         if (window._moodChart) { try { window._moodChart.destroy(); } catch(_) {} }
         window._moodChart = new Chart(ctx, {
             type: 'line',
@@ -18690,6 +18743,15 @@ async function apexDoLogin(){
 var _intervals = [];
 function _addInterval(fn, ms) { var id = setInterval(fn, ms); _intervals.push(id); return id; }
 window.addEventListener('unload', function() { _intervals.forEach(clearInterval); });
+
+// ── Fix 2 + 19: Periodic FT refresh (60s, skipped when hidden or auto-refresh off) ──
+_addInterval(function() {
+    if (!window._isFTBusiness) return;
+    if (document.hidden) return;
+    if (window._ftAutoRefreshOff) return;
+    if (typeof fetchFTProjects === 'function') fetchFTProjects(true);
+    if (typeof fetchFTTasks    === 'function') fetchFTTasks(true);
+}, 60000);
 
 // ── Fetch deduplication ────────────────────────────────────────────────
 var _pendingFetches = {};
@@ -22165,6 +22227,7 @@ function bizSwitchTab(name) {
     document.querySelectorAll('.biz-dpanel').forEach(function(p) { p.style.display = 'none'; });
     var show = document.getElementById('biz-tab-' + name);
     if (show) show.style.display = 'block';
+    try { localStorage.setItem('apex_ft_active_tab', name); } catch(_) {}
 }
 
 var _bizRegistry = {};
@@ -22214,6 +22277,7 @@ function loadBizRoster() {
 var _isFTBusiness = false;
 
 function _bizSetFTMode(active) {
+    if (_isFTBusiness === active) return; // Fix 18: guard against no-op re-entry
     _isFTBusiness = active;
     // FT-only tabs (pipeline, lenders, intel)
     document.querySelectorAll('.ft-only-tab').forEach(function(t) { t.style.display = active ? '' : 'none'; });
@@ -22279,7 +22343,13 @@ function _bizSetFTMode(active) {
     // Diary panel label
     var diaryLabel = document.querySelector('#biz-tab-tasks .ds-panel-header .t-label');
     if (diaryLabel) diaryLabel.textContent = active ? 'CRM Diary · tasks by due date' : 'Task queue · by priority';
-    if (active) fetchFTStatus();
+    if (active) {
+        fetchFTStatus();
+        try {
+            var savedTab = localStorage.getItem('apex_ft_active_tab');
+            if (savedTab) { var savedBtn = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="'+savedTab+'"]'); if (savedBtn && savedBtn.style.display !== 'none') bizSwitchTab(savedTab); }
+        } catch(_) {}
+    }
 }
 
 function ftDebugRaw() {
@@ -22294,10 +22364,14 @@ function ftDebugRaw() {
         .catch(function(e){ if (panel) panel.innerHTML = '<div style="color:var(--red);font-size:11px">Debug error: ' + e.message + '</div>'; });
 }
 
+var _ftStatusFetching = false;
 function fetchFTStatus() {
+    if (_ftStatusFetching) return;
+    _ftStatusFetching = true;
     fetch('/api/funding-time/status', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
+            _ftStatusFetching = false;
             var badge      = document.getElementById('ft-crm-badge');
             var stateEl    = document.getElementById('ft-crm-state');
             var connectBtn = document.getElementById('ft-connect-btn');
@@ -22315,6 +22389,7 @@ function fetchFTStatus() {
             }
         })
         .catch(function() {
+            _ftStatusFetching = false;
             var badge = document.getElementById('ft-crm-badge');
             if (badge) { badge.textContent = 'Error'; badge.className = 'ds-badge red'; }
         });
@@ -22433,7 +22508,12 @@ function _ftProjectsOnSwitch() {
     }
 }
 
+var _ftCoSearchTimer;
 function _ftCoSearch() {
+    clearTimeout(_ftCoSearchTimer);
+    _ftCoSearchTimer = setTimeout(function() { _ftCoSearchNow(); }, 150);
+}
+function _ftCoSearchNow() {
     var el = document.getElementById('ft-co-search-input');
     var clearBtn = document.getElementById('ft-co-search-clear');
     var countEl  = document.getElementById('ft-co-search-count');
@@ -22508,13 +22588,13 @@ function _renderFTCompanies(panel, companies, unlinked) {
         return;
     }
 
-    var col1 = active.map(_ftActiveCoCard).join('') || '<div class="ft-empty-col">No active deals.</div>';
+    var col1 = active.map(_ftActiveCoCard).join('') || '<div class="ft-empty-col" style="padding:20px 0;text-align:center"><div style="font-size:22px;margin-bottom:8px;opacity:0.4">📋</div><div style="color:rgba(255,255,255,0.3);font-size:11px;margin-bottom:10px">No active deals</div><button class="ds-btn xs cyan" onclick="ftQuickAddTask(\'\',\'\')" style="font-size:9px">+ Add Task</button></div>';
     pastClients.sort(function(a,b){
         var ta = a.funded_deals && a.funded_deals.length ? new Date(a.funded_deals.reduce(function(best,d){ return !best||(new Date(d.close_date)>new Date(best))?d.close_date:best; },null)||0).getTime() : 0;
         var tb = b.funded_deals && b.funded_deals.length ? new Date(b.funded_deals.reduce(function(best,d){ return !best||(new Date(d.close_date)>new Date(best))?d.close_date:best; },null)||0).getTime() : 0;
         return ta - tb; // oldest first (coldest at top)
     });
-    var col2 = pastClients.map(_ftPastClientCard).join('') || '<div class="ft-empty-col">No funded clients yet.</div>';
+    var col2 = pastClients.map(_ftPastClientCard).join('') || '<div class="ft-empty-col" style="padding:20px 0;text-align:center"><div style="font-size:22px;margin-bottom:8px;opacity:0.4">🏆</div><div style="color:rgba(255,255,255,0.3);font-size:11px">No funded clients yet</div></div>';
 
     // Sub-group prospects by urgency
     var convOverdue = [], convToday = [], convSoon = [], convLater = [], convNone = [];
@@ -22545,7 +22625,7 @@ function _renderFTCompanies(panel, companies, unlinked) {
         + convSec('This Week', 'soon', convSoon)
         + convSec('Later', 'later', convLater)
         + convSec('No Task Set', 'notask', convNone);
-    if (!col3) col3 = '<div class="ft-empty-col">No prospects yet.</div>';
+    if (!col3) col3 = '<div class="ft-empty-col" style="padding:20px 0;text-align:center"><div style="font-size:22px;margin-bottom:8px;opacity:0.4">🎯</div><div style="color:rgba(255,255,255,0.3);font-size:11px;margin-bottom:10px">No prospects yet</div><button class="ds-btn xs" onclick="ftQuickAddTask(\'\',\'\')" style="font-size:9px">+ Add Prospect Task</button></div>';
 
     var activePipe = active.reduce(function(s,c){ return s + (c.pipeline_value||0); }, 0);
     var pastTotal  = pastClients.reduce(function(s,c){ return s + (c.total_funded||0); }, 0);
@@ -22623,7 +22703,7 @@ function _ftActiveCoCard(co) {
     var borderCls = co.overdue_task_count > 0 ? 'ft-co-overdue' : 'ft-co-active';
     var priLabel = _ftPriorityLabel(_ftPriority(co));
     return '<div class="ft-co ' + borderCls + '" data-co-key="' + _esc(key) + '">'
-        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
+        + '<div class="ft-co-hdr" role="button" tabindex="0" aria-label="Toggle ' + _esc(co.name) + ' details" onclick="ftToggleCompany(\'' + _esc(key) + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ftToggleCompany(\'' + _esc(key) + '\')}">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
             + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">&#9888; ' + co.overdue_task_count + '</span>' : '')
@@ -22662,7 +22742,7 @@ function _ftPastClientCard(co) {
     var coldPill = isCold ? '<span class="ft-cold-pill">cold</span>' : (daysSinceLast > 30 ? '<span class="ft-cold-pill" style="color:rgba(245,158,11,0.5);border-color:rgba(245,158,11,0.15);background:rgba(245,158,11,0.06)">warm</span>' : '');
     var totalFunded = co.total_funded || co.funded_deals.reduce(function(s,d){ return s+(parseFloat(d.amount||d.value)||0); }, 0);
     return '<div class="ft-co ft-co-past" data-co-key="' + _esc(key) + '">'
-        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
+        + '<div class="ft-co-hdr" role="button" tabindex="0" aria-label="Toggle ' + _esc(co.name) + ' details" onclick="ftToggleCompany(\'' + _esc(key) + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ftToggleCompany(\'' + _esc(key) + '\')}">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name) + coldPill + ' <span class="ft-co-arrow">&#9658;</span></div>'
         + (totalFunded > 0 ? '<div class="ft-funded-amt">' + _ftFmt(totalFunded) + '</div>' : '')
@@ -22718,7 +22798,7 @@ function _ftProspectCard(co) {
     var borderCls = (ntOver || co.overdue_task_count > 0) ? 'ft-co-overdue' : '';
 
     return '<div class="ft-co ' + borderCls + '" data-co-key="' + _esc(key) + '">'
-        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
+        + '<div class="ft-co-hdr" role="button" tabindex="0" aria-label="Toggle ' + _esc(co.name) + ' details" onclick="ftToggleCompany(\'' + _esc(key) + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ftToggleCompany(\'' + _esc(key) + '\')}">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
             + overdueBadge
@@ -23033,8 +23113,10 @@ function fetchFTLendersTab(silent) {
         .catch(function() { if (!silent) panel.innerHTML = '<div class="ds-error-msg">Could not load lenders.</div>'; });
 }
 
+var _ftLenderFilterTimer;
 function _ftLenderFilter() {
-    _ftRenderLenders();
+    clearTimeout(_ftLenderFilterTimer);
+    _ftLenderFilterTimer = setTimeout(_ftRenderLenders, 150);
 }
 
 function _ftLenderTier(tier) {
@@ -23070,7 +23152,12 @@ function _ftRenderLenders() {
         return true;
     });
     if (!filtered.length) { panel.innerHTML = '<div class="ft-contact-role" style="padding:8px 0">No lenders match.</div>'; return; }
-    panel.innerHTML = filtered.map(function(l) {
+    var _ftLendLimit = window._ftLendersShowAll ? filtered.length : Math.min(filtered.length, 15);
+    var visible = filtered.slice(0, _ftLendLimit);
+    var showMoreBtn = filtered.length > 15 && !window._ftLendersShowAll
+        ? '<div style="text-align:center;padding:12px 0"><button class="ds-btn xs" onclick="window._ftLendersShowAll=true;_ftRenderLenders()" aria-label="Show all lenders">Show all ' + filtered.length + ' lenders ↓</button></div>'
+        : (window._ftLendersShowAll && filtered.length > 15 ? '<div style="text-align:center;padding:8px 0"><button class="ds-btn xs" onclick="window._ftLendersShowAll=false;_ftRenderLenders()" style="font-size:9px">Show fewer ↑</button></div>' : '');
+    panel.innerHTML = visible.map(function(l) {
         var req    = l.requirements || {};
         var email  = req['Submission email'] || '';
         var cc     = req['Submission CC'] || '';
@@ -23097,7 +23184,7 @@ function _ftRenderLenders() {
             + (liveDls.length ? '<div><div class="ft-detail-sec">Your Live Deals</div>' + liveDls.map(function(d){ var s=(d.stage||'other').toLowerCase(); return '<div class="ft-expand-deal-row"><div class="ft-expand-deal-info"><div class="ft-expand-deal-name">'+_esc((d.company&&d.company.name)||'—')+'</div>'+(d.value?'<div class="ft-expand-deal-meta">'+_ftFmt(d.value)+'</div>':'')+'</div><span class="ft-sp ft-sp-'+(['approved','underwriting','info','proposal','lost'].indexOf(s)>-1?s:'other')+'">'+s+'</span></div>'; }).join('')+'</div>' : '')
             + '</div>'
             + '</div>';
-    }).join('');
+    }).join('') + showMoreBtn;
 }
 
 // Keep backward compat alias
@@ -23627,13 +23714,7 @@ function _ftCompleteSimple(taskId, coKey, btnEl) {
     }).catch(function(e){ alert('Could not complete task: '+e.message); if(btnEl){btnEl.disabled=false;btnEl.textContent='✓';} });
 }
 
-function _ftToast(msg) {
-    var t = document.createElement('div');
-    t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(16,185,129,0.3);color:#22c55e;font:600 11px/1 \'JetBrains Mono\',monospace;padding:9px 18px;border-radius:6px;z-index:9999;pointer-events:none';
-    t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(function(){ t.style.transition='opacity 300ms'; t.style.opacity='0'; setTimeout(function(){ if(t.parentNode) t.remove(); }, 320); }, 2200);
-}
+function _ftToast(msg) { showToast(msg, 'success'); }
 
 function _ftAfterTaskComplete(coKey) {
     _ftToast('Task completed ✓');
@@ -23732,6 +23813,18 @@ function ftCloseTaskModal() {
     if (m) m.style.display = 'none';
 }
 
+// Fix 12: Global Escape key to close open modals
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    var m = document.getElementById('ft-task-modal');
+    if (m && m.style.display !== 'none') { ftCloseTaskModal(); return; }
+    var actnRules = document.getElementById('actnRulesPanel');
+    if (actnRules && actnRules.classList.contains('open')) {
+        if (typeof actnToggleRules === 'function') actnToggleRules();
+        return;
+    }
+});
+
 function ftSubmitTask() {
     var modal = document.getElementById('ft-task-modal');
     var titleEl = document.getElementById('ft-task-inp-title');
@@ -23758,12 +23851,12 @@ function ftSubmitTask() {
 }
 
 function ftQuickAddNote(coId, coName) {
-    var body = prompt((coName?'Note for '+coName+':\n':'') + 'Enter note:');
+    var body = prompt((coName ? 'Note for ' + coName + ':\n' : '') + 'Enter note:');
     if (!body || !body.trim()) return;
     var args = { body: body.trim() };
     if (coId) args.company_id = coId;
-    ftAction('add_note', args, function() { alert('Note saved ✓'); })
-        .catch(function(e){ alert('Could not save note: '+e.message); });
+    ftAction('add_note', args, function() { showToast('Note saved ✓', 'success'); })
+        .catch(function(e){ showToast('Could not save note: ' + (e.message || 'unknown'), 'error'); });
 }
 
 function bizAddNew() {
@@ -25195,18 +25288,26 @@ function sendComposedEmail() {
         }).catch(function(){ if(typeof showToast==='function') showToast('Send failed'); });
 }
 
-function approveTask(id) {
+function approveTask(id, btnEl) {
+    if (!confirm('Approve this task?')) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '…'; }
     fetch('/api/tasks/approve', { method:'POST', headers:{'Content-Type':'application/json','x-app-key':APP_KEY}, body:JSON.stringify({taskId:id,approved:true}) })
         .then(function(r){return r.json();}).then(function(d){
-            if (d.ok) { fetchBizApprovals(); if(typeof pollPermissions==='function') pollPermissions(); }
-        }).catch(function(){});
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ Approve'; }
+            if (d.ok) { showToast('Task approved', 'success'); fetchBizApprovals(); if(typeof pollPermissions==='function') pollPermissions(); }
+            else { showToast(d.error || 'Approve failed', 'error'); }
+        }).catch(function(){ if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ Approve'; } showToast('Approve failed', 'error'); });
 }
 
-function denyTask(id) {
+function denyTask(id, btnEl) {
+    if (!confirm('Deny this task?')) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '…'; }
     fetch('/api/tasks/reject', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({taskId:id, reason:'Denied via dashboard'}) })
         .then(function(r){return r.json();}).then(function(d){
-            if (d.ok) { fetchBizApprovals(); if(typeof pollPermissions==='function') pollPermissions(); }
-        }).catch(function(){});
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✗ Deny'; }
+            if (d.ok) { showToast('Task denied', 'info'); fetchBizApprovals(); if(typeof pollPermissions==='function') pollPermissions(); }
+            else { showToast(d.error || 'Deny failed', 'error'); }
+        }).catch(function(){ if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✗ Deny'; } showToast('Deny failed', 'error'); });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -42317,5 +42418,7 @@ if(document.readyState==='loading'){
 })();
 </script>
 
+<div id="ds-toast-container" class="ds-toast-container"></div>
+<div id="apex-aria-live" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap"></div>
 </body>
 </html>
