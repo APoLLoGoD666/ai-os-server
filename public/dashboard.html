@@ -95,96 +95,123 @@ body.apex-role-user [data-goto="university"],
 body.apex-role-user ._mnav-btn[data-args*='"university"'] { display: none !important; }
 body.apex-role-user #page-university { display: none !important; }
 
-/* ══ FUNDING TIME DESIGN SYSTEM ════════════════════════════════════ */
-.ft-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.14);border-radius:8px;margin-bottom:14px}
-#biz-tab-bar{gap:3px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;margin:14px 0 0;display:flex}
-.biz-dtab{flex:1;padding:10px 8px;font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:7px;cursor:pointer;transition:background 150ms,color 150ms;white-space:nowrap;background:transparent;color:rgba(255,255,255,0.32)}
-.biz-dtab:hover{background:rgba(255,255,255,0.04)!important;color:rgba(255,255,255,0.65)!important}
-.biz-dtab-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
-.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
-/* column containers */
-.ft-col-wrap{background:rgba(255,255,255,0.018);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;border-top-width:2px}
-.ft-col-wrap-active{border-top-color:rgba(245,158,11,0.55)}
-.ft-col-wrap-past{border-top-color:rgba(16,185,129,0.45)}
-.ft-col-wrap-conv{border-top-color:rgba(0,212,255,0.4)}
-/* column header */
-.ft-col-hdr{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.07)}
-.ft-col-label{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);flex:1}
-.ft-col-n{font:700 10px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5)}
-.ft-col-val{font:600 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
-/* company cards — single clean definition */
-.ft-co{border-left:3px solid rgba(255,255,255,0.08);padding:0 0 0 12px;margin:0 0 2px -12px;transition:border-color 150ms}
-.ft-co:hover{border-left-color:rgba(255,255,255,0.22)}
-.ft-co-active{border-left-color:rgba(245,158,11,0.55)}
-.ft-co-overdue{border-left-color:rgba(239,68,68,0.65)}
-.ft-co-past{border-left-color:rgba(16,185,129,0.45)}
-.ft-co-hdr{display:flex;align-items:flex-start;gap:8px;padding:12px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)}
-.ft-co-name{font:600 14px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.95);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+/* ══ FUNDING TIME — PRECISION FINANCE TERMINAL ══════════════════════════════ */
+/* ── Status command bar ── */
+.ft-strip{display:flex;align-items:center;gap:12px;padding:9px 16px;background:rgba(6,182,212,0.03);border:1px solid rgba(6,182,212,0.13);border-radius:8px;margin-bottom:14px;position:relative;overflow:hidden}
+.ft-strip::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(6,182,212,0.7),transparent)}
+/* ── Tab bar ── */
+#biz-tab-bar{gap:2px;padding:3px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:10px;margin:14px 0 0;display:flex;overflow-x:auto;scrollbar-width:none}
+#biz-tab-bar::-webkit-scrollbar{display:none}
+.biz-dtab{flex:1;padding:9px 10px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:7px;cursor:pointer;transition:background 150ms,color 150ms,box-shadow 150ms;white-space:nowrap;background:transparent;color:rgba(255,255,255,0.3)}
+.biz-dtab:hover{background:rgba(255,255,255,0.05)!important;color:rgba(255,255,255,0.65)!important}
+.biz-dtab-active{background:rgba(6,182,212,0.11)!important;color:#06b6d4!important;box-shadow:inset 0 0 0 1px rgba(6,182,212,0.22)}
+/* ── Three-column grid ── */
+.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+/* ── Column containers ── */
+.ft-col-wrap{background:rgba(255,255,255,0.016);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.ft-col-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0}
+.ft-col-wrap-active::before{background:linear-gradient(90deg,rgba(245,158,11,1),rgba(245,158,11,0))}
+.ft-col-wrap-past::before{background:linear-gradient(90deg,rgba(16,185,129,1),rgba(16,185,129,0))}
+.ft-col-wrap-conv::before{background:linear-gradient(90deg,rgba(6,182,212,1),rgba(6,182,212,0))}
+/* ── Column header ── */
+.ft-col-hdr{display:flex;align-items:center;gap:8px;padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.ft-col-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.6);flex:1}
+.ft-col-n{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.45)}
+.ft-col-val{font:600 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
+/* ── Company cards ── */
+.ft-co{position:relative;border-radius:8px;margin:0 0 7px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.065);overflow:hidden;transition:border-color 180ms,background 180ms}
+.ft-co:hover{background:rgba(255,255,255,0.038);border-color:rgba(255,255,255,0.13)}
+.ft-co::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(255,255,255,0.08);transition:background 180ms}
+.ft-co-active::after{background:#f59e0b}.ft-co-active{border-color:rgba(245,158,11,0.22);background:rgba(245,158,11,0.025)}
+.ft-co-overdue::after{background:#ef4444}.ft-co-overdue{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.025)}
+.ft-co-past::after{background:#10b981}.ft-co-past{border-color:rgba(16,185,129,0.2);background:rgba(16,185,129,0.02)}
+.ft-co-hdr{display:flex;align-items:flex-start;gap:8px;padding:11px 12px 11px 16px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.045)}
+.ft-co-name{font:600 13px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.95);display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}
 .ft-co-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}
-.ft-co-expand{padding:4px 0 14px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.ft-co-expand{padding:0 12px 12px 16px}
+/* ── Priority pills ── */
 .ft-pri{display:inline-flex;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:3px 6px;border-radius:3px;text-transform:uppercase}
-.ft-pri-H{background:rgba(239,68,68,0.14);color:#ef4444}
-.ft-pri-M{background:rgba(245,158,11,0.14);color:#f59e0b}
-.ft-pri-L{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.28)}
-.ft-detail-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.38);margin:13px 0 7px}
+.ft-pri-H{background:rgba(239,68,68,0.14);color:#ef4444}.ft-pri-M{background:rgba(245,158,11,0.14);color:#f59e0b}.ft-pri-L{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.28)}
+/* ── Section divider ── */
+.ft-detail-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin:14px 0 7px;display:flex;align-items:center;gap:8px}
+.ft-detail-sec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.05)}
+/* ── Contact & deal rows ── */
 .ft-contact-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
 .ft-contact-name{font:600 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.82);flex:1}
 .ft-contact-role{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.28)}
 .ft-deal-line{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+/* ── Notes ── */
 .ft-note-row{padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
 .ft-note-meta{display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .ft-note-badge{font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.05);text-transform:uppercase}
 .ft-note-date{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22)}
 .ft-note-body{font:400 10px/1.65 Inter,sans-serif;color:rgba(255,255,255,0.42);white-space:pre-wrap;word-break:break-word}
 .ft-actions{display:flex;gap:6px;margin-top:12px}
+/* ── Diary sections ── */
 .ft-diary-sec{margin-bottom:6px}
-.ft-diary-hdr{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-radius:7px;margin-bottom:6px;transition:background 120ms}
-.ft-diary-label{font:700 11px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,0.75);flex:1}
-.ft-diary-n{font:700 10px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5)}
+.ft-diary-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;border-radius:7px;margin-bottom:5px;transition:background 120ms;border:1px solid transparent}
+.ft-diary-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);flex:1}
+.ft-diary-n{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.45)}
 .ft-dco-hdr{display:flex;align-items:center;gap:8px;padding:7px 0 5px;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer}
-.ft-dco-name{font:600 11px/1 Inter,sans-serif;color:rgba(0,212,255,0.85);flex:1}
+.ft-dco-name{font:600 10px/1 Inter,sans-serif;color:rgba(6,182,212,0.85);flex:1}
 .ft-task-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0 8px 14px;border-bottom:1px solid rgba(255,255,255,0.04);position:relative}
-.ft-task-title{font:400 12px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.82)}
-.ft-task-meta{font:400 10px/1 'JetBrains Mono',monospace;margin-top:3px}
+.ft-task-title{font:400 11px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.82)}
+.ft-task-meta{font:400 9px/1 'JetBrains Mono',monospace;margin-top:3px}
 .ft-summary-bar{display:flex;gap:14px;padding:0 0 12px;font:400 9px/1 'JetBrains Mono',monospace}
-.ft-pipe-total{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);border-radius:10px;margin-bottom:20px}
-.ft-pipe-total-val{font:700 28px/1 'JetBrains Mono',monospace;color:#a78bfa}
-.ft-pipe-total-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.4);margin-top:6px}
-.ft-pipe-total-label{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:6px}
+/* ── Pipeline total card ── */
+.ft-pipe-total{padding:20px 24px;background:linear-gradient(135deg,rgba(167,139,250,0.08) 0%,rgba(0,0,0,0) 70%);border:1px solid rgba(167,139,250,0.22);border-radius:12px;margin-bottom:20px;position:relative;overflow:hidden}
+.ft-pipe-total::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#a78bfa,transparent)}
+.ft-pipe-total-val{font:800 38px/1 'JetBrains Mono',monospace;color:#a78bfa;letter-spacing:-.02em;margin:8px 0 6px}
+.ft-pipe-total-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.4)}
+.ft-pipe-total-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+/* ── Lender ── */
 .ft-lend-name{font:600 13px/1 Inter,sans-serif;color:rgba(255,255,255,0.88);flex:1}
-.ft-pipe-sec{margin-bottom:14px;border-left:2px solid transparent;padding-left:10px;transition:border-color 150ms}
-.ft-pipe-hdr{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px;user-select:none}
-.ft-pipe-stage{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.05)}
+/* ── Pipeline sections ── */
+.ft-pipe-sec{margin-bottom:12px;border-left:3px solid transparent;padding-left:12px;transition:border-color 150ms}
+.ft-pipe-hdr{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:4px;user-select:none}
+.ft-pipe-stage{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.05)}
 .ft-pipe-meta{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.35);flex:1}
 .ft-pipe-toggle{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.2)}
 .ft-pipe-row{display:grid;grid-template-columns:1fr 90px 60px 86px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;transition:background 100ms}
 .ft-pipe-row:hover{background:rgba(255,255,255,0.015)}
 .ft-pipe-co{font:600 12px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.90);cursor:pointer}
-.ft-pipe-co:hover{color:#00d4ff}
-.ft-pipe-lender{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.5);margin-top:3px}
+.ft-pipe-co:hover{color:#06b6d4}
+.ft-pipe-lender{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(6,182,212,0.5);margin-top:3px}
 .ft-pipe-warn{font:400 8px/1 'JetBrains Mono',monospace;color:#f59e0b;margin-top:3px}
 .ft-pipe-amt{font:700 12px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.72);text-align:right}
 .ft-pipe-days{font:600 9px/1 'JetBrains Mono',monospace;text-align:center;padding:3px 5px;border-radius:4px}
 .ft-sel{font:600 8px/1 'JetBrains Mono',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:rgba(255,255,255,0.55);padding:3px 5px;cursor:pointer;width:100%}
-.ft-sel:focus{outline:none;border-color:rgba(0,212,255,0.4)}
+.ft-sel:focus{outline:none;border-color:rgba(6,182,212,0.4)}
+/* ── Lender rows ── */
 .ft-lend-row{border-bottom:1px solid rgba(255,255,255,0.05)}
-.ft-lend-hdr{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer}
-.ft-lend-name{font:600 12px/1 Inter,sans-serif;color:rgba(255,255,255,0.88);flex:1}
+.ft-lend-hdr{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer}
 .ft-lend-body{padding:0 0 13px}
 .ft-lend-email-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.ft-lend-email-row a{font:400 10px/1 'JetBrains Mono',monospace;color:#00d4ff;text-decoration:none}
+.ft-lend-email-row a{font:400 10px/1 'JetBrains Mono',monospace;color:#06b6d4;text-decoration:none}
 .ft-lend-email-row a:hover{text-decoration:underline}
 .ft-lend-submit{font:400 10px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.4);margin-bottom:7px}
 .ft-lend-notes{font:400 9px/1.6 Inter,sans-serif;color:rgba(255,255,255,0.38);padding:7px 10px;border-radius:5px;margin-bottom:7px;border-left:2px solid}
 .ft-lend-notes-a{background:rgba(245,158,11,0.06);border-color:#f59e0b}
 .ft-lend-notes-n{background:rgba(255,255,255,0.025);border-color:rgba(255,255,255,0.08)}
+/* ── Intel metric grid ── */
 .ft-metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
-.ft-metric-card{padding:18px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;transition:border-color 150ms}.ft-metric-card:hover{border-color:rgba(255,255,255,0.14)}
-.ft-metric-label{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:12px}
-.ft-metric-val{font:700 28px/1 'JetBrains Mono',monospace}
+.ft-metric-card{padding:18px 20px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08);border-radius:10px;position:relative;overflow:hidden;transition:border-color 180ms,background 180ms}
+.ft-metric-card:hover{border-color:rgba(255,255,255,0.14);background:rgba(255,255,255,0.038)}
+.ft-metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ft-metric-card-cyan::before{background:linear-gradient(90deg,#06b6d4,transparent)}
+.ft-metric-card-purple::before{background:linear-gradient(90deg,#a78bfa,transparent)}
+.ft-metric-card-green::before{background:linear-gradient(90deg,#10b981,transparent)}
+.ft-metric-card-amber::before{background:linear-gradient(90deg,#f59e0b,transparent)}
+.ft-metric-card-red::before{background:linear-gradient(90deg,#ef4444,transparent)}
+.ft-metric-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.38);margin-bottom:10px}
+.ft-metric-val{font:800 34px/1 'JetBrains Mono',monospace;letter-spacing:-.02em}
+.ft-metric-last{grid-column:1/-1}
+.ft-metric-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.32);margin-top:8px}
+.ft-metric-icon{font-size:14px;margin-bottom:9px;display:block;opacity:0.65}
+/* ── Misc boxes ── */
 .ft-cbox{padding:12px 12px 10px;background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.15);border-radius:8px;margin:4px 0}
 .ft-cbox-title{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#10b981;margin-bottom:12px}
-.ft-cbox-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,212,255,0.5);margin:10px 0 6px}
+.ft-cbox-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(6,182,212,0.5);margin:10px 0 6px}
 .ft-cbox-sec-warn{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,158,11,0.5);margin:10px 0 6px}
 .ft-qrow{display:flex;gap:5px;flex-wrap:wrap}
 .ft-closerow{display:flex;gap:6px;align-items:center}
@@ -193,64 +220,78 @@ body.apex-role-user #page-university { display: none !important; }
 .ds-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
 .ds-dot.red{background:#ef4444}.ds-dot.amber{background:#f59e0b}.ds-dot.cyan{background:#06b6d4}.ds-dot.green{background:#10b981}.ds-dot.purple{background:#a78bfa}
 .ds-dot.pulse{animation:ft-dpulse 1.3s ease-in-out infinite}
-.ft-metric-last{grid-column:1/-1}
-/* ── stage pills ── */
-.ft-sp{display:inline-flex;align-items:center;padding:2px 6px;border-radius:3px;font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;margin:1px 2px 0 0}
-.ft-sp-approved{background:rgba(16,185,129,0.15);color:#10b981}
-.ft-sp-underwriting{background:rgba(245,158,11,0.15);color:#f59e0b}
-.ft-sp-info{background:rgba(6,182,212,0.15);color:#06b6d4}
-.ft-sp-proposal{background:rgba(167,139,250,0.15);color:#a78bfa}
+/* ── Stage pills ── */
+.ft-sp{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;margin:1px 2px 0 0}
+.ft-sp-approved{background:rgba(16,185,129,0.14);color:#10b981}
+.ft-sp-underwriting{background:rgba(245,158,11,0.14);color:#f59e0b}
+.ft-sp-info{background:rgba(6,182,212,0.14);color:#06b6d4}
+.ft-sp-proposal{background:rgba(167,139,250,0.14);color:#a78bfa}
 .ft-sp-other{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.38)}
-/* ── overdue indicator ── */
-.ft-od-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:3px;font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(239,68,68,0.1);color:#ef4444;flex-shrink:0}
-/* ── next-action block ── */
-.ft-next-block{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.027);border-radius:5px;margin-top:7px;border:1px solid rgba(255,255,255,0.05)}
+/* ── Overdue indicator ── */
+.ft-od-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(239,68,68,0.12);color:#ef4444;flex-shrink:0;border:1px solid rgba(239,68,68,0.2)}
+/* ── Next action block ── */
+.ft-next-block{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.025);border-radius:5px;margin-top:7px;border:1px solid rgba(255,255,255,0.05);border-left:2px solid rgba(6,182,212,0.4)}
 .ft-next-text{flex:1;font:400 11px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.78)}
 .ft-next-due{font:600 9px/1 'JetBrains Mono',monospace;white-space:nowrap;margin-top:1px;flex-shrink:0}
-/* ── value row ── */
-.ft-co-val{font:700 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.45);margin-top:4px}
-/* ── funded amount display ── */
-.ft-funded-amt{font:700 18px/1 'JetBrains Mono',monospace;color:#10b981;margin-bottom:4px}
-/* ── arrow, search, tier ── */
-.ft-co-arrow{font:400 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.2);transition:transform 150ms;user-select:none;flex-shrink:0;margin-left:auto}
-.ft-co[data-expanded="1"] .ft-co-arrow{color:rgba(255,255,255,0.55);transform:rotate(90deg)}
-.ft-tier-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
+/* ── Values ── */
+.ft-co-val{font:600 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.4);margin-top:4px}
+.ft-funded-amt{font:700 20px/1 'JetBrains Mono',monospace;color:#10b981;margin-bottom:4px;letter-spacing:-.01em}
+/* ── Arrow + search + tier ── */
+.ft-co-arrow{font:400 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.18);transition:transform 180ms,color 180ms;user-select:none;flex-shrink:0;margin-left:auto}
+.ft-co[data-expanded="1"] .ft-co-arrow{color:rgba(6,182,212,0.7);transform:rotate(90deg)}
+.ft-tier-active{background:rgba(6,182,212,0.12)!important;color:#06b6d4!important;border-color:rgba(6,182,212,0.25)!important}
 .ft-co-search{margin-bottom:14px;position:relative}
-.ft-co-search::before{content:'⌕';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:rgba(255,255,255,0.3);pointer-events:none;z-index:1}
-.ft-co-search .ds-input{width:100%;box-sizing:border-box;font-size:12px;padding-left:30px}
-/* ── pipeline deal cards ── */
-.ft-deal-card{padding:12px 14px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:7px;margin-bottom:8px}
-.ft-deal-card:hover{background:rgba(255,255,255,0.038);border-color:rgba(255,255,255,0.1)}
+.ft-co-search::before{content:'⌕';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:rgba(255,255,255,0.28);pointer-events:none;z-index:1}
+.ft-co-search .ds-input{width:100%;box-sizing:border-box;font-size:12px;padding-left:32px}
+/* ── Deal cards (pipeline view) ── */
+.ft-deal-card{padding:13px 16px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:8px;margin-bottom:8px;transition:background 150ms,border-color 150ms}
+.ft-deal-card:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.11)}
 .ft-deal-card-co{font:600 13px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.92);cursor:pointer;margin-bottom:3px}
-.ft-deal-card-co:hover{color:#00d4ff}
-.ft-deal-card-meta{font:400 10px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.55);margin-bottom:8px}
+.ft-deal-card-co:hover{color:#06b6d4}
+.ft-deal-card-meta{font:400 10px/1 'JetBrains Mono',monospace;color:rgba(6,182,212,0.55);margin-bottom:8px}
 .ft-deal-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .ft-deal-card-amt{font:700 15px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.88)}
-.ft-deal-card-days{font:600 10px/1 'JetBrains Mono',monospace;padding:3px 8px;border-radius:4px}
-/* ── diagnostic empty state ── */
-.ft-empty-diag{padding:20px 16px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.1);border-radius:8px;text-align:center}
-.ft-empty-diag p{font:400 11px/1.6 Inter,sans-serif;color:rgba(255,255,255,0.4);margin:0 0 10px}
-.ft-stage-bar-wrap{margin-top:14px}
-.ft-stage-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.ft-stage-bar-label{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;width:88px;flex-shrink:0}
-.ft-stage-bar-track{flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
-.ft-stage-bar-fill{height:100%;border-radius:3px;transition:width 400ms ease-out}
-.ft-stage-bar-amt{font:600 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.4);text-align:right;min-width:60px;flex-shrink:0}
-.ft-stage-bar-n{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3);min-width:18px;text-align:right;flex-shrink:0}
-.ft-metric-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.35);margin-top:6px}
-.ft-metric-icon{font-size:16px;margin-bottom:10px;display:block}
-.ft-diary-bucket-overdue .ft-diary-hdr{background:rgba(239,68,68,0.07)}
-.ft-diary-bucket-overdue .ft-diary-hdr:hover{background:rgba(239,68,68,0.1)}
-.ft-diary-bucket-today .ft-diary-hdr{background:rgba(245,158,11,0.06)}
-.ft-diary-bucket-today .ft-diary-hdr:hover{background:rgba(245,158,11,0.09)}
-.ft-diary-bucket-week .ft-diary-hdr{background:rgba(6,182,212,0.05)}
-.ft-diary-bucket-week .ft-diary-hdr:hover{background:rgba(6,182,212,0.08)}
-.ft-deal-inline{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
-.ft-deal-inline-lender{font:600 11px/1 Inter,sans-serif;color:rgba(255,255,255,0.75);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-deal-card-days{font:600 9px/1 'JetBrains Mono',monospace;padding:3px 8px;border-radius:4px}
+/* ── Diagnostic empty state ── */
+.ft-empty-diag{padding:28px 20px;background:rgba(255,255,255,0.015);border:1px dashed rgba(255,255,255,0.1);border-radius:10px;text-align:center}
+.ft-empty-diag p{font:400 11px/1.6 Inter,sans-serif;color:rgba(255,255,255,0.38);margin:0 0 10px}
+/* ── Stage value bars ── */
+.ft-stage-bar-wrap{margin-top:16px}
+.ft-stage-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.ft-stage-bar-label{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;width:92px;flex-shrink:0}
+.ft-stage-bar-track{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.ft-stage-bar-fill{height:100%;border-radius:2px;transition:width 500ms cubic-bezier(0,0,0.2,1)}
+.ft-stage-bar-amt{font:600 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.4);text-align:right;min-width:62px;flex-shrink:0}
+.ft-stage-bar-n{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.28);min-width:18px;text-align:right;flex-shrink:0}
+/* ── Intel metric sub + icon ── */
+.ft-metric-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.32);margin-top:8px}
+.ft-metric-icon{font-size:14px;margin-bottom:9px;display:block;opacity:0.65}
+/* ── Diary bucket colour wrappers ── */
+.ft-diary-bucket-overdue .ft-diary-hdr{background:rgba(239,68,68,0.07);border-color:rgba(239,68,68,0.18)}
+.ft-diary-bucket-overdue .ft-diary-hdr:hover{background:rgba(239,68,68,0.11)}
+.ft-diary-bucket-overdue .ft-diary-label{color:#ef4444}
+.ft-diary-bucket-today .ft-diary-hdr{background:rgba(245,158,11,0.07);border-color:rgba(245,158,11,0.18)}
+.ft-diary-bucket-today .ft-diary-hdr:hover{background:rgba(245,158,11,0.11)}
+.ft-diary-bucket-today .ft-diary-label{color:#f59e0b}
+.ft-diary-bucket-week .ft-diary-hdr{background:rgba(6,182,212,0.055);border-color:rgba(6,182,212,0.14)}
+.ft-diary-bucket-week .ft-diary-hdr:hover{background:rgba(6,182,212,0.085)}
+.ft-diary-bucket-week .ft-diary-label{color:#06b6d4}
+/* ── Inline deal rows (company card) ── */
+.ft-deal-inline{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.ft-deal-inline-lender{font:600 11px/1 Inter,sans-serif;color:rgba(255,255,255,0.72);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft-deal-inline-amt{font:700 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.65);flex-shrink:0}
 .ft-deal-inline-close{font:400 9px/1 'JetBrains Mono',monospace;flex-shrink:0;text-align:right;min-width:50px}
+/* ── FT mode: stat card overrides (applied when .ft-mode on #biz-detail) ── */
+.ft-mode .ds-stat-card{position:relative;overflow:hidden}
+.ft-mode .ds-stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.ft-mode .ds-stat-card.ac-green::after{background:linear-gradient(90deg,#10b981,transparent)}
+.ft-mode .ds-stat-card.ac-purple::after{background:linear-gradient(90deg,#a78bfa,transparent)}
+.ft-mode .ds-stat-card.ac-cyan::after{background:linear-gradient(90deg,#06b6d4,transparent)}
+.ft-mode .ds-stat-card.ac-amber::after{background:linear-gradient(90deg,#f59e0b,transparent)}
+.ft-mode .ds-stat-value{font-size:30px!important;letter-spacing:-.02em!important;line-height:1!important}
+/* ── Keyframe ── */
 @keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
-/* ══ END FUNDING TIME ══════════════════════════════════════════════ */
+/* ══ END FUNDING TIME ══════════════════════════════════════════════════════ */
 
 /* ── V-11-B: Universal State Architecture ───────────────────────────── */
 /* State dots — L0 panel status signal (colour + shape, not colour alone) */
@@ -11693,16 +11734,19 @@ if(pipe){
 
                     <!-- FT persistent status strip -->
                     <div id="ft-status-strip" class="ft-strip" style="display:none">
-                        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;overflow:hidden">
-                            <span id="ft-crm-badge" class="ds-badge" style="font-size:9px;flex-shrink:0">Checking&hellip;</span>
-                            <span id="ft-crm-state" style="font:400 11px/1 Inter,sans-serif;color:rgba(255,255,255,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking CRM&hellip;</span>
+                        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;overflow:hidden">
+                            <span style="width:6px;height:6px;border-radius:50%;background:#06b6d4;flex-shrink:0;animation:ft-dpulse 2s ease-in-out infinite;display:inline-block"></span>
+                            <span id="ft-crm-badge" class="ds-badge" style="font-size:8px;letter-spacing:.08em;flex-shrink:0">Checking&hellip;</span>
+                            <span id="ft-crm-state" style="font:400 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em">Checking CRM&hellip;</span>
                         </div>
-                        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
-                            <button class="ds-btn xs green" onclick="ftQuickAddTask()" aria-label="Add task">+ Task</button>
-                            <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note">+ Note</button>
-                            <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh" title="Refresh CRM status">&#8635;</button>
-                            <button class="ds-btn xs" onclick="ftDebugRaw()" title="Inspect raw CRM response" style="color:rgba(255,255,255,0.25);font-size:9px">dbg</button>
-                            <button class="ds-btn cyan xs" id="ft-connect-btn" onclick="ftInitConnect()">Connect</button>
+                        <div style="display:flex;gap:5px;flex-shrink:0;align-items:center">
+                            <div style="display:flex;gap:3px;padding:3px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:6px">
+                                <button class="ds-btn xs green" onclick="ftQuickAddTask()" aria-label="Add task" style="font-size:9px">+ Task</button>
+                                <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note" style="font-size:9px">+ Note</button>
+                                <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh" title="Refresh CRM status" style="font-size:11px;padding:4px 8px">&#8635;</button>
+                                <button class="ds-btn xs" onclick="ftDebugRaw()" title="Inspect raw CRM response" style="color:rgba(255,255,255,0.22);font-size:8px;letter-spacing:.06em">DBG</button>
+                            </div>
+                            <button class="ds-btn cyan xs" id="ft-connect-btn" onclick="ftInitConnect()" style="font-size:9px;letter-spacing:.08em">Connect</button>
                         </div>
                     </div>
 
@@ -11857,41 +11901,46 @@ if(pipe){
                     <!-- ══ FUNDING TIME: LENDERS TAB ══ -->
                     <div id="biz-tab-ft-crm" class="biz-dpanel" style="display:none;margin-top:14px">
                         <!-- search + filter -->
-                        <div class="ft-filter-bar">
-                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders">
-                            <button class="ds-btn xs ft-tier-active" id="ft-ltier-all"  onclick="_ftLenderTier('all')">All</button>
-                            <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')">T1</button>
-                            <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')">T2</button>
-                            <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')">T3</button>
-                            <button class="ds-btn xs" id="ft-ltier-sec"  onclick="_ftLenderTier('Secured')">Sec</button>
+                        <div class="ft-filter-bar" style="margin-bottom:14px">
+                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders" style="font-size:11px">
+                            <div style="display:flex;gap:3px;padding:3px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:7px;flex-shrink:0">
+                                <button class="ds-btn xs ft-tier-active" id="ft-ltier-all"  onclick="_ftLenderTier('all')"     style="font-size:8px;letter-spacing:.08em">ALL</button>
+                                <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')"  style="font-size:8px;letter-spacing:.08em;color:#06b6d4">T1</button>
+                                <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')"  style="font-size:8px;letter-spacing:.08em;color:#f59e0b">T2</button>
+                                <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')"  style="font-size:8px;letter-spacing:.08em">T3</button>
+                                <button class="ds-btn xs" id="ft-ltier-sec"  onclick="_ftLenderTier('Secured')" style="font-size:8px;letter-spacing:.08em;color:#a78bfa">SEC</button>
+                            </div>
                         </div>
-                        <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px"><div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">Loading lenders…</div></div>
+                        <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px"><div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">Loading lenders&hellip;</div></div>
                     </div>
 
                     <!-- ══ FUNDING TIME: PIPELINE TAB ══ -->
                     <div id="biz-tab-ft-deals" class="biz-dpanel" style="display:none;margin-top:14px">
-                        <div class="ds-panel">
+                        <div class="ds-panel" style="border:1px solid rgba(167,139,250,0.14);position:relative;overflow:hidden">
+                            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(167,139,250,0.9),transparent)"></div>
                             <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot purple"></span><span class="t-label">Live Pipeline</span><span id="ft-live-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--purple);margin-left:8px"></span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="ftRefreshPipeline()">&#8635;</button></div>
+                                <div class="ds-panel-header-left"><span class="ds-dot purple pulse"></span><span class="t-label" style="color:rgba(167,139,250,0.9);font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em">Live Pipeline</span><span id="ft-live-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:rgba(167,139,250,0.65);margin-left:8px"></span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="ftRefreshPipeline()" style="font-size:11px">&#8635;</button></div>
                             </div>
-                            <div id="ft-deals-panel"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading pipeline…</div></div>
+                            <div id="ft-deals-panel"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading pipeline&hellip;</div></div>
                         </div>
-                        <div class="ds-panel" style="margin-top:10px">
+                        <div class="ds-panel" style="margin-top:10px;border:1px solid rgba(16,185,129,0.12);position:relative;overflow:hidden">
+                            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(16,185,129,0.8),transparent)"></div>
                             <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Funded History</span><span id="ft-funded-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--green);margin-left:8px"></span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTFunded()">&#8635;</button></div>
+                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label" style="color:rgba(16,185,129,0.85);font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em">Funded History</span><span id="ft-funded-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:rgba(16,185,129,0.6);margin-left:8px"></span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTFunded()" style="font-size:11px">&#8635;</button></div>
                             </div>
-                            <div id="ft-funded-panel"><div style="color:var(--text-faint);font-style:italic;padding:4px 0;font-size:11px">Loading…</div></div>
+                            <div id="ft-funded-panel"><div style="color:var(--text-faint);font-style:italic;padding:4px 0;font-size:11px">Loading&hellip;</div></div>
                         </div>
                     </div>
 
                     <!-- ══ FUNDING TIME: INTEL TAB ══ -->
                     <div id="biz-tab-ft-intel" class="biz-dpanel" style="display:none;margin-top:14px">
-                        <div class="ds-panel">
+                        <div class="ds-panel" style="border:1px solid rgba(245,158,11,0.13);position:relative;overflow:hidden">
+                            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(245,158,11,0.85),transparent)"></div>
                             <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot amber"></span><span class="t-label">APEX Intelligence &middot; Funding Time</span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTSummary()">&#8635;</button></div>
+                                <div class="ds-panel-header-left"><span class="ds-dot amber pulse"></span><span class="t-label" style="color:rgba(245,158,11,0.85);font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em">Intelligence &middot; Funding Time</span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs amber" onclick="fetchFTSummary()" style="font-size:9px;letter-spacing:.06em">&#8635; Refresh</button></div>
                             </div>
                             <div id="ft-intel-panel" style="padding:10px 0;color:var(--text-faint);font-style:italic;font-size:11px">Connect your CRM to enable intelligence.</div>
                         </div>
@@ -21927,6 +21976,9 @@ function _bizSetFTMode(active) {
         var el = document.getElementById(id);
         if (el) el.textContent = subMap[id];
     });
+    // FT mode class on detail container — enables FT-specific CSS overrides
+    var detailEl = document.getElementById('biz-detail');
+    if (detailEl) detailEl.classList.toggle('ft-mode', active);
     if (active) fetchFTStatus();
 }
 
@@ -22165,9 +22217,12 @@ function _ftActiveCoCard(co) {
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="padding:12px 0">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
-            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">⚠ ' + co.overdue_task_count + ' overdue</span>' : '')
+            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">⚠ ' + co.overdue_task_count + '</span>' : '')
             + '<span class="ft-co-arrow">▸</span></div>'
-        + (co.pipeline_value > 0 ? '<div class="ft-co-val">' + _ftFmt(co.pipeline_value) + ' pipeline</div>' : '')
+        + '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">'
+        + (co.pipeline_value > 0 ? '<span class="ft-co-val">' + _ftFmt(co.pipeline_value) + '</span>' : '')
+        + (function(){var sc=_ftPriority(co);var pl=_ftPriorityLabel(sc);return '<span class="ft-pri ft-pri-'+pl.label.charAt(0)+'">'+pl.label+'</span>';})()
+        + '</div>'
         + (dealRows ? '<div style="margin-top:8px">' + dealRows + '</div>' : '')
         + (nt
             ? '<div class="ft-next-block" style="margin-top:8px">'
@@ -22575,15 +22630,17 @@ function _ftRenderDealsHtml(deals) {
         + '<div>'
         + '<div class="ft-pipe-total-label">Total Pipeline</div>'
         + '<div class="ft-pipe-total-val">' + _ftFmt(totalVal) + '</div>'
-        + '<div class="ft-pipe-total-sub">' + deals.length + ' live deal' + (deals.length !== 1 ? 's' : '') + '</div>'
+        + '<div class="ft-pipe-total-sub">' + deals.length + ' live deal' + (deals.length !== 1 ? 's' : '') + ' across ' + stageOrder.filter(function(s){return grouped[s].length>0;}).length + ' stages</div>'
         + '</div>'
-        + '<div style="display:flex;gap:14px;align-items:center;flex-shrink:0">'
+        + '<div style="display:flex;gap:16px;align-items:flex-start;flex-shrink:0">'
         + stageOrder.map(function(s){
             var n = grouped[s].length;
             if (!n) return '';
+            var sv = grouped[s].reduce(function(a,d){ return a+(parseFloat(d.value||d.amount)||0); },0);
             return '<div style="text-align:center">'
-                + '<div style="font:700 22px/1 \'JetBrains Mono\',monospace;color:' + stageColors[s] + '">' + n + '</div>'
-                + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.1em;margin-top:5px">' + s + '</div>'
+                + '<div style="font:800 24px/1 \'JetBrains Mono\',monospace;color:' + stageColors[s] + ';letter-spacing:-.02em">' + n + '</div>'
+                + '<div style="font:600 7px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.1em;margin-top:5px">' + s + '</div>'
+                + (sv > 0 ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.22);margin-top:3px">' + _ftFmt(sv) + '</div>' : '')
                 + '</div>';
         }).join('')
         + '</div>'
@@ -22765,7 +22822,7 @@ function _renderFTIntel(s) {
     var html = '<div class="ft-metric-grid">'
         + metrics.map(function(m, i) {
             var last = i === metrics.length - 1 && metrics.length % 2 !== 0;
-            return '<div class="ft-metric-card' + (last ? ' ft-metric-last' : '') + '">'
+            return '<div class="ft-metric-card ft-metric-card-' + m.color + (last ? ' ft-metric-last' : '') + '">'
                 + '<span class="ft-metric-icon">' + m.icon + '</span>'
                 + '<div class="ft-metric-label">' + m.label + '</div>'
                 + '<div class="ft-metric-val" style="color:var(--' + m.color + ')">' + m.val + '</div>'
