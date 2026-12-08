@@ -22500,43 +22500,77 @@ function fetchFTTasks() {
             today.sort(function(a,b){ return new Date(a.due_at)-new Date(b.due_at); });
             thisWeek.sort(function(a,b){ return new Date(a.due_at)-new Date(b.due_at); });
 
+            function groupByCompany(items) {
+                var groups = {}, order = [];
+                items.forEach(function(t) {
+                    var co = (t.companies && t.companies.name) || t.company_name || '';
+                    var k = co || '__none__';
+                    if (!groups[k]) { groups[k] = []; order.push(k); }
+                    groups[k].push(t);
+                });
+                return order.map(function(k){ return { name: k === '__none__' ? '' : k, tasks: groups[k] }; });
+            }
+
             function taskRow(t) {
                 var title = t.title || '—';
-                var co    = (t.companies&&t.companies.name)||t.company_name||'';
                 var who   = t.assigned_to ? t.assigned_to.split('@')[0] : '';
                 var due   = t.due_at || '';
-                var ph    = _ftExtractPhone(title);
                 var over  = due && new Date(due) < new Date();
-                var type  = (t.type||'').toLowerCase();
-                return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                var type  = (t.type || '').toLowerCase();
+                var typeIcon = { call: '📞', email: '✉', meeting: '📅' }[type] || '';
+                return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0 5px 10px;border-bottom:1px solid rgba(255,255,255,0.03)">'
                     + '<div style="flex:1;min-width:0">'
-                    + (co ? '<div style="font:600 10px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.7);margin-bottom:3px;text-transform:uppercase">' + _esc(co) + '</div>' : '')
-                    + '<div style="font:400 11px/1.4 Inter,sans-serif;color:var(--text)">' + _esc(title) + '</div>'
-                    + (ph ? '<div style="margin-top:3px"><a href="tel:'+ph+'" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">📞 '+ph+'</a></div>' : '')
-                    + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:3px;'+_ftUrgencyCol(due)+'">'+(over?'⚠ Overdue · ':'')+_ftDate(due)+(who?' · '+_esc(who):'')+'</div>'
+                    + '<div style="font:400 10px/1.4 Inter,sans-serif;color:var(--text-mute)">'
+                    + (typeIcon ? '<span style="margin-right:4px;font-size:9px">' + typeIcon + '</span>' : '')
+                    + _esc(title) + '</div>'
+                    + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:2px;' + (over ? 'color:var(--red)' : 'color:rgba(255,255,255,0.3)') + '">'
+                    + (over ? '⚠ ' : '') + _ftDate(due) + (who ? ' · ' + _esc(who) : '') + '</div>'
                     + '</div>'
-                    + (type?'<span class="ds-badge" style="font-size:8px;flex-shrink:0;text-transform:uppercase;margin-top:2px">'+_esc(type)+'</span>':'')
-                    + (t.id?'<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;margin-top:2px">✓</button>':'')
+                    + (t.id ? '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:3px 7px;cursor:pointer">✓</button>' : '')
                     + '</div>';
+            }
+
+            function taskGroup(coName, coTasks) {
+                var ph = null;
+                for (var i = 0; i < coTasks.length; i++) {
+                    ph = _ftExtractPhone(coTasks[i].title);
+                    if (ph) break;
+                }
+                var rows = coTasks.map(taskRow).join('');
+                if (!coName) return rows;
+                return '<div style="margin-bottom:6px">'
+                    + '<div style="display:flex;align-items:center;gap:8px;padding:6px 0 4px;border-bottom:1px solid rgba(255,255,255,0.07)">'
+                    + '<span style="font:700 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.75);text-transform:uppercase;letter-spacing:.1em;flex:1">' + _esc(coName) + '</span>'
+                    + (ph ? '<a href="tel:'+ph+'" onclick="event.stopPropagation()" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">📞 '+ph+'</a>' : '')
+                    + '</div>' + rows + '</div>';
             }
 
             function section(label, dotClass, items, collapsed) {
                 if (!items.length) return '';
                 var sid = 'fttask-' + label.replace(/\s/g,'').toLowerCase();
+                var groups = groupByCompany(items);
                 return '<div style="margin-bottom:4px">'
                     + '<div onclick="var el=document.getElementById(\''+sid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:6px;padding:6px 0;cursor:pointer">'
                     + '<span class="ds-dot '+dotClass+'"></span>'
                     + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;text-transform:uppercase;color:#8893a0">'+label+'</span>'
                     + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">('+items.length+')</span>'
                     + '</div>'
-                    + '<div id="'+sid+'" style="display:'+(collapsed?'none':'block')+'">'+items.map(taskRow).join('')+'</div>'
+                    + '<div id="'+sid+'" style="display:'+(collapsed?'none':'block')+'">'+groups.map(function(g){ return taskGroup(g.name, g.tasks); }).join('')+'</div>'
                     + '</div>';
             }
 
-            panel.innerHTML = section('Overdue', 'red pulse', overdue, false)
+            var summaryParts = [];
+            if (overdue.length)  summaryParts.push('<span style="color:var(--red)">' + overdue.length + ' overdue</span>');
+            if (today.length)    summaryParts.push('<span style="color:var(--amber)">' + today.length + ' today</span>');
+            if (thisWeek.length) summaryParts.push('<span style="color:var(--cyan)">' + thisWeek.length + ' this week</span>');
+            if (later.length)    summaryParts.push('<span style="color:rgba(255,255,255,0.3)">' + later.length + ' later</span>');
+            var summaryBar = summaryParts.length ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;padding:0 0 10px;display:flex;gap:12px">' + summaryParts.join('') + '</div>' : '';
+
+            panel.innerHTML = summaryBar
+                + section('Overdue', 'red pulse', overdue, false)
                 + section('Today', 'amber', today, false)
                 + section('This Week', 'cyan', thisWeek, false)
-                + section('Later', 'ds-dot', later, true);
+                + section('Later', '', later, true);
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load CRM tasks.</div>'; });
 }
@@ -22574,22 +22608,31 @@ function ftCompleteTask(taskId, coKey, btnEl) {
     var selectedDate = isoTomorrow;
     row.innerHTML = '<div style="padding:8px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);border-radius:6px;margin:4px 0">'
         + '<div style="font:600 10px/1 \'JetBrains Mono\',monospace;color:var(--green);letter-spacing:.08em;margin-bottom:8px">TASK COMPLETE — WHAT\'S NEXT?</div>'
-        + '<input id="' + uid + '_title" placeholder="Next action (or leave blank to skip)…" class="ds-input" style="width:100%;box-sizing:border-box;font-size:11px;margin-bottom:6px">'
+        + '<input id="' + uid + '_title" placeholder="Next action title…" class="ds-input" style="width:100%;box-sizing:border-box;font-size:11px;margin-bottom:6px">'
         + '<div style="display:flex;gap:4px;margin-bottom:8px">'
         + quick.map(function(q){ return '<button onclick="document.getElementById(\''+uid+'_date\').value=\''+q.val+'\'" class="ds-btn xs" style="font-size:9px">'+q.label+'</button>'; }).join('')
         + '<input id="' + uid + '_date" type="date" value="' + isoTomorrow.slice(0,10) + '" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
         + '</div>'
-        + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
-        + '<button onclick="_ftCompleteWithNext(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs green">Book &amp; Complete</button>'
+        + '<button onclick="_ftCompleteWithNext(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs green" style="width:100%;margin-bottom:8px">✓ Book &amp; Complete</button>'
+        + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:rgba(0,212,255,0.5);text-transform:uppercase;margin-bottom:5px">Quick complete</div>'
+        + '<div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Email sent — waiting to hear back\',5,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.8);border-color:rgba(0,212,255,0.25)">✉ Email sent — chase in 5d</button>'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Chase call — left voicemail\',2,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.6);border-color:rgba(0,212,255,0.2)">📞 Voicemail — chase in 2d</button>'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Proposal sent — follow up\',7,this)" class="ds-btn xs" style="color:rgba(255,165,0,0.7);border-color:rgba(255,165,0,0.2)">📄 Proposal sent — chase in 7d</button>'
+        + '</div>'
+        + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:rgba(255,165,0,0.5);text-transform:uppercase;margin-bottom:5px">Close lead</div>'
+        + '<div style="display:flex;gap:6px">'
         + '<select id="' + uid + '_close" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
-        + '<option value="">Close lead…</option>'
+        + '<option value="">Select reason…</option>'
         + '<option value="Not interested">Not interested</option>'
         + '<option value="Do not call">Do not call</option>'
-        + '<option value="Won (now a client)">Won (now a client)</option>'
-        + '<option value="Lost">Lost</option>'
+        + '<option value="No answer — exhausted attempts">No answer</option>'
+        + '<option value="Won (now a client)">Won — funded</option>'
+        + '<option value="Lost — went elsewhere">Lost — went elsewhere</option>'
+        + '<option value="Lost — declined by all lenders">Lost — declined by lenders</option>'
         + '</select>'
         + '<button onclick="_ftCompleteWithClose(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs amber">Close</button>'
-        + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs">Skip</button>'
+        + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs" style="color:rgba(255,255,255,0.3)">Done only</button>'
         + '</div>'
         + '</div>';
     var ti = document.getElementById(uid + '_title');
@@ -22616,6 +22659,15 @@ function _ftCompleteWithClose(taskId, uid, coKey, btn) {
     ftAction('complete_task', { id:taskId, close_reason:reason, confirm_close:true }, function() {
         _ftAfterTaskComplete(coKey);
     }).catch(function(e){ alert('Could not close: '+e.message); if(btn){btn.disabled=false;btn.textContent='Close';} });
+}
+
+function _ftCompleteQuick(taskId, coKey, nextTitle, daysAhead, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = '…'; }
+    var d = new Date(); d.setDate(d.getDate() + daysAhead);
+    var due = d.toISOString().slice(0, 10) + 'T09:00:00';
+    ftAction('complete_task', { id: taskId, next_title: nextTitle, next_due_at: due }, function() {
+        _ftAfterTaskComplete(coKey);
+    }).catch(function(e){ alert('Could not complete task: ' + e.message); if (btn) { btn.disabled = false; btn.textContent = btn.textContent; } });
 }
 
 function _ftCompleteSimple(taskId, coKey, btnEl) {
