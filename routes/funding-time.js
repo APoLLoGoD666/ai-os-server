@@ -40,6 +40,21 @@ router.get('/funding-time/tools', _auth, async (req, res) => {
     }
 });
 
+// ── GET /api/funding-time/raw?tool=<name> (debug — raw MCP result) ──────────
+router.get('/funding-time/raw', _auth, async (req, res) => {
+    const crm = _crm();
+    if (!crm) return res.status(503).json({ ok: false, error: 'connector_unavailable' });
+    const { tool, args } = req.query;
+    if (!tool) return res.status(400).json({ ok: false, error: 'tool param required' });
+    try {
+        const parsedArgs = args ? JSON.parse(args) : {};
+        const result = await crm.callTool(tool, parsedArgs);
+        res.json({ ok: true, tool, args: parsedArgs, raw: result });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message, code: e.code });
+    }
+});
+
 // ── GET /api/funding-time/data?view=summary|deals|funded|contacts|companies|tasks|lenders ──
 router.get('/funding-time/data', _auth, async (req, res) => {
     const crm = _crm();
