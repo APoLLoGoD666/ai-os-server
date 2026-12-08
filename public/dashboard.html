@@ -95,6 +95,90 @@ body.apex-role-user [data-goto="university"],
 body.apex-role-user ._mnav-btn[data-args*='"university"'] { display: none !important; }
 body.apex-role-user #page-university { display: none !important; }
 
+/* ══ FUNDING TIME DESIGN SYSTEM ════════════════════════════════════ */
+.ft-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.14);border-radius:8px;margin-bottom:14px}
+#biz-tab-bar{gap:3px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;margin:14px 0 0;display:flex}
+.biz-dtab{flex:1;padding:9px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:7px;cursor:pointer;transition:background 150ms,color 150ms;white-space:nowrap;background:transparent;color:rgba(255,255,255,0.32)}
+.biz-dtab:hover{background:rgba(255,255,255,0.04)!important;color:rgba(255,255,255,0.65)!important}
+.biz-dtab-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
+.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.ft-col-hdr{display:flex;align-items:center;gap:7px;padding:0 0 10px;border-bottom:2px solid rgba(255,255,255,0.08);margin-bottom:10px}
+.ft-col-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,0.42)}
+.ft-col-n{font:600 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22);margin-left:3px}
+.ft-co{border-bottom:1px solid rgba(255,255,255,0.05);transition:background 120ms}
+.ft-co:hover{background:rgba(255,255,255,0.015)}
+.ft-co-hdr{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;cursor:pointer;align-items:start}
+.ft-co-name{font:600 12px/1.2 Inter,sans-serif;color:rgba(255,255,255,0.90);margin-bottom:5px}
+.ft-co-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.ft-co-stages{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.65);margin-bottom:5px}
+.ft-co-next{font:400 10px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.40)}
+.ft-co-expand{padding:2px 0 14px;border-top:1px solid rgba(255,255,255,0.05)}
+.ft-pri{display:inline-flex;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:3px 6px;border-radius:3px;text-transform:uppercase}
+.ft-pri-H{background:rgba(239,68,68,0.14);color:#ef4444}
+.ft-pri-M{background:rgba(245,158,11,0.14);color:#f59e0b}
+.ft-pri-L{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.28)}
+.ft-detail-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.38);margin:13px 0 7px}
+.ft-contact-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.ft-contact-name{font:600 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.82);flex:1}
+.ft-contact-role{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.28)}
+.ft-deal-line{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.ft-note-row{padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.ft-note-meta{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.ft-note-badge{font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.05);text-transform:uppercase}
+.ft-note-date{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22)}
+.ft-note-body{font:400 10px/1.65 Inter,sans-serif;color:rgba(255,255,255,0.42);white-space:pre-wrap;word-break:break-word}
+.ft-actions{display:flex;gap:6px;margin-top:12px}
+.ft-diary-sec{margin-bottom:6px}
+.ft-diary-hdr{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:4px}
+.ft-diary-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.42)}
+.ft-diary-n{font:600 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22);margin-left:2px}
+.ft-dco-hdr{display:flex;align-items:center;gap:8px;padding:7px 0 5px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.ft-dco-name{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,212,255,0.75);flex:1}
+.ft-task-row{display:flex;align-items:center;gap:10px;padding:6px 0 6px 12px;border-bottom:1px solid rgba(255,255,255,0.03)}
+.ft-task-title{font:400 10px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.72)}
+.ft-task-meta{font:400 9px/1 'JetBrains Mono',monospace;margin-top:2px}
+.ft-summary-bar{display:flex;gap:14px;padding:0 0 12px;font:400 9px/1 'JetBrains Mono',monospace}
+.ft-pipe-sec{margin-bottom:10px}
+.ft-pipe-hdr{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.09);margin-bottom:2px}
+.ft-pipe-stage{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.ft-pipe-meta{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
+.ft-pipe-row{display:grid;grid-template-columns:1fr 100px 55px 90px;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center}
+.ft-pipe-co{font:600 11px/1.2 Inter,sans-serif;color:rgba(255,255,255,0.88);cursor:pointer}
+.ft-pipe-co:hover{color:#00d4ff}
+.ft-pipe-lender{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.55);margin-top:3px}
+.ft-pipe-amt{font:600 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.65);text-align:right}
+.ft-pipe-days{font:400 9px/1 'JetBrains Mono',monospace;text-align:center}
+.ft-sel{font:600 8px/1 'JetBrains Mono',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:rgba(255,255,255,0.55);padding:3px 5px;cursor:pointer;width:100%}
+.ft-sel:focus{outline:none;border-color:rgba(0,212,255,0.4)}
+.ft-lend-row{border-bottom:1px solid rgba(255,255,255,0.05)}
+.ft-lend-hdr{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer}
+.ft-lend-name{font:600 12px/1 Inter,sans-serif;color:rgba(255,255,255,0.88);flex:1}
+.ft-lend-body{padding:0 0 13px}
+.ft-lend-email-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ft-lend-email-row a{font:400 10px/1 'JetBrains Mono',monospace;color:#00d4ff;text-decoration:none}
+.ft-lend-email-row a:hover{text-decoration:underline}
+.ft-lend-submit{font:400 10px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.4);margin-bottom:7px}
+.ft-lend-notes{font:400 9px/1.6 Inter,sans-serif;color:rgba(255,255,255,0.38);padding:7px 10px;border-radius:5px;margin-bottom:7px;border-left:2px solid}
+.ft-lend-notes-a{background:rgba(245,158,11,0.06);border-color:#f59e0b}
+.ft-lend-notes-n{background:rgba(255,255,255,0.025);border-color:rgba(255,255,255,0.08)}
+.ft-metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.ft-metric-card{padding:14px 16px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:8px}
+.ft-metric-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:9px}
+.ft-metric-val{font:700 22px/1 'JetBrains Mono',monospace}
+.ft-cbox{padding:12px 12px 10px;background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.15);border-radius:8px;margin:4px 0}
+.ft-cbox-title{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#10b981;margin-bottom:12px}
+.ft-cbox-sec{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,212,255,0.5);margin:10px 0 6px}
+.ft-cbox-sec-warn{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,158,11,0.5);margin:10px 0 6px}
+.ft-qrow{display:flex;gap:5px;flex-wrap:wrap}
+.ft-closerow{display:flex;gap:6px;align-items:center}
+.ft-filter-bar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.ft-filter-bar .ds-input{flex:1;font-size:11px}
+.ds-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ds-dot.red{background:#ef4444}.ds-dot.amber{background:#f59e0b}.ds-dot.cyan{background:#06b6d4}.ds-dot.green{background:#10b981}.ds-dot.purple{background:#a78bfa}
+.ds-dot.pulse{animation:ft-dpulse 1.3s ease-in-out infinite}
+@keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
+/* ══ END FUNDING TIME ══════════════════════════════════════════════ */
+
 /* ── V-11-B: Universal State Architecture ───────────────────────────── */
 /* State dots — L0 panel status signal (colour + shape, not colour alone) */
 .apex-state-dot { display:inline-block; width:6px; height:6px; border-radius:50%; flex-shrink:0; vertical-align:middle; margin-right:3px; }
@@ -11535,29 +11619,29 @@ if(pipe){
                     </div>
 
                     <!-- FT persistent status strip -->
-                    <div id="ft-status-strip" style="display:none;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:6px;margin-bottom:10px">
-                        <div style="display:flex;align-items:center;gap:8px">
-                            <span id="ft-crm-badge" class="ds-badge" style="font-size:9px">Checking&hellip;</span>
-                            <span id="ft-crm-state" style="font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.4)">Checking CRM&hellip;</span>
+                    <div id="ft-status-strip" class="ft-strip" style="display:none">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden">
+                            <span id="ft-crm-badge" class="ds-badge" style="font-size:9px;flex-shrink:0">Checking&hellip;</span>
+                            <span id="ft-crm-state" style="font:400 10px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking CRM&hellip;</span>
                         </div>
-                        <div style="display:flex;gap:6px">
-                            <button class="ds-btn xs" onclick="ftQuickAddTask()" title="Quick add CRM task">+ Task</button>
-                            <button class="ds-btn xs" onclick="ftQuickAddNote()" title="Quick add note">+ Note</button>
-                            <button class="ds-btn xs" onclick="fetchFTStatus()">&#8635;</button>
+                        <div style="display:flex;gap:6px;flex-shrink:0">
+                            <button class="ds-btn xs" onclick="ftQuickAddTask()" aria-label="Add task">+ Task</button>
+                            <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note">+ Note</button>
+                            <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh">&#8635;</button>
                             <button class="ds-btn cyan xs" onclick="ftInitConnect()">Connect</button>
                         </div>
                     </div>
 
                     <!-- Tab bar -->
-                    <div id="biz-tab-bar" style="display:flex;gap:3px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin:16px 0 0">
-                        <button class="biz-dtab" data-tab="overview"  onclick="bizSwitchTab('overview')"  style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:rgba(0,212,255,0.12);color:#00d4ff">OVERVIEW</button>
-                        <button class="biz-dtab" data-tab="crm"       onclick="bizSwitchTab('crm')"       style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CLIENTS</button>
-                        <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()"  style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PROJECTS</button>
-                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks')"     style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">TASKS</button>
-                        <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')"      style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DOCS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()" style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PIPELINE</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');fetchFTLendersTab()"             style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">LENDERS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"               style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">INTEL</button>
+                    <div id="biz-tab-bar">
+                        <button class="biz-dtab biz-dtab-active" data-tab="overview"  onclick="bizSwitchTab('overview')">OVERVIEW</button>
+                        <button class="biz-dtab" data-tab="crm"       onclick="bizSwitchTab('crm')">CLIENTS</button>
+                        <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()">COMPANIES</button>
+                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks')">DIARY</button>
+                        <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')">DOCS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()" style="display:none">PIPELINE</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');fetchFTLendersTab()"             style="display:none">LENDERS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"               style="display:none">INTEL</button>
                     </div>
 
                     <!-- OVERVIEW tab: approvals -->
@@ -11696,8 +11780,8 @@ if(pipe){
                     <!-- ══ FUNDING TIME: LENDERS TAB ══ -->
                     <div id="biz-tab-ft-crm" class="biz-dpanel" style="display:none;margin-top:14px">
                         <!-- search + filter -->
-                        <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center">
-                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" style="flex:1;font-size:11px">
+                        <div class="ft-filter-bar">
+                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders">
                             <button class="ds-btn xs" id="ft-ltier-all"  onclick="_ftLenderTier('all')"  style="background:rgba(0,212,255,0.12);color:#00d4ff">All</button>
                             <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')">T1</button>
                             <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')">T2</button>
@@ -21661,14 +21745,10 @@ function bizCloseDetail() {
 }
 
 function bizSwitchTab(name) {
-    var tabs = document.querySelectorAll('#biz-tab-bar .biz-dtab');
-    tabs.forEach(function(btn) {
-        var active = btn.dataset.tab === name;
-        btn.style.background = active ? 'rgba(0,212,255,0.12)' : 'transparent';
-        btn.style.color      = active ? '#00d4ff' : 'rgba(255,255,255,0.38)';
+    document.querySelectorAll('#biz-tab-bar .biz-dtab').forEach(function(btn) {
+        btn.classList.toggle('biz-dtab-active', btn.dataset.tab === name);
     });
-    var panels = document.querySelectorAll('.biz-dpanel');
-    panels.forEach(function(p) { p.style.display = 'none'; });
+    document.querySelectorAll('.biz-dpanel').forEach(function(p) { p.style.display = 'none'; });
     var show = document.getElementById('biz-tab-' + name);
     if (show) show.style.display = 'block';
 }
@@ -21886,32 +21966,29 @@ function _renderFTCompanies(panel, companies, unlinked) {
     var active      = companies.filter(function(c){ return c.status === 'active'; });
     var pastClients = companies.filter(function(c){ return c.status === 'past_client'; });
     var prospects   = companies.filter(function(c){ return c.status === 'prospect'; });
-
     active.sort(function(a, b){ return _ftPriority(b) - _ftPriority(a); });
 
-    function colHeader(label, dotCol, count) {
-        return '<div style="display:flex;align-items:center;gap:6px;padding:7px 0 10px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px">'
-            + '<span class="ds-dot ' + dotCol + '"></span>'
-            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;color:#8893a0;text-transform:uppercase">' + label + '</span>'
-            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">(' + count + ')</span>'
-            + '</div>';
+    function colHdr(label, dotCls, count) {
+        return '<div class="ft-col-hdr"><span class="ds-dot ' + dotCls + '"></span>'
+            + '<span class="ft-col-label">' + label + '</span>'
+            + '<span class="ft-col-n">(' + count + ')</span></div>';
     }
 
-    var col1 = active.map(_ftActiveCoCard).join('') || '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">No active deals.</div>';
-    var col2 = pastClients.map(_ftPastClientCard).join('') || '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">None yet.</div>';
+    var empty = '<div style="font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.22);padding:8px 0;font-style:italic">';
+    var col1 = active.map(_ftActiveCoCard).join('') || empty + 'No active deals.</div>';
+    var col2 = pastClients.map(_ftPastClientCard).join('') || empty + 'None yet.</div>';
     var col3 = prospects.map(_ftProspectCard).join('');
     if (unlinked && unlinked.length) {
-        col3 += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06)">'
-            + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;text-transform:uppercase;margin-bottom:6px">Unlinked (' + unlinked.length + ')</div>'
-            + unlinked.map(_ftUnlinkedTaskRow).join('')
-            + '</div>';
+        col3 += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06)">'
+            + '<div class="ft-detail-sec" style="margin-top:0">Unlinked (' + unlinked.length + ')</div>'
+            + unlinked.map(_ftUnlinkedTaskRow).join('') + '</div>';
     }
-    if (!col3) col3 = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">None.</div>';
+    if (!col3) col3 = empty + 'None.</div>';
 
-    panel.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start">'
-        + '<div>' + colHeader('Active', 'amber', active.length) + col1 + '</div>'
-        + '<div>' + colHeader('Past Clients', 'green', pastClients.length) + col2 + '</div>'
-        + '<div>' + colHeader('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
+    panel.innerHTML = '<div class="ft-cols">'
+        + '<div>' + colHdr('Active', 'amber', active.length) + col1 + '</div>'
+        + '<div>' + colHdr('Past Clients', 'green', pastClients.length) + col2 + '</div>'
+        + '<div>' + colHdr('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
         + '</div>';
 }
 
@@ -21926,50 +22003,47 @@ function _ftActiveCoCard(co) {
     var pri = _ftPriority(co);
     var priLbl = _ftPriorityLabel(pri);
     var stageCounts = {};
-    co.live_deals.forEach(function(d){ var s = d.stage || 'unknown'; stageCounts[s] = (stageCounts[s] || 0) + 1; });
-    var stageOrder = ['approved', 'underwriting', 'info', 'proposal'];
-    var stageParts = [];
-    stageOrder.forEach(function(s){ if (stageCounts[s]) stageParts.push(stageCounts[s] + ' ' + s); });
-    Object.keys(stageCounts).forEach(function(s){ if (stageOrder.indexOf(s) === -1) stageParts.push(stageCounts[s] + ' ' + s); });
-    var stageStr = stageParts.join(' · ');
-    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
-        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:start">'
+    co.live_deals.forEach(function(d){ var s = d.stage || 'unknown'; stageCounts[s] = (stageCounts[s]||0) + 1; });
+    var sOrd = ['approved','underwriting','info','proposal'];
+    var sParts = [];
+    sOrd.forEach(function(s){ if (stageCounts[s]) sParts.push(stageCounts[s] + ' ' + s); });
+    Object.keys(stageCounts).forEach(function(s){ if (sOrd.indexOf(s)===-1) sParts.push(stageCounts[s]+' '+s); });
+    return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
+        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-        + '<span style="font:600 11px/1 Inter,sans-serif;color:var(--text)">' + _esc(co.name) + '</span>'
-        + '<span style="font:700 7px/1 \'JetBrains Mono\',monospace;padding:2px 5px;border-radius:3px;background:rgba(255,255,255,0.05);color:' + priLbl.color + ';text-transform:uppercase;letter-spacing:.1em">' + priLbl.label + '</span>'
-        + (co.overdue_task_count > 0 ? '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:var(--red)">⚠ ' + co.overdue_task_count + ' overdue</span>' : '')
+        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + '<div class="ft-co-badges">'
+        + '<span class="ft-pri ft-pri-' + priLbl.label.charAt(0) + '">' + priLbl.label + '</span>'
+        + (co.overdue_task_count > 0 ? '<span class="ft-pri ft-pri-H" style="background:transparent;padding-left:0">⚠ ' + co.overdue_task_count + ' overdue</span>' : '')
         + '</div>'
-        + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.55);margin-bottom:4px">' + _esc(stageStr) + (co.pipeline_value ? ' · ' + _ftFmt(co.pipeline_value) : '') + '</div>'
-        + (nt ? '<div style="font:400 10px/1.3 Inter,sans-serif;color:var(--text-mute)">'
-            + '<span style="color:rgba(255,255,255,0.3)">NEXT: </span>' + _esc(ntTitle)
-            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:var(--cyan);text-decoration:none">' + ph + '</a>' : '')
-            + '<span style="' + _ftUrgencyCol(nt.due_at) + ';margin-left:6px">' + (ntOver ? '⚠ ' : '') + ntDue + '</span>'
-            + '</div>'
-            : '<div style="font:400 10px/1 Inter,sans-serif;color:var(--amber)">No next action scheduled</div>')
+        + '<div class="ft-co-stages">' + _esc(sParts.join(' · ')) + (co.pipeline_value ? ' · ' + _ftFmt(co.pipeline_value) : '') + '</div>'
+        + (nt ? '<div class="ft-co-next"><span style="color:rgba(255,255,255,0.22);font:700 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;text-transform:uppercase">Next: </span>'
+            + _esc(ntTitle)
+            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:#00d4ff;text-decoration:none">' + ph + '</a>' : '')
+            + ' <span style="' + _ftUrgencyCol(nt.due_at) + '">' + (ntOver ? '⚠ ' : '') + ntDue + '</span></div>'
+            : '<div style="font:400 10px/1 Inter,sans-serif;color:#f59e0b;margin-top:4px">No next action</div>')
         + '</div>'
-        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;margin-top:2px">✓</button>'
-            : '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" style="flex-shrink:0;background:rgba(255,165,0,0.08);border:1px solid rgba(255,165,0,0.2);border-radius:4px;color:var(--amber);font-size:10px;padding:4px 7px;cursor:pointer;white-space:nowrap;margin-top:2px">+ Task</button>')
+        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" class="ds-btn xs green" style="flex-shrink:0;margin-top:2px;min-width:32px" aria-label="Complete">✓</button>'
+              : '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs amber" style="flex-shrink:0;margin-top:2px;font-size:9px" aria-label="Add task">+ Task</button>')
         + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:' + (exp ? 'block' : 'none') + ';padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:' + (exp?'block':'none') + '"></div>'
         + '</div>';
 }
 
 function _ftPastClientCard(co) {
     var key = co.id || co.name;
     var lastClose = co.funded_deals.length ? co.funded_deals.reduce(function(best,d){ return !best||(new Date(d.close_date)>new Date(best))?d.close_date:best; },null) : null;
-    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
-        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:center">'
+    return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
+        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div style="font:600 11px/1 Inter,sans-serif;color:var(--text);margin-bottom:3px">' + _esc(co.name) + '</div>'
-        + '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute)">'
+        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.35);margin-top:2px">'
         + _ftFmt(co.total_funded) + ' funded · ' + co.funded_deals.length + ' deal' + (co.funded_deals.length!==1?'s':'')
-        + (lastClose ? ' · last ' + _ftDate(lastClose) : '')
+        + (lastClose ? ' · last ' + _ftDate(lastClose) : '') + '</div>'
         + '</div>'
+        + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs green" style="flex-shrink:0;font-size:9px;white-space:nowrap" aria-label="Re-engage">+ Re-engage</button>'
         + '</div>'
-        + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:9px;padding:3px 7px;cursor:pointer;white-space:nowrap">+ Re-engage</button>'
-        + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:none;padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:none"></div>'
         + '</div>';
 }
 
@@ -21978,19 +22052,19 @@ function _ftProspectCard(co) {
     var nt  = co.next_task;
     var ntOver = nt && nt.due_at && new Date(nt.due_at) < new Date();
     var ph = _ftExtractPhone(nt ? nt.title : '');
-    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
-        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:start">'
+    return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
+        + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div style="font:600 11px/1 Inter,sans-serif;color:var(--text);margin-bottom:3px">' + _esc(co.name) + '</div>'
-        + (nt ? '<div style="font:400 10px/1.3 Inter,sans-serif;color:var(--text-mute)">'
+        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + (nt ? '<div class="ft-co-next">'
             + _esc(_ftTruncate(nt.title, 70))
-            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:var(--cyan);text-decoration:none">' + ph + '</a>' : '')
+            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:#00d4ff;text-decoration:none">' + ph + '</a>' : '')
             + ' <span style="' + _ftUrgencyCol(nt.due_at) + '">' + (ntOver ? '⚠ ' : 'due ') + _ftDate(nt.due_at) + '</span>'
             + '</div>' : '')
         + '</div>'
-        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;margin-top:2px">✓</button>' : '')
+        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" class="ds-btn xs green" style="flex-shrink:0;margin-top:2px;min-width:32px" aria-label="Complete">✓</button>' : '')
         + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:none;padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:none"></div>'
         + '</div>';
 }
 
@@ -22132,16 +22206,16 @@ function _ftRenderCompanyDetail(coId, coKey) {
     var html = '';
 
     if (contacts.length) {
-        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:8px 0 6px;text-transform:uppercase">Contacts</div>';
+        html += '<div class="ft-detail-sec">Contacts</div>';
         html += contacts.map(function(c) {
             var phone = (c.phone || (c.fields && c.fields.phone) || '').replace(/\s/g, '');
-            return '<div style="display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03)">'
+            return '<div class="ft-contact-row">'
                 + '<div style="flex:1;min-width:0">'
-                + '<span style="font:600 10px/1 Inter,sans-serif;color:var(--text)">' + _esc(c.name || 'Unknown') + '</span>'
-                + (c.title ? '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:6px">' + _esc(c.title) + '</span>' : '')
+                + '<span class="ft-contact-name">' + _esc(c.name || 'Unknown') + '</span>'
+                + (c.title ? '<span class="ft-contact-role" style="margin-left:6px">' + _esc(c.title) + '</span>' : '')
                 + '</div>'
-                + (phone ? '<a href="tel:' + _esc(phone) + '" onclick="event.stopPropagation()" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">📞 ' + _esc(c.phone || phone) + '</a>' : '')
-                + (c.email ? '<a href="mailto:' + _esc(c.email) + '" onclick="event.stopPropagation()" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.6);text-decoration:none">✉ ' + _esc(c.email) + '</a>' : '')
+                + (phone ? '<a href="tel:' + _esc(phone) + '" onclick="event.stopPropagation()" class="ft-contact-role" style="color:#00d4ff;text-decoration:none">📞 ' + _esc(c.phone || phone) + '</a>' : '')
+                + (c.email ? '<a href="mailto:' + _esc(c.email) + '" onclick="event.stopPropagation()" class="ft-contact-role" style="color:rgba(0,212,255,0.6);text-decoration:none">✉ ' + _esc(c.email) + '</a>' : '')
                 + '</div>';
         }).join('');
     }
@@ -22155,45 +22229,45 @@ function _ftRenderCompanyDetail(coId, coKey) {
             if (s === 'funded') s = 'approved';
             if (stageGroups[s]) stageGroups[s].push(d); else stageGroups['other'].push(d);
         });
-        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:10px 0 6px;text-transform:uppercase">Deals</div>';
+        html += '<div class="ft-detail-sec">Deals</div>';
         sOrder.forEach(function(stage) {
             if (!stageGroups[stage].length) return;
-            html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;color:' + _ftStageColor(stage) + ';letter-spacing:.08em;text-transform:uppercase;margin:6px 0 3px">' + stage + ' (' + stageGroups[stage].length + ')</div>';
+            html += '<div class="ft-contact-role" style="color:' + _ftStageColor(stage) + ';letter-spacing:.08em;text-transform:uppercase;margin:6px 0 3px">' + stage + ' (' + stageGroups[stage].length + ')</div>';
             html += stageGroups[stage].map(function(d) {
                 var lname = (d.lender && d.lender.name) || d.lender_name || '—';
                 var val   = d.value || d.amount || 0;
                 var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===d.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
-                return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03)">'
+                return '<div class="ft-deal-line">'
                     + '<div style="flex:1;min-width:0">'
-                    + '<span style="font:600 10px/1 Inter,sans-serif;color:var(--text)">' + _esc(lname) + '</span>'
-                    + (val ? '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.4);margin-left:6px">' + _ftFmt(val) + '</span>' : '')
-                    + (d.close_date ? '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-left:6px;' + _ftUrgencyCol(d.close_date) + '">' + _ftDate(d.close_date) + '</span>' : '')
+                    + '<span class="ft-contact-name">' + _esc(lname) + '</span>'
+                    + (val ? '<span class="ft-contact-role" style="margin-left:6px">' + _ftFmt(val) + '</span>' : '')
+                    + (d.close_date ? '<span class="ft-contact-role" style="margin-left:6px;' + _ftUrgencyCol(d.close_date) + '">' + _ftDate(d.close_date) + '</span>' : '')
                     + '</div>'
-                    + (d.id && stage !== 'lost' ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" style="font:600 8px/1 \'JetBrains Mono\',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text-mute);padding:2px 4px;cursor:pointer">'+stageOpts+'</select>' : '')
+                    + (d.id && stage !== 'lost' ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" class="ft-sel">'+stageOpts+'</select>' : '')
                     + '</div>';
             }).join('');
         });
     }
 
     if (notes.length) {
-        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:12px 0 8px;text-transform:uppercase">Activity (' + notes.length + ')</div>';
+        html += '<div class="ft-detail-sec">Activity (' + notes.length + ')</div>';
         html += notes.map(function(n) {
             var author = n.author_email || '';
             var isSent   = author === 'Sent email';
             var isLender = author === 'Lender email';
-            var noteColor = isSent ? 'rgba(0,212,255,0.7)' : (isLender ? 'var(--amber)' : 'rgba(0,255,136,0.6)');
+            var noteColor = isSent ? 'rgba(0,212,255,0.7)' : (isLender ? '#f59e0b' : 'rgba(0,255,136,0.6)');
             var noteLabel = isSent ? 'SENT' : (isLender ? 'LENDER' : author.split('@')[0].toUpperCase());
-            return '<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
-                + '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-                + '<span style="font:700 7px/1 \'JetBrains Mono\',monospace;padding:2px 5px;border-radius:3px;background:rgba(255,255,255,0.05);color:' + noteColor + ';text-transform:uppercase;letter-spacing:.1em">' + _esc(noteLabel) + '</span>'
-                + '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.25)">' + (n.created_at ? _ftDate(n.created_at) : '') + '</span>'
+            return '<div class="ft-note-row">'
+                + '<div class="ft-note-meta">'
+                + '<span class="ft-note-badge" style="color:' + noteColor + '">' + _esc(noteLabel) + '</span>'
+                + '<span class="ft-note-date">' + (n.created_at ? _ftDate(n.created_at) : '') + '</span>'
                 + '</div>'
-                + '<div style="font:400 10px/1.5 Inter,sans-serif;color:var(--text-mute);white-space:pre-wrap;word-break:break-word">' + _esc(n.body || '') + '</div>'
+                + '<div class="ft-note-body">' + _esc(n.body || '') + '</div>'
                 + '</div>';
         }).join('');
     }
 
-    html += '<div style="display:flex;gap:6px;margin-top:10px">'
+    html += '<div class="ft-actions">'
         + '<button onclick="ftQuickAddTask(\'' + _esc(coId) + '\',\'' + _esc(coName) + '\')" class="ds-btn xs">+ Task</button>'
         + '<button onclick="ftQuickAddNote(\'' + _esc(coId) + '\',\'' + _esc(coName) + '\')" class="ds-btn xs">+ Note</button>'
         + '</div>';
@@ -22277,7 +22351,7 @@ function _ftRenderLenders() {
         if (sl && l.name.toLowerCase().indexOf(sl) === -1) return false;
         return true;
     });
-    if (!filtered.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">No lenders match.</div>'; return; }
+    if (!filtered.length) { panel.innerHTML = '<div class="ft-contact-role" style="padding:8px 0">No lenders match.</div>'; return; }
     panel.innerHTML = filtered.map(function(l) {
         var req    = l.requirements || {};
         var email  = req['Submission email'] || '';
@@ -22285,23 +22359,23 @@ function _ftRenderLenders() {
         var submit = req['How to submit'] || '';
         var notes  = req['Submission notes'] || req['Notes'] || '';
         var bank   = req['Bank data'] || '';
-        var tierCol = /Tier 1/.test(l.tier)?'var(--cyan)':/Tier 2/.test(l.tier)?'var(--amber)':/Tier 3/.test(l.tier)?'rgba(255,255,255,0.4)':/Secured/i.test(l.tier)?'var(--purple)':'rgba(255,255,255,0.3)';
+        var tierCol = /Tier 1/.test(l.tier)?'#00d4ff':/Tier 2/.test(l.tier)?'#f59e0b':/Tier 3/.test(l.tier)?'rgba(255,255,255,0.4)':/Secured/i.test(l.tier)?'#a78bfa':'rgba(255,255,255,0.3)';
         var liveDls = dealsByLender[l.name] || [];
         var hasAlert = /ALWAYS|NEVER|do not|must not/i.test(notes);
         var lid = 'ft-lnd-' + (l.id||l.name).replace(/[^a-z0-9]/gi,'');
-        return '<div style="border-bottom:1px solid rgba(255,255,255,0.05)">'
-            + '<div onclick="var el=document.getElementById(\''+lid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer">'
-            + '<span style="flex:1;font:600 12px/1 Inter,sans-serif;color:var(--text)">' + _esc(l.name) + '</span>'
-            + (liveDls.length ? '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:var(--purple);padding:2px 5px;background:rgba(139,92,246,0.1);border-radius:3px">' + liveDls.length + ' live</span>' : '')
-            + (l.tier?'<span style="font:600 8px/1 \'JetBrains Mono\',monospace;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.05);color:'+tierCol+'">'+_esc(l.tier.toUpperCase())+'</span>':'')
+        return '<div class="ft-lend-row">'
+            + '<div class="ft-lend-hdr" onclick="var el=document.getElementById(\''+lid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'">'
+            + '<span class="ft-lend-name">' + _esc(l.name) + '</span>'
+            + (liveDls.length ? '<span class="ft-note-badge" style="color:#a78bfa">' + liveDls.length + ' live</span>' : '')
+            + (l.tier?'<span class="ft-note-badge" style="color:'+tierCol+'">'+_esc(l.tier.toUpperCase())+'</span>':'')
             + '</div>'
-            + '<div id="'+lid+'" style="display:none;padding:0 0 10px">'
-            + (email ? '<div style="margin-bottom:6px"><span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;text-transform:uppercase">Submission</span> <a href="mailto:'+_esc(email)+'" style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">'+_esc(email)+'</a>'+(cc?' <span style="color:rgba(255,255,255,0.3);font-size:9px">cc: '+_esc(cc)+'</span>':'')
-            + ' <button onclick="navigator.clipboard.writeText(\''+_esc(email)+'\').then(function(){this.textContent=\'✓\';setTimeout(function(){this.textContent=\'📋\';}.bind(this),1200);}.bind(this))" style="font-size:9px;background:none;border:none;cursor:pointer;color:var(--text-mute)">📋</button></div>' : '')
-            + (submit&&submit!==email ? '<div style="font:400 10px/1.5 Inter,sans-serif;color:var(--text-mute);margin-bottom:6px">'+_esc(submit)+'</div>' : '')
-            + (bank ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-bottom:6px">Bank data: '+_esc(bank)+'</div>' : '')
-            + (notes ? '<div style="font:400 9px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.35);padding:6px 8px;border-radius:4px;background:'+(hasAlert?'rgba(255,165,0,0.07)':'rgba(255,255,255,0.03)')+';border-left:2px solid '+(hasAlert?'var(--amber)':'rgba(255,255,255,0.08)')+';margin-bottom:6px">'+_esc(notes)+'</div>' : '')
-            + (liveDls.length ? '<div style="margin-top:4px"><div style="font:600 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Your Live Deals</div>' + liveDls.map(function(d){ return '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.4);padding:3px 0">'+_esc((d.company&&d.company.name)||'')+(d.value?' · '+_ftFmt(d.value):'')+(d.stage?' · <span style="color:'+_ftStageColor(d.stage)+'">'+d.stage+'</span>':'')+'</div>'; }).join('')+'</div>' : '')
+            + '<div class="ft-lend-body" id="'+lid+'" style="display:none">'
+            + (email ? '<div class="ft-lend-email-row"><span class="ft-detail-sec" style="margin:0">Submission</span> <a href="mailto:'+_esc(email)+'">'+_esc(email)+'</a>'+(cc?' <span class="ft-contact-role">cc: '+_esc(cc)+'</span>':'')
+            + ' <button onclick="navigator.clipboard.writeText(\''+_esc(email)+'\').then(function(){this.textContent=\'✓\';setTimeout(function(){this.textContent=\'📋\';}.bind(this),1200);}.bind(this))" style="font-size:9px;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.4)">📋</button></div>' : '')
+            + (submit&&submit!==email ? '<div class="ft-lend-submit">'+_esc(submit)+'</div>' : '')
+            + (bank ? '<div class="ft-contact-role" style="margin-bottom:7px">Bank data: '+_esc(bank)+'</div>' : '')
+            + (notes ? '<div class="ft-lend-notes '+(hasAlert?'ft-lend-notes-a':'ft-lend-notes-n')+'">'+_esc(notes)+'</div>' : '')
+            + (liveDls.length ? '<div><div class="ft-detail-sec">Your Live Deals</div>' + liveDls.map(function(d){ return '<div class="ft-contact-role" style="padding:3px 0">'+_esc((d.company&&d.company.name)||'')+(d.value?' · '+_ftFmt(d.value):'')+(d.stage?' · <span style="color:'+_ftStageColor(d.stage)+'">'+d.stage+'</span>':'')+'</div>'; }).join('')+'</div>' : '')
             + '</div>'
             + '</div>';
     }).join('');
@@ -22337,10 +22411,10 @@ function fetchFTDeals() {
                 if (!items.length) return;
                 var stageVal = items.reduce(function(s,d){ return s+(parseFloat(d.value||d.amount)||0); },0);
                 var secId = 'ft-pipe-' + stage;
-                html += '<div style="margin-bottom:8px">'
-                    + '<div onclick="document.getElementById(\''+secId+'\').style.display=document.getElementById(\''+secId+'\').style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08)">'
-                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;text-transform:uppercase;color:'+_ftStageColor(stage)+'">'+stage.toUpperCase()+'</span>'
-                    + '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3)">'+items.length+' · '+_ftFmt(stageVal)+'</span>'
+                html += '<div class="ft-pipe-sec">'
+                    + '<div class="ft-pipe-hdr" onclick="document.getElementById(\''+secId+'\').style.display=document.getElementById(\''+secId+'\').style.display===\'none\'?\'block\':\'none\'">'
+                    + '<span class="ft-pipe-stage" style="color:'+_ftStageColor(stage)+'">'+stage.toUpperCase()+'</span>'
+                    + '<span class="ft-pipe-meta">'+items.length+' · '+_ftFmt(stageVal)+'</span>'
                     + '</div>'
                     + '<div id="' + secId + '">'
                     + items.sort(function(a,b){ return new Date(a.close_date||0)-new Date(b.close_date||0); }).map(function(deal) {
@@ -22349,22 +22423,22 @@ function fetchFTDeals() {
                         var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===deal.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
                         var daysRemain = deal.close_date ? Math.ceil((new Date(deal.close_date)-Date.now())/86400000) : null;
                         var daysStr = daysRemain!==null ? (daysRemain<0?'⚠ '+Math.abs(daysRemain)+'d overdue':(daysRemain===0?'TODAY':daysRemain+'d')) : '';
-                        var daysCol = daysRemain!==null&&daysRemain<7?'var(--red)':daysRemain<14?'var(--amber)':'rgba(255,255,255,0.3)';
+                        var daysCol = daysRemain!==null&&daysRemain<7?'#ef4444':daysRemain<14?'#f59e0b':'rgba(255,255,255,0.3)';
                         var hasTasks = tasksByDeal[deal.id];
-                        return '<div style="display:grid;grid-template-columns:1fr 100px 50px 90px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center">'
+                        return '<div class="ft-pipe-row">'
                             + '<div>'
-                            + '<div style="font:600 11px/1.3 Inter,sans-serif;color:var(--text);cursor:pointer" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
-                            + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.55);margin-top:2px">' + _esc(lender) + (deal.contact&&deal.contact.name?' · '+_esc(deal.contact.name):'') + '</div>'
-                            + (!hasTasks ? '<div style="font:400 8px/1 \'JetBrains Mono\',monospace;color:var(--amber);margin-top:2px">⚠ No task set</div>' : '')
+                            + '<div class="ft-pipe-co" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
+                            + '<div class="ft-pipe-lender">' + _esc(lender) + (deal.contact&&deal.contact.name?' · '+_esc(deal.contact.name):'') + '</div>'
+                            + (!hasTasks ? '<div class="ft-contact-role" style="color:#f59e0b;margin-top:2px">⚠ No task set</div>' : '')
                             + '</div>'
-                            + '<div style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);text-align:right">' + (deal.value?_ftFmt(deal.value):'—') + '</div>'
-                            + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;text-align:center;color:'+daysCol+'">' + daysStr + '</div>'
-                            + (deal.id?'<select onchange="ftUpdateDeal(\''+deal.id+'\',this.value,this)" style="font:600 8px/1 \'JetBrains Mono\',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text-mute);padding:2px 4px;cursor:pointer;width:100%">'+stageOpts+'</select>':'<div></div>')
+                            + '<div class="ft-pipe-amt">' + (deal.value?_ftFmt(deal.value):'—') + '</div>'
+                            + '<div class="ft-pipe-days" style="color:'+daysCol+'">' + daysStr + '</div>'
+                            + (deal.id?'<select onchange="ftUpdateDeal(\''+deal.id+'\',this.value,this)" class="ft-sel">'+stageOpts+'</select>':'<div></div>')
                             + '</div>';
                     }).join('')
                     + '</div></div>';
             });
-            panel.innerHTML = html || '<div style="color:var(--text-faint);font-size:11px">No active deals.</div>';
+            panel.innerHTML = html || '<div class="ft-contact-role" style="font-size:11px">No active deals.</div>';
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load pipeline.</div>'; });
 }
@@ -22448,23 +22522,23 @@ function _renderFTIntel(s) {
         { label:'Overdue',        val: overdue     != null ? String(overdue)     : '—', color: (overdue > 0 ? 'red' : 'amber') },
         { label:'Lenders',        val: lenders     != null ? String(lenders)     : '—', color:'green'  },
     ];
-    var html = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">'
+    var html = '<div class="ft-metric-grid">'
         + metrics.map(function(m) {
-            return '<div style="padding:12px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:6px">'
-                + '<div style="font:400 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;margin-bottom:7px;text-transform:uppercase">' + m.label + '</div>'
-                + '<div style="font:600 20px/1 \'JetBrains Mono\',monospace;color:var(--' + m.color + ')">' + m.val + '</div>'
+            return '<div class="ft-metric-card">'
+                + '<div class="ft-metric-label">' + m.label + '</div>'
+                + '<div class="ft-metric-val" style="color:var(--' + m.color + ')">' + m.val + '</div>'
                 + '</div>';
         }).join('') + '</div>';
     if (s.deals_by_stage && Object.keys(s.deals_by_stage).length) {
-        html += '<div style="margin-bottom:12px"><div style="font:600 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;margin-bottom:8px;text-transform:uppercase">PIPELINE BY STAGE</div>'
+        html += '<div style="margin-bottom:12px"><div class="ft-detail-sec">Pipeline by Stage</div>'
             + Object.keys(s.deals_by_stage).map(function(stage) {
-                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
-                    + '<span style="font:400 11px/1 Inter,sans-serif;color:var(--text-mute);text-transform:capitalize">' + stage + '</span>'
-                    + '<span style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text)">' + s.deals_by_stage[stage] + '</span>'
+                return '<div class="ft-deal-line" style="justify-content:space-between">'
+                    + '<span class="ft-contact-role" style="text-transform:capitalize">' + stage + '</span>'
+                    + '<span class="ft-contact-name">' + s.deals_by_stage[stage] + '</span>'
                     + '</div>';
             }).join('') + '</div>';
     }
-    if (s.last_sync) html += '<div style="font:400 8px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.18)">Synced ' + new Date(s.last_sync).toLocaleString('en-GB') + '</div>';
+    if (s.last_sync) html += '<div class="ft-note-date" style="margin-top:4px">Synced ' + new Date(s.last_sync).toLocaleString('en-GB') + '</div>';
     return html;
 }
 
@@ -22518,15 +22592,15 @@ function fetchFTTasks() {
                 var over  = due && new Date(due) < new Date();
                 var type  = (t.type || '').toLowerCase();
                 var typeIcon = { call: '📞', email: '✉', meeting: '📅' }[type] || '';
-                return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0 5px 10px;border-bottom:1px solid rgba(255,255,255,0.03)">'
+                return '<div class="ft-task-row">'
                     + '<div style="flex:1;min-width:0">'
-                    + '<div style="font:400 10px/1.4 Inter,sans-serif;color:var(--text-mute)">'
+                    + '<div class="ft-task-title">'
                     + (typeIcon ? '<span style="margin-right:4px;font-size:9px">' + typeIcon + '</span>' : '')
                     + _esc(title) + '</div>'
-                    + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:2px;' + (over ? 'color:var(--red)' : 'color:rgba(255,255,255,0.3)') + '">'
+                    + '<div class="ft-task-meta" style="color:' + (over ? '#ef4444' : 'rgba(255,255,255,0.3)') + '">'
                     + (over ? '⚠ ' : '') + _ftDate(due) + (who ? ' · ' + _esc(who) : '') + '</div>'
                     + '</div>'
-                    + (t.id ? '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:3px 7px;cursor:pointer">✓</button>' : '')
+                    + (t.id ? '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" class="ds-btn xs green" style="flex-shrink:0">✓</button>' : '')
                     + '</div>';
             }
 
@@ -22539,9 +22613,9 @@ function fetchFTTasks() {
                 var rows = coTasks.map(taskRow).join('');
                 if (!coName) return rows;
                 return '<div style="margin-bottom:6px">'
-                    + '<div style="display:flex;align-items:center;gap:8px;padding:6px 0 4px;border-bottom:1px solid rgba(255,255,255,0.07)">'
-                    + '<span style="font:700 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.75);text-transform:uppercase;letter-spacing:.1em;flex:1">' + _esc(coName) + '</span>'
-                    + (ph ? '<a href="tel:'+ph+'" onclick="event.stopPropagation()" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">📞 '+ph+'</a>' : '')
+                    + '<div class="ft-dco-hdr">'
+                    + '<span class="ft-dco-name">' + _esc(coName) + '</span>'
+                    + (ph ? '<a href="tel:'+ph+'" onclick="event.stopPropagation()" class="ft-contact-role" style="color:#00d4ff;text-decoration:none">📞 '+ph+'</a>' : '')
                     + '</div>' + rows + '</div>';
             }
 
@@ -22549,22 +22623,22 @@ function fetchFTTasks() {
                 if (!items.length) return '';
                 var sid = 'fttask-' + label.replace(/\s/g,'').toLowerCase();
                 var groups = groupByCompany(items);
-                return '<div style="margin-bottom:4px">'
-                    + '<div onclick="var el=document.getElementById(\''+sid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:6px;padding:6px 0;cursor:pointer">'
+                return '<div class="ft-diary-sec">'
+                    + '<div class="ft-diary-hdr" onclick="var el=document.getElementById(\''+sid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'">'
                     + '<span class="ds-dot '+dotClass+'"></span>'
-                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;text-transform:uppercase;color:#8893a0">'+label+'</span>'
-                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">('+items.length+')</span>'
+                    + '<span class="ft-diary-label">'+label+'</span>'
+                    + '<span class="ft-diary-n">('+items.length+')</span>'
                     + '</div>'
                     + '<div id="'+sid+'" style="display:'+(collapsed?'none':'block')+'">'+groups.map(function(g){ return taskGroup(g.name, g.tasks); }).join('')+'</div>'
                     + '</div>';
             }
 
             var summaryParts = [];
-            if (overdue.length)  summaryParts.push('<span style="color:var(--red)">' + overdue.length + ' overdue</span>');
-            if (today.length)    summaryParts.push('<span style="color:var(--amber)">' + today.length + ' today</span>');
-            if (thisWeek.length) summaryParts.push('<span style="color:var(--cyan)">' + thisWeek.length + ' this week</span>');
+            if (overdue.length)  summaryParts.push('<span style="color:#ef4444">' + overdue.length + ' overdue</span>');
+            if (today.length)    summaryParts.push('<span style="color:#f59e0b">' + today.length + ' today</span>');
+            if (thisWeek.length) summaryParts.push('<span style="color:#06b6d4">' + thisWeek.length + ' this week</span>');
             if (later.length)    summaryParts.push('<span style="color:rgba(255,255,255,0.3)">' + later.length + ' later</span>');
-            var summaryBar = summaryParts.length ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;padding:0 0 10px;display:flex;gap:12px">' + summaryParts.join('') + '</div>' : '';
+            var summaryBar = summaryParts.length ? '<div class="ft-summary-bar">' + summaryParts.join('') + '</div>' : '';
 
             panel.innerHTML = summaryBar
                 + section('Overdue', 'red pulse', overdue, false)
@@ -22606,22 +22680,22 @@ function ftCompleteTask(taskId, coKey, btnEl) {
     ];
     var uid = 'ftnext_' + taskId.slice(0,8);
     var selectedDate = isoTomorrow;
-    row.innerHTML = '<div style="padding:8px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);border-radius:6px;margin:4px 0">'
-        + '<div style="font:600 10px/1 \'JetBrains Mono\',monospace;color:var(--green);letter-spacing:.08em;margin-bottom:8px">TASK COMPLETE — WHAT\'S NEXT?</div>'
+    row.innerHTML = '<div class="ft-cbox">'
+        + '<div class="ft-cbox-title">Task Complete — What\'s Next?</div>'
         + '<input id="' + uid + '_title" placeholder="Next action title…" class="ds-input" style="width:100%;box-sizing:border-box;font-size:11px;margin-bottom:6px">'
-        + '<div style="display:flex;gap:4px;margin-bottom:8px">'
-        + quick.map(function(q){ return '<button onclick="document.getElementById(\''+uid+'_date\').value=\''+q.val+'\'" class="ds-btn xs" style="font-size:9px">'+q.label+'</button>'; }).join('')
+        + '<div class="ft-qrow" style="margin-bottom:8px">'
+        + quick.map(function(q){ return '<button onclick="document.getElementById(\''+uid+'_date\').value=\''+q.val+'\'" class="ds-btn xs">'+q.label+'</button>'; }).join('')
         + '<input id="' + uid + '_date" type="date" value="' + isoTomorrow.slice(0,10) + '" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
         + '</div>'
-        + '<button onclick="_ftCompleteWithNext(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs green" style="width:100%;margin-bottom:8px">✓ Book &amp; Complete</button>'
-        + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:rgba(0,212,255,0.5);text-transform:uppercase;margin-bottom:5px">Quick complete</div>'
-        + '<div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">'
-        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Email sent — waiting to hear back\',5,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.8);border-color:rgba(0,212,255,0.25)">✉ Email sent — chase in 5d</button>'
-        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Chase call — left voicemail\',2,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.6);border-color:rgba(0,212,255,0.2)">📞 Voicemail — chase in 2d</button>'
-        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Proposal sent — follow up\',7,this)" class="ds-btn xs" style="color:rgba(255,165,0,0.7);border-color:rgba(255,165,0,0.2)">📄 Proposal sent — chase in 7d</button>'
+        + '<button onclick="_ftCompleteWithNext(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs green" style="width:100%;margin-bottom:10px">✓ Book &amp; Complete</button>'
+        + '<div class="ft-cbox-sec">Quick complete</div>'
+        + '<div class="ft-qrow" style="margin-bottom:10px">'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Email sent — waiting to hear back\',5,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.85);border-color:rgba(0,212,255,0.25)">✉ Email sent — chase in 5d</button>'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Chase call — left voicemail\',2,this)" class="ds-btn xs" style="color:rgba(0,212,255,0.65);border-color:rgba(0,212,255,0.2)">📞 Voicemail — chase in 2d</button>'
+        + '<button onclick="_ftCompleteQuick(\''+taskId+'\',\''+_esc(coKey||'')+'\',\'Proposal sent — follow up\',7,this)" class="ds-btn xs" style="color:#f59e0b;border-color:rgba(245,158,11,0.3)">📄 Proposal sent — chase in 7d</button>'
         + '</div>'
-        + '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:rgba(255,165,0,0.5);text-transform:uppercase;margin-bottom:5px">Close lead</div>'
-        + '<div style="display:flex;gap:6px">'
+        + '<div class="ft-cbox-sec-warn">Close lead</div>'
+        + '<div class="ft-closerow">'
         + '<select id="' + uid + '_close" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
         + '<option value="">Select reason…</option>'
         + '<option value="Not interested">Not interested</option>'
@@ -22632,7 +22706,7 @@ function ftCompleteTask(taskId, coKey, btnEl) {
         + '<option value="Lost — declined by all lenders">Lost — declined by lenders</option>'
         + '</select>'
         + '<button onclick="_ftCompleteWithClose(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs amber">Close</button>'
-        + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs" style="color:rgba(255,255,255,0.3)">Done only</button>'
+        + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs">Done only</button>'
         + '</div>'
         + '</div>';
     var ti = document.getElementById(uid + '_title');
