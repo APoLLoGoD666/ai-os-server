@@ -138,16 +138,23 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-task-title{font:400 10px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.72)}
 .ft-task-meta{font:400 9px/1 'JetBrains Mono',monospace;margin-top:2px}
 .ft-summary-bar{display:flex;gap:14px;padding:0 0 12px;font:400 9px/1 'JetBrains Mono',monospace}
-.ft-pipe-sec{margin-bottom:10px}
-.ft-pipe-hdr{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.09);margin-bottom:2px}
-.ft-pipe-stage{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
-.ft-pipe-meta{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
-.ft-pipe-row{display:grid;grid-template-columns:1fr 100px 55px 90px;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center}
-.ft-pipe-co{font:600 11px/1.2 Inter,sans-serif;color:rgba(255,255,255,0.88);cursor:pointer}
+.ft-pipe-total{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.14);border-radius:8px;margin-bottom:16px}
+.ft-pipe-total-val{font:700 20px/1 'JetBrains Mono',monospace;color:#a78bfa}
+.ft-pipe-total-sub{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.35);margin-top:5px}
+.ft-pipe-total-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:4px}
+.ft-pipe-sec{margin-bottom:14px;border-left:2px solid transparent;padding-left:10px;transition:border-color 150ms}
+.ft-pipe-hdr{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px;user-select:none}
+.ft-pipe-stage{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.05)}
+.ft-pipe-meta{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.35);flex:1}
+.ft-pipe-toggle{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.2)}
+.ft-pipe-row{display:grid;grid-template-columns:1fr 90px 60px 86px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;transition:background 100ms}
+.ft-pipe-row:hover{background:rgba(255,255,255,0.015)}
+.ft-pipe-co{font:600 12px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.90);cursor:pointer}
 .ft-pipe-co:hover{color:#00d4ff}
-.ft-pipe-lender{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.55);margin-top:3px}
-.ft-pipe-amt{font:600 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.65);text-align:right}
-.ft-pipe-days{font:400 9px/1 'JetBrains Mono',monospace;text-align:center}
+.ft-pipe-lender{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.5);margin-top:3px}
+.ft-pipe-warn{font:400 8px/1 'JetBrains Mono',monospace;color:#f59e0b;margin-top:3px}
+.ft-pipe-amt{font:700 12px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.72);text-align:right}
+.ft-pipe-days{font:600 9px/1 'JetBrains Mono',monospace;text-align:center;padding:3px 5px;border-radius:4px}
 .ft-sel{font:600 8px/1 'JetBrains Mono',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:rgba(255,255,255,0.55);padding:3px 5px;cursor:pointer;width:100%}
 .ft-sel:focus{outline:none;border-color:rgba(0,212,255,0.4)}
 .ft-lend-row{border-bottom:1px solid rgba(255,255,255,0.05)}
@@ -22386,10 +22393,106 @@ function fetchFTLenders() { fetchFTLendersTab(); }
 
 // ── Deals Tab ────────────────────────────────────────────────────────────────
 
+function _ftRenderDealsHtml(deals) {
+    if (!deals.length) return '<div class="ft-contact-role" style="padding:8px 0">No active live deals.</div>';
+    var stageOrder = ['approved','underwriting','info','proposal'];
+    var stageColors = { approved:'#10b981', underwriting:'#f59e0b', info:'#06b6d4', proposal:'#a78bfa' };
+    var stageBg    = { approved:'rgba(16,185,129,0.1)', underwriting:'rgba(245,158,11,0.1)', info:'rgba(6,182,212,0.1)', proposal:'rgba(167,139,250,0.1)' };
+    var grouped = {};
+    stageOrder.forEach(function(s){ grouped[s]=[]; });
+    deals.forEach(function(d){
+        var s=(d.stage||'').toLowerCase();
+        if (s==='funded') s='approved';
+        if (grouped[s]) grouped[s].push(d); else grouped['proposal'].push(d);
+    });
+    var totalVal = deals.reduce(function(s,d){ return s+(parseFloat(d.value||d.amount)||0); }, 0);
+    var tasksByDeal = _ftBuildDealTaskMap();
+    var html = '<div class="ft-pipe-total">'
+        + '<div>'
+        + '<div class="ft-pipe-total-label">Total Pipeline</div>'
+        + '<div class="ft-pipe-total-val">' + _ftFmt(totalVal) + '</div>'
+        + '<div class="ft-pipe-total-sub">' + deals.length + ' live deal' + (deals.length !== 1 ? 's' : '') + '</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:12px">'
+        + stageOrder.map(function(s){
+            var n = grouped[s].length;
+            if (!n) return '';
+            return '<div style="text-align:center">'
+                + '<div style="font:700 14px/1 \'JetBrains Mono\',monospace;color:' + (stageColors[s]||'#fff') + '">' + n + '</div>'
+                + '<div style="font:400 8px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.08em;margin-top:4px">' + s + '</div>'
+                + '</div>';
+        }).join('')
+        + '</div>'
+        + '</div>';
+    stageOrder.forEach(function(stage) {
+        var items = grouped[stage]||[];
+        if (!items.length) return;
+        var stageVal = items.reduce(function(s,d){ return s+(parseFloat(d.value||d.amount)||0); },0);
+        var secId = 'ft-pipe-' + stage;
+        var col = stageColors[stage] || '#fff';
+        var bg  = stageBg[stage]    || 'rgba(255,255,255,0.05)';
+        html += '<div class="ft-pipe-sec" style="border-left-color:' + col + '">'
+            + '<div class="ft-pipe-hdr" onclick="var el=document.getElementById(\''+secId+'\');var open=el.style.display!==\'none\';el.style.display=open?\'none\':\'block\';this.querySelector(\'.ft-pipe-toggle\').textContent=open?\'▸\':\'▾\'">'
+            + '<span class="ft-pipe-stage" style="color:' + col + ';background:' + bg + '">' + stage.charAt(0).toUpperCase()+stage.slice(1) + '</span>'
+            + '<span class="ft-pipe-meta">' + items.length + ' deal' + (items.length!==1?'s':'') + ' · ' + _ftFmt(stageVal) + '</span>'
+            + '<span class="ft-pipe-toggle">▾</span>'
+            + '</div>'
+            + '<div id="' + secId + '">'
+            + '<div style="display:grid;grid-template-columns:1fr 90px 60px 86px;gap:8px;padding:5px 0 3px;border-bottom:1px solid rgba(255,255,255,0.05)">'
+            + '<div class="ft-contact-role" style="font-size:7px;letter-spacing:.12em;text-transform:uppercase">Company</div>'
+            + '<div class="ft-contact-role" style="font-size:7px;letter-spacing:.12em;text-transform:uppercase;text-align:right">Value</div>'
+            + '<div class="ft-contact-role" style="font-size:7px;letter-spacing:.12em;text-transform:uppercase;text-align:center">Close</div>'
+            + '<div class="ft-contact-role" style="font-size:7px;letter-spacing:.12em;text-transform:uppercase;text-align:center">Stage</div>'
+            + '</div>'
+            + items.sort(function(a,b){ return new Date(a.close_date||'9999')-new Date(b.close_date||'9999'); }).map(function(deal) {
+                var company = (deal.company&&deal.company.name)||deal.company_name||'—';
+                var lender  = (deal.lender&&deal.lender.name)||deal.lender_name||'';
+                var contact = (deal.contact&&deal.contact.name)||'';
+                var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===deal.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
+                var daysRemain = deal.close_date ? Math.ceil((new Date(deal.close_date)-Date.now())/86400000) : null;
+                var daysStr, daysBg, daysCol;
+                if (daysRemain === null) { daysStr = '—'; daysBg = 'transparent'; daysCol = 'rgba(255,255,255,0.25)'; }
+                else if (daysRemain < 0) { daysStr = Math.abs(daysRemain)+'d over'; daysBg = 'rgba(239,68,68,0.12)'; daysCol = '#ef4444'; }
+                else if (daysRemain === 0) { daysStr = 'TODAY'; daysBg = 'rgba(239,68,68,0.12)'; daysCol = '#ef4444'; }
+                else if (daysRemain <= 7)  { daysStr = daysRemain+'d'; daysBg = 'rgba(245,158,11,0.1)'; daysCol = '#f59e0b'; }
+                else { daysStr = daysRemain+'d'; daysBg = 'transparent'; daysCol = 'rgba(255,255,255,0.3)'; }
+                var hasTasks = tasksByDeal[deal.id];
+                return '<div class="ft-pipe-row">'
+                    + '<div>'
+                    + '<div class="ft-pipe-co" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
+                    + (lender ? '<div class="ft-pipe-lender">' + _esc(lender) + (contact?' · '+_esc(contact):'') + '</div>' : '')
+                    + (!hasTasks ? '<div class="ft-pipe-warn">⚠ no task set</div>' : '')
+                    + '</div>'
+                    + '<div class="ft-pipe-amt">' + (deal.value||deal.amount ? _ftFmt(deal.value||deal.amount) : '—') + '</div>'
+                    + '<div class="ft-pipe-days" style="color:'+daysCol+';background:'+daysBg+'">' + daysStr + '</div>'
+                    + (deal.id?'<select onchange="ftUpdateDeal(\''+deal.id+'\',this.value,this)" class="ft-sel">'+stageOpts+'</select>':'<div></div>')
+                    + '</div>';
+            }).join('')
+            + '</div></div>';
+    });
+    return html;
+}
+
 function fetchFTDeals() {
     var panel = document.getElementById('ft-deals-panel');
     var countEl = document.getElementById('ft-live-count');
     if (!panel) return;
+
+    // Use already-loaded companies data if available (avoids redundant API call)
+    if (_ftCompaniesData.companies && _ftCompaniesData.companies.length) {
+        var deals = [];
+        _ftCompaniesData.companies.forEach(function(co) {
+            (co.live_deals || []).forEach(function(d) {
+                if (!d.company_name && co.name) d.company_name = co.name;
+                if (!d.company_id && co.id) d.company_id = co.id;
+                deals.push(d);
+            });
+        });
+        if (countEl) countEl.textContent = deals.length ? deals.length + ' deals' : '';
+        panel.innerHTML = _ftRenderDealsHtml(deals);
+        return;
+    }
+
     panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">Loading pipeline…</div>';
     fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
@@ -22397,48 +22500,7 @@ function fetchFTDeals() {
             if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">' + (d.reason==='not_authenticated'?'Connect CRM to view pipeline.':'Could not load pipeline.') + '</div>'; return; }
             var deals = d.deals || [];
             if (countEl) countEl.textContent = deals.length ? deals.length + ' deals' : '';
-            if (!deals.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">No live deals.</div>'; return; }
-            var stageOrder = ['proposal','info','underwriting','approved','won','lost','lost_accepted'];
-            var grouped = {};
-            stageOrder.forEach(function(s){ grouped[s]=[]; });
-            deals.forEach(function(d){ var s=(d.stage||'').toLowerCase(); grouped[s]=(grouped[s]||[]); grouped[s].push(d); });
-            // Load tasks for "no task" detection
-            var tasksByDeal = _ftBuildDealTaskMap();
-            var html = '';
-            var activeStages = ['proposal','info','underwriting','approved'];
-            activeStages.forEach(function(stage) {
-                var items = grouped[stage]||[];
-                if (!items.length) return;
-                var stageVal = items.reduce(function(s,d){ return s+(parseFloat(d.value||d.amount)||0); },0);
-                var secId = 'ft-pipe-' + stage;
-                html += '<div class="ft-pipe-sec">'
-                    + '<div class="ft-pipe-hdr" onclick="document.getElementById(\''+secId+'\').style.display=document.getElementById(\''+secId+'\').style.display===\'none\'?\'block\':\'none\'">'
-                    + '<span class="ft-pipe-stage" style="color:'+_ftStageColor(stage)+'">'+stage.toUpperCase()+'</span>'
-                    + '<span class="ft-pipe-meta">'+items.length+' · '+_ftFmt(stageVal)+'</span>'
-                    + '</div>'
-                    + '<div id="' + secId + '">'
-                    + items.sort(function(a,b){ return new Date(a.close_date||0)-new Date(b.close_date||0); }).map(function(deal) {
-                        var company = (deal.company&&deal.company.name)||deal.company_name||'';
-                        var lender  = (deal.lender&&deal.lender.name)||deal.lender_name||'';
-                        var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===deal.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
-                        var daysRemain = deal.close_date ? Math.ceil((new Date(deal.close_date)-Date.now())/86400000) : null;
-                        var daysStr = daysRemain!==null ? (daysRemain<0?'⚠ '+Math.abs(daysRemain)+'d overdue':(daysRemain===0?'TODAY':daysRemain+'d')) : '';
-                        var daysCol = daysRemain!==null&&daysRemain<7?'#ef4444':daysRemain<14?'#f59e0b':'rgba(255,255,255,0.3)';
-                        var hasTasks = tasksByDeal[deal.id];
-                        return '<div class="ft-pipe-row">'
-                            + '<div>'
-                            + '<div class="ft-pipe-co" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
-                            + '<div class="ft-pipe-lender">' + _esc(lender) + (deal.contact&&deal.contact.name?' · '+_esc(deal.contact.name):'') + '</div>'
-                            + (!hasTasks ? '<div class="ft-contact-role" style="color:#f59e0b;margin-top:2px">⚠ No task set</div>' : '')
-                            + '</div>'
-                            + '<div class="ft-pipe-amt">' + (deal.value?_ftFmt(deal.value):'—') + '</div>'
-                            + '<div class="ft-pipe-days" style="color:'+daysCol+'">' + daysStr + '</div>'
-                            + (deal.id?'<select onchange="ftUpdateDeal(\''+deal.id+'\',this.value,this)" class="ft-sel">'+stageOpts+'</select>':'<div></div>')
-                            + '</div>';
-                    }).join('')
-                    + '</div></div>';
-            });
-            panel.innerHTML = html || '<div class="ft-contact-role" style="font-size:11px">No active deals.</div>';
+            panel.innerHTML = _ftRenderDealsHtml(deals);
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load pipeline.</div>'; });
 }
