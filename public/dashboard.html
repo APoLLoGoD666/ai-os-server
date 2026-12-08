@@ -21789,27 +21789,33 @@ function _ftUrgencyCol(iso) {
     return 'color:rgba(255,255,255,0.45)';
 }
 
+var _FT_STAGES = ['proposal','info','underwriting','approved','won','lost'];
+
 function _ftDealRow(deal) {
-    var company = (deal.companies && deal.companies.name) || deal.company || '';
-    // name is "COMPANY - Lender", strip lender part if company exists
+    var company = (deal.company && deal.company.name) || (deal.companies && deal.companies.name) || deal.company_name || '';
     if (!company) {
-        var nm = deal.name || '';
+        var nm = deal.title || deal.name || '';
         var dash = nm.lastIndexOf(' - ');
         company = dash > 0 ? nm.substring(0, dash) : nm;
     }
-    var lender  = deal.lender_name || '';
-    var amount  = deal.amount || deal.value;
-    var close   = deal.close_date || deal.close_at || '';
-    var owner   = (deal.owner || '').replace('Harry Owen', 'H.Owen');
+    var lender   = (deal.lender && deal.lender.name) || deal.lender_name || '';
+    var amount   = deal.value || deal.amount;
+    var close    = deal.close_date || deal.close_at || '';
+    var stage    = (deal.stage || '').toLowerCase();
+    var id       = deal.id || '';
     var urgStyle = _ftUrgencyCol(close);
-    return '<div style="display:grid;grid-template-columns:1fr 110px 70px 72px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:start">'
+    var stageOpts = _FT_STAGES.map(function(s) {
+        return '<option value="' + s + '"' + (s === stage ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>';
+    }).join('');
+    return '<div style="display:grid;grid-template-columns:1fr 110px 70px 90px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:start">'
         + '<div>'
         + '<div style="font:600 11px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + company + '</div>'
         + (lender ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.55);margin-top:2px">' + lender + '</div>' : '')
         + '</div>'
         + '<div style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);text-align:right;padding-top:2px">' + (amount ? _ftFmt(amount) : '—') + '</div>'
         + '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;text-align:center;padding-top:2px;' + urgStyle + '">' + _ftDate(close) + '</div>'
-        + '<div style="font:400 9px/1 Inter,sans-serif;color:rgba(255,255,255,0.3);text-align:right;padding-top:3px">' + owner + '</div>'
+        + (id ? '<select onchange="ftUpdateDeal(\'' + id + '\',this.value)" style="font:600 9px/1 \'JetBrains Mono\',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text-mute);padding:2px 4px;cursor:pointer;width:100%">' + stageOpts + '</select>'
+            : '<div style="font:400 9px/1 Inter,sans-serif;color:rgba(255,255,255,0.3);text-align:right;padding-top:3px">' + stage + '</div>')
         + '</div>';
 }
 
@@ -21995,8 +22001,9 @@ function fetchFTTasks() {
                 var title = t.title || t.description || t.name || '—';
                 var type  = (t.type || t.kind || '').toLowerCase();
                 var due   = t.due_at || t.due_date || t.due || '';
-                var co    = t.company_name || t.company || t.client || '';
+                var co    = (t.companies && t.companies.name) || t.company_name || t.company || t.client || '';
                 var who   = t.assigned_to || t.owner || t.user || '';
+                var tid   = t.id || '';
                 var isOverdue = due && new Date(due) < Date.now();
                 var dotCol = isOverdue ? 'red' : (type === 'call' ? 'cyan' : 'amber');
                 return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
@@ -22007,10 +22014,48 @@ function fetchFTTasks() {
                     + (due ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:3px;' + _ftUrgencyCol(due) + '">' + (isOverdue ? '⚠ Overdue · ' : 'Due ') + _ftDate(due) + '</div>' : '')
                     + '</div>'
                     + (type ? '<span class="ds-badge" style="font-size:8px;flex-shrink:0;text-transform:uppercase">' + type + '</span>' : '')
+                    + (tid ? '<button onclick="ftCompleteTask(\'' + tid + '\',this)" title="Mark complete" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:3px 7px;cursor:pointer;line-height:1;margin-left:4px">✓</button>' : '')
                     + '</div>';
             }).join('');
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load CRM tasks.</div>'; });
+}
+
+// ── CRM write actions ────────────────────────────────────────────────────────
+
+function ftAction(tool, args, onSuccess) {
+    return fetch('/api/funding-time/action', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, buildApiHeaders()),
+        body: JSON.stringify({ tool: tool, args: args }),
+    }).then(function(r) { return r.json(); }).then(function(d) {
+        if (!d.ok) throw new Error(d.error || 'action_failed');
+        if (onSuccess) onSuccess(d);
+        return d;
+    });
+}
+
+function ftCompleteTask(id, btnEl) {
+    if (!id) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '…'; }
+    ftAction('complete_task', { id: id }, function() {
+        var row = btnEl ? btnEl.closest('div[style*="border-bottom"]') : null;
+        if (row) { row.style.opacity = '0.3'; row.style.pointerEvents = 'none'; }
+        // refresh tasks count after a tick
+        setTimeout(fetchFTTasks, 500);
+    }).catch(function(e) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓'; }
+        alert('Could not complete task: ' + e.message);
+    });
+}
+
+function ftUpdateDeal(id, stage) {
+    if (!id || !stage) return;
+    ftAction('update_deal', { id: id, stage: stage }, function() {
+        // silent success — the select already reflects the new value
+    }).catch(function(e) {
+        alert('Could not update deal: ' + e.message);
+    });
 }
 
 function ftInitConnect() { window.location.href = '/api/funding-time/oauth/start'; }

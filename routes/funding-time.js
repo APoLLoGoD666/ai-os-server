@@ -63,7 +63,9 @@ router.get('/funding-time/data', _auth, async (req, res) => {
     try {
         if (view === 'deals') {
             const result = await crm.callTool('list_live_deals', {});
-            return res.json({ ok: true, deals: _extractArray(result, ['deals', 'items', 'results', 'data']) });
+            const deals = _extractArray(result, ['deals', 'items', 'results', 'data']);
+            console.log('[ft] list_live_deals returned', deals.length || _extractAny(result).length, 'deals');
+            return res.json({ ok: true, deals: deals.length ? deals : _extractAny(result) });
         }
 
         if (view === 'funded') {
@@ -229,6 +231,26 @@ router.get('/funding-time/oauth/callback', async (req, res) => {
     } catch (e) {
         console.error('[funding-time/oauth/callback]', e.message);
         res.status(500).send('OAuth callback error: ' + e.message);
+    }
+});
+
+// ── POST /api/funding-time/action — write proxy (whitelisted tools only) ─────
+router.post('/funding-time/action', _auth, async (req, res) => {
+    const crm = _crm();
+    if (!crm) return res.status(503).json({ ok: false, error: 'connector_unavailable' });
+    const { tool, args } = req.body || {};
+    const ALLOWED = ['complete_task', 'update_deal', 'add_task', 'add_note', 'create_deal'];
+    if (!tool || !ALLOWED.includes(tool)) return res.status(400).json({ ok: false, error: 'invalid_tool' });
+    try {
+        const result = await crm.callTool(tool, args || {});
+        let message = null;
+        if (result && result.content) {
+            for (const c of result.content) { if (c.type === 'text') { message = c.text; break; } }
+        }
+        res.json({ ok: true, tool, result: message || result });
+    } catch (e) {
+        const status = e.code === 'not_authenticated' ? 401 : 500;
+        res.status(status).json({ ok: false, error: e.message, code: e.code });
     }
 });
 
