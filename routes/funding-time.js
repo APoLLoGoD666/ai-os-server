@@ -68,29 +68,36 @@ router.get('/funding-time/data', _auth, async (req, res) => {
 
         if (view === 'funded') {
             const result = await crm.callTool('list_funded_deals', {});
-            return res.json({ ok: true, deals: _extractArray(result, ['deals', 'items', 'results', 'data']) });
+            const deals = _extractArray(result, ['deals', 'items', 'results', 'data']) || _extractAny(result);
+            console.log('[ft] list_funded_deals returned', deals.length, 'deals');
+            return res.json({ ok: true, deals });
         }
 
         if (view === 'tasks') {
             const result = await crm.callTool('list_tasks', { everyone: true });
-            return res.json({ ok: true, tasks: _extractArray(result, ['tasks', 'diary', 'chases', 'activities', 'items', 'results', 'data']) });
+            const tasks = _extractArray(result, ['tasks', 'diary', 'chases', 'activities', 'items', 'results', 'data']) || _extractAny(result);
+            console.log('[ft] list_tasks returned', tasks.length, 'tasks');
+            return res.json({ ok: true, tasks });
+        }
+
+        if (view === 'clients') {
+            const result = await crm.callTool('rank_clients', { limit: 100 });
+            const clients = _extractAny(result);
+            console.log('[ft] rank_clients returned', clients.length, 'clients');
+            return res.json({ ok: true, clients });
         }
 
         if (view === 'contacts') {
-            const result = await crm.callTool('search_crm', { text: '' });
-            const all    = _extractArray(result, ['contacts', 'clients', 'results', 'items', 'data']);
-            return res.json({ ok: true, contacts: all.filter(r => r.type === 'contact' || r.record_type === 'contact' || (!r.type && !r.record_type)) });
-        }
-
-        if (view === 'companies') {
-            const result = await crm.callTool('search_crm', { text: '' });
-            const all    = _extractArray(result, ['companies', 'results', 'items', 'data']);
-            return res.json({ ok: true, companies: all.filter(r => r.type === 'company' || r.record_type === 'company') });
+            const result = await crm.callTool('rank_clients', { limit: 100 });
+            const contacts = _extractAny(result);
+            return res.json({ ok: true, contacts });
         }
 
         if (view === 'lenders') {
             const result = await crm.callTool('list_lenders', {});
-            return res.json({ ok: true, lenders: _extractArray(result, ['lenders', 'items', 'results', 'data']) });
+            const lenders = _extractAny(result);
+            console.log('[ft] list_lenders returned', lenders.length, 'lenders');
+            return res.json({ ok: true, lenders });
         }
 
         // summary: parallel fetch of live deals + funded + tasks + lenders
@@ -109,18 +116,21 @@ router.get('/funding-time/data', _auth, async (req, res) => {
 
             crm.callTool('list_funded_deals', {}).then(r => {
                 const funded = _extractArray(r, ['deals', 'items', 'results', 'data']);
-                summary.total_funded_deals = funded.length;
-                summary.funded_value       = funded.reduce((s, d) => s + (parseFloat(d.amount || d.value) || 0), 0);
+                const f2 = funded.length ? funded : _extractAny(r);
+                summary.total_funded_deals = f2.length;
+                summary.funded_value       = f2.reduce((s, d) => s + (parseFloat(d.amount || d.value) || 0), 0);
             }).catch(() => {}),
 
             crm.callTool('list_tasks', { everyone: true }).then(r => {
                 const tasks = _extractArray(r, ['tasks', 'diary', 'chases', 'activities', 'items', 'results', 'data']);
-                summary.total_tasks     = tasks.length;
-                summary.overdue_tasks   = tasks.filter(t => t.overdue || (t.due_date && new Date(t.due_date) < new Date())).length;
+                const t2 = tasks.length ? tasks : _extractAny(r);
+                summary.total_tasks     = t2.length;
+                summary.overdue_tasks   = t2.filter(t => t.overdue || (t.due_date && new Date(t.due_date) < new Date())).length;
             }).catch(() => {}),
 
             crm.callTool('list_lenders', {}).then(r => {
-                summary.total_lenders = _extractArray(r, ['lenders', 'items', 'results', 'data']).length;
+                const l = _extractAny(r);
+                summary.total_lenders = l.length;
             }).catch(() => {}),
         ]);
         res.json({ ok: true, summary });
@@ -223,22 +233,45 @@ router.get('/funding-time/oauth/callback', async (req, res) => {
 });
 
 // ── helpers ──────────────────────────────────────────────────────────────────
-function _extractArray(result, keys) {
-    if (!result) return [];
-    // MCP tool results arrive in result.content[0].text as JSON string
+
+// _parseMcpPayload: unwrap MCP result.content[0].text → parsed object or array
+function _parseMcpPayload(result) {
+    if (!result) return null;
     if (result.content && Array.isArray(result.content)) {
         for (const c of result.content) {
             if (c.type === 'text') {
-                try {
-                    const p = JSON.parse(c.text);
-                    for (const k of keys) { if (Array.isArray(p[k])) return p[k]; }
-                    if (Array.isArray(p)) return p;
-                } catch {}
+                try { return JSON.parse(c.text); } catch {}
+                return c.text; // return raw string as fallback
             }
         }
     }
+    return result;
+}
+
+// _extractArray: keyed lookup in MCP result
+function _extractArray(result, keys) {
+    const p = _parseMcpPayload(result);
+    if (!p) return [];
+    if (Array.isArray(p)) return p;
+    for (const k of keys) { if (Array.isArray(p[k])) return p[k]; }
+    // fallback: original result object
     for (const k of keys) { if (Array.isArray(result[k])) return result[k]; }
     if (Array.isArray(result)) return result;
+    return [];
+}
+
+// _extractAny: find the largest array anywhere in the result (for tools with unknown schema)
+function _extractAny(result) {
+    const p = _parseMcpPayload(result);
+    if (!p) return [];
+    if (Array.isArray(p)) return p;
+    if (typeof p === 'object') {
+        let best = [];
+        for (const v of Object.values(p)) {
+            if (Array.isArray(v) && v.length > best.length) best = v;
+        }
+        if (best.length) return best;
+    }
     return [];
 }
 
