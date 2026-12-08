@@ -101,18 +101,27 @@ body.apex-role-user #page-university { display: none !important; }
 .biz-dtab{flex:1;padding:9px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:7px;cursor:pointer;transition:background 150ms,color 150ms;white-space:nowrap;background:transparent;color:rgba(255,255,255,0.32)}
 .biz-dtab:hover{background:rgba(255,255,255,0.04)!important;color:rgba(255,255,255,0.65)!important}
 .biz-dtab-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
-.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
-.ft-col-hdr{display:flex;align-items:center;gap:7px;padding:0 0 10px;border-bottom:2px solid rgba(255,255,255,0.08);margin-bottom:10px}
-.ft-col-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,0.42)}
-.ft-col-n{font:600 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22);margin-left:3px}
-.ft-co{border-bottom:1px solid rgba(255,255,255,0.05);transition:background 120ms}
-.ft-co:hover{background:rgba(255,255,255,0.015)}
-.ft-co-hdr{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;cursor:pointer;align-items:start}
-.ft-co-name{font:600 12px/1.2 Inter,sans-serif;color:rgba(255,255,255,0.90);margin-bottom:5px}
-.ft-co-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
-.ft-co-stages{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(0,212,255,0.65);margin-bottom:5px}
-.ft-co-next{font:400 10px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.40)}
-.ft-co-expand{padding:2px 0 14px;border-top:1px solid rgba(255,255,255,0.05)}
+.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+/* column containers */
+.ft-col-wrap{background:rgba(255,255,255,0.018);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;border-top-width:2px}
+.ft-col-wrap-active{border-top-color:rgba(245,158,11,0.55)}
+.ft-col-wrap-past{border-top-color:rgba(16,185,129,0.45)}
+.ft-col-wrap-conv{border-top-color:rgba(0,212,255,0.4)}
+/* column header */
+.ft-col-hdr{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.ft-col-label{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);flex:1}
+.ft-col-n{font:700 10px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5)}
+.ft-col-val{font:600 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
+/* company cards — single clean definition */
+.ft-co{border-left:3px solid rgba(255,255,255,0.08);padding:0 0 0 12px;margin:0 0 2px -12px;transition:border-color 150ms}
+.ft-co:hover{border-left-color:rgba(255,255,255,0.22)}
+.ft-co-active{border-left-color:rgba(245,158,11,0.55)}
+.ft-co-overdue{border-left-color:rgba(239,68,68,0.65)}
+.ft-co-past{border-left-color:rgba(16,185,129,0.45)}
+.ft-co-hdr{display:flex;align-items:flex-start;gap:8px;padding:12px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)}
+.ft-co-name{font:600 14px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.95);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.ft-co-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+.ft-co-expand{padding:4px 0 14px;border-bottom:1px solid rgba(255,255,255,0.05)}
 .ft-pri{display:inline-flex;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:3px 6px;border-radius:3px;text-transform:uppercase}
 .ft-pri-H{background:rgba(239,68,68,0.14);color:#ef4444}
 .ft-pri-M{background:rgba(245,158,11,0.14);color:#f59e0b}
@@ -138,10 +147,11 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-task-title{font:400 10px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.72)}
 .ft-task-meta{font:400 9px/1 'JetBrains Mono',monospace;margin-top:2px}
 .ft-summary-bar{display:flex;gap:14px;padding:0 0 12px;font:400 9px/1 'JetBrains Mono',monospace}
-.ft-pipe-total{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.14);border-radius:8px;margin-bottom:16px}
-.ft-pipe-total-val{font:700 20px/1 'JetBrains Mono',monospace;color:#a78bfa}
-.ft-pipe-total-sub{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.35);margin-top:5px}
-.ft-pipe-total-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:4px}
+.ft-pipe-total{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);border-radius:10px;margin-bottom:20px}
+.ft-pipe-total-val{font:700 28px/1 'JetBrains Mono',monospace;color:#a78bfa}
+.ft-pipe-total-sub{font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.4);margin-top:6px}
+.ft-pipe-total-label{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:6px}
+.ft-lend-name{font:600 13px/1 Inter,sans-serif;color:rgba(255,255,255,0.88);flex:1}
 .ft-pipe-sec{margin-bottom:14px;border-left:2px solid transparent;padding-left:10px;transition:border-color 150ms}
 .ft-pipe-hdr{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px;user-select:none}
 .ft-pipe-stage{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.05)}
@@ -184,14 +194,6 @@ body.apex-role-user #page-university { display: none !important; }
 .ds-dot.red{background:#ef4444}.ds-dot.amber{background:#f59e0b}.ds-dot.cyan{background:#06b6d4}.ds-dot.green{background:#10b981}.ds-dot.purple{background:#a78bfa}
 .ds-dot.pulse{animation:ft-dpulse 1.3s ease-in-out infinite}
 .ft-metric-last{grid-column:1/-1}
-/* ── card border treatment ── */
-.ft-co{border-left:3px solid rgba(255,255,255,0.07);padding-left:14px;margin-left:-14px;transition:border-color 150ms}
-.ft-co:hover{border-left-color:rgba(255,255,255,0.18)}
-.ft-co-active{border-left-color:rgba(245,158,11,0.55)!important}
-.ft-co-overdue{border-left-color:rgba(239,68,68,0.65)!important}
-.ft-co-past{border-left-color:rgba(16,185,129,0.45)!important}
-/* ── company name — bigger, bolder ── */
-.ft-co-name{font:600 14px/1.3 Inter,sans-serif!important;color:rgba(255,255,255,0.95)!important;display:flex;align-items:center;gap:6px}
 /* ── stage pills ── */
 .ft-sp{display:inline-flex;align-items:center;padding:2px 6px;border-radius:3px;font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;margin:1px 2px 0 0}
 .ft-sp-approved{background:rgba(16,185,129,0.15);color:#10b981}
@@ -209,12 +211,13 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-co-val{font:700 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.45);margin-top:4px}
 /* ── funded amount display ── */
 .ft-funded-amt{font:700 18px/1 'JetBrains Mono',monospace;color:#10b981;margin-bottom:4px}
-/* ── arrow & search ── */
-.ft-co-arrow{font:400 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.2);transition:transform 150ms;user-select:none;flex-shrink:0}
+/* ── arrow, search, tier ── */
+.ft-co-arrow{font:400 11px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.2);transition:transform 150ms;user-select:none;flex-shrink:0;margin-left:auto}
 .ft-co[data-expanded="1"] .ft-co-arrow{color:rgba(255,255,255,0.55);transform:rotate(90deg)}
 .ft-tier-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
-.ft-co-search{margin-bottom:14px}
-.ft-co-search .ds-input{width:100%;box-sizing:border-box;font-size:11px}
+.ft-co-search{margin-bottom:14px;position:relative}
+.ft-co-search::before{content:'⌕';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:rgba(255,255,255,0.3);pointer-events:none;z-index:1}
+.ft-co-search .ds-input{width:100%;box-sizing:border-box;font-size:12px;padding-left:30px}
 /* ── pipeline deal cards ── */
 .ft-deal-card{padding:12px 14px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:7px;margin-bottom:8px}
 .ft-deal-card:hover{background:rgba(255,255,255,0.038);border-color:rgba(255,255,255,0.1)}
@@ -11671,16 +11674,16 @@ if(pipe){
 
                     <!-- FT persistent status strip -->
                     <div id="ft-status-strip" class="ft-strip" style="display:none">
-                        <div style="display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;overflow:hidden">
                             <span id="ft-crm-badge" class="ds-badge" style="font-size:9px;flex-shrink:0">Checking&hellip;</span>
-                            <span id="ft-crm-state" style="font:400 10px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking CRM&hellip;</span>
+                            <span id="ft-crm-state" style="font:400 11px/1 Inter,sans-serif;color:rgba(255,255,255,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Checking CRM&hellip;</span>
                         </div>
-                        <div style="display:flex;gap:6px;flex-shrink:0">
-                            <button class="ds-btn xs" onclick="ftQuickAddTask()" aria-label="Add task">+ Task</button>
+                        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+                            <button class="ds-btn xs green" onclick="ftQuickAddTask()" aria-label="Add task">+ Task</button>
                             <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note">+ Note</button>
-                            <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh">&#8635;</button>
-                            <button class="ds-btn xs" onclick="ftDebugRaw()" title="Debug: show raw CRM response" style="color:rgba(255,255,255,0.3)">dbg</button>
-                            <button class="ds-btn cyan xs" onclick="ftInitConnect()">Connect</button>
+                            <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh" title="Refresh CRM status">&#8635;</button>
+                            <button class="ds-btn xs" onclick="ftDebugRaw()" title="Inspect raw CRM response" style="color:rgba(255,255,255,0.25);font-size:9px">dbg</button>
+                            <button class="ds-btn cyan xs" id="ft-connect-btn" onclick="ftInitConnect()">Connect</button>
                         </div>
                     </div>
 
@@ -21924,17 +21927,20 @@ function fetchFTStatus() {
     fetch('/api/funding-time/status', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            var badge   = document.getElementById('ft-crm-badge');
-            var stateEl = document.getElementById('ft-crm-state');
+            var badge      = document.getElementById('ft-crm-badge');
+            var stateEl    = document.getElementById('ft-crm-state');
+            var connectBtn = document.getElementById('ft-connect-btn');
             if (d.connected) {
-                if (badge)   { badge.textContent = 'Connected'; badge.className = 'ds-badge green'; }
-                if (stateEl) stateEl.textContent = 'CRM live · token ' + (d.tokenState === 'valid' ? 'valid' : 'refreshing');
+                if (badge)      { badge.textContent = 'CRM Live'; badge.className = 'ds-badge green'; }
+                if (stateEl)    stateEl.textContent = 'Funding Time connected · ' + (d.tokenState === 'valid' ? 'token valid' : 'token refreshing');
+                if (connectBtn) connectBtn.style.display = 'none';
                 fetchFTSummary();
                 fetchFTProjects();
                 fetchFTTasks();
             } else {
-                if (badge)   { badge.textContent = 'Disconnected'; badge.className = 'ds-badge red'; }
-                if (stateEl) stateEl.textContent = 'Not connected — click Connect to authenticate with Funding Time CRM';
+                if (badge)      { badge.textContent = 'Not Connected'; badge.className = 'ds-badge red'; }
+                if (stateEl)    stateEl.textContent = 'Click Connect to link Funding Time CRM';
+                if (connectBtn) connectBtn.style.display = '';
             }
         })
         .catch(function() {
@@ -22068,10 +22074,11 @@ function _renderFTCompanies(panel, companies, unlinked) {
     var prospects   = companies.filter(function(c){ return c.status === 'prospect'    && _match(c); });
     active.sort(function(a, b){ return _ftPriority(b) - _ftPriority(a); });
 
-    function colHdr(label, dotCls, count) {
+    function colHdr(label, dotCls, count, extra) {
         return '<div class="ft-col-hdr"><span class="ds-dot ' + dotCls + '"></span>'
             + '<span class="ft-col-label">' + label + '</span>'
-            + '<span class="ft-col-n">(' + count + ')</span></div>';
+            + (extra ? '<span class="ft-col-val">' + extra + '</span>' : '')
+            + '<span class="ft-col-n">' + count + '</span></div>';
     }
 
     // All empty — show diagnostic
@@ -22097,10 +22104,12 @@ function _renderFTCompanies(panel, companies, unlinked) {
     }
     if (!col3) col3 = empty + 'No prospects yet.</div>';
 
+    var activePipe = active.reduce(function(s,c){ return s + (c.pipeline_value||0); }, 0);
+    var pastTotal  = pastClients.reduce(function(s,c){ return s + (c.total_funded||0); }, 0);
     panel.innerHTML = '<div class="ft-cols">'
-        + '<div>' + colHdr('Active', 'amber', active.length) + col1 + '</div>'
-        + '<div>' + colHdr('Past Clients', 'green', pastClients.length) + col2 + '</div>'
-        + '<div>' + colHdr('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
+        + '<div class="ft-col-wrap ft-col-wrap-active">' + colHdr('Active', 'amber', active.length, activePipe > 0 ? _ftFmt(activePipe) : null) + col1 + '</div>'
+        + '<div class="ft-col-wrap ft-col-wrap-past">'   + colHdr('Funded', 'green', pastClients.length, pastTotal > 0 ? _ftFmt(pastTotal) + ' total' : null) + col2 + '</div>'
+        + '<div class="ft-col-wrap ft-col-wrap-conv">'   + colHdr('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
         + '</div>';
 }
 
