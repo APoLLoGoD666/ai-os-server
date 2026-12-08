@@ -14610,7 +14610,7 @@ if(pipe){
 const API_BASE = "";
 let APP_KEY = localStorage.getItem('apex_app_key') || new URLSearchParams(window.location.search).get("app_key") || "";
 if (APP_KEY) {
-    localStorage.setItem('apex_app_key', APP_KEY);
+    try { localStorage.setItem('apex_app_key', APP_KEY); } catch(_) {}
     const _u = new URL(window.location.href);
     if (_u.searchParams.has('app_key')) {
         _u.searchParams.delete('app_key');
@@ -14631,7 +14631,7 @@ function _showKeyModal() {
         if(!k){document.getElementById('apexKeyErr').textContent='Key required';return;}
         fetch('/api/config',{headers:{'x-app-key':k}}).then(function(r){
             if(r.ok){
-                localStorage.setItem('apex_app_key',k);
+                try { localStorage.setItem('apex_app_key',k); } catch(_) {}
                 APP_KEY=k;window._appKey=k;window._apexAppKey=k;
                 overlay.remove();
                 if(typeof refreshFast==='function')refreshFast();
@@ -17020,14 +17020,24 @@ function renderApprovalQueue() {
 
 async function approveAgentTask(id, btn) {
     if (btn) { btn.disabled = true; btn.textContent = "…"; }
-    await sendChatCommandFromText(`approve task ${id}`, { silent: true });
-    await loadTasks();
+    try {
+        await sendChatCommandFromText(`approve task ${id}`, { silent: true });
+        await loadTasks();
+    } catch(e) {
+        if (btn) { btn.disabled = false; btn.textContent = "Approve"; }
+        showToast('Approve failed: '+(e.message||'unknown'), 'error');
+    }
 }
 
 async function rejectAgentTask(id, btn) {
     if (btn) { btn.disabled = true; btn.textContent = "…"; }
-    await sendChatCommandFromText("cancel agent", { silent: true });
-    await loadTasks();
+    try {
+        await sendChatCommandFromText("cancel agent", { silent: true });
+        await loadTasks();
+    } catch(e) {
+        if (btn) { btn.disabled = false; btn.textContent = "Reject"; }
+        showToast('Reject failed: '+(e.message||'unknown'), 'error');
+    }
 }
 
 // ══ DOCUMENT / FILE ACTIONS (compatibility) ════════════════════════════
@@ -17149,9 +17159,12 @@ function previewEmailDraft(id) {
     document.getElementById("draftBody").focus();
 }
 
+var _emailDraftLocked = false;
 async function openReplyDraft(id) {
+    if (_emailDraftLocked) return;
+    _emailDraftLocked = true;
     const email = _emailCache[id];
-    if (!email) { renderChatMessage("system", "Email not found."); return; }
+    if (!email) { renderChatMessage("system", "Email not found."); _emailDraftLocked = false; return; }
     _currentDraftEmailId = id;
     const subject = (email.subject || "").startsWith("Re:") ? email.subject : `Re: ${email.subject || ""}`;
     document.getElementById("draftTo").textContent      = email.sender || "";
@@ -17161,9 +17174,13 @@ async function openReplyDraft(id) {
     document.getElementById("draftPrompt").value        = "";
     document.getElementById("draftSendBtn").onclick     = () => confirmUserComposedReply(_currentDraftEmailId);
     document.getElementById("emailDraftModal").classList.add("active");
-    await _fetchAiDraft(id, "");
-    document.getElementById("draftBody").disabled = false;
-    document.getElementById("draftBody").focus();
+    try {
+        await _fetchAiDraft(id, "");
+    } finally {
+        document.getElementById("draftBody").disabled = false;
+        document.getElementById("draftBody").focus();
+        _emailDraftLocked = false;
+    }
 }
 
 async function _fetchAiDraft(id, userPrompt) {
@@ -17182,7 +17199,8 @@ async function _fetchAiDraft(id, userPrompt) {
         });
         const data = await res.json();
         if (data.ok && data.draft) document.getElementById("draftBody").value = data.draft;
-    } catch { /* leave current value */ }
+        else document.getElementById("draftBody").value = '';
+    } catch { document.getElementById("draftBody").value = ''; }
 }
 
 async function regenerateAiDraft() {
@@ -17197,7 +17215,7 @@ async function regenerateAiDraft() {
 
 async function confirmUserComposedReply(id) {
     const body = document.getElementById("draftBody").value.trim();
-    if (!body) { alert("Please write a reply before sending."); return; }
+    if (!body) { showToast('Please write a reply before sending', 'warning'); document.getElementById("draftBody").focus(); return; }
     if (!confirm("Are you sure you want to send this reply?\n\nThis cannot be undone.")) return;
     const email   = _emailCache[id];
     if (!email) { renderChatMessage("system", "Email not found."); return; }
@@ -21179,7 +21197,7 @@ function initCommunicationPage() {
 })();
 
 // ══ FINANCE PAGE ═══════════════════════════════════════════════════════
-var _finChart = null, _finAtmChart = null, _finNwChart = null, _finAllTxns = [];
+var _finChart = null, _finAtmChart = null, _finNwChart = null, _finAllTxns = [], _finLastFetch = 0;
 var _finDisplayedCount = 50, _finActiveTab = 'all', _finActiveRange = '1M', _finSearchQuery = '';
 var _finMO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -21435,6 +21453,7 @@ async function _finLoadCategorised() {
     try {
         var d=await fetchJson('/api/finance/categorised');
         _finAllTxns=d.transactions||[];
+        _finLastFetch = Date.now();
         _finUpdateCounts();
         _finRenderTransactions();
         _finRenderCategories(_finAllTxns);
@@ -21522,6 +21541,7 @@ function _finSetTab(btn, tab) {
     _finActiveTab=tab; _finDisplayedCount=50;
     document.querySelectorAll('.fin-tab-btn').forEach(function(b){b.classList.remove('active');});
     btn.classList.add('active');
+    if (_finLastFetch && (Date.now() - _finLastFetch) > 300000) { _finLoadCategorised(); return; }
     _finRenderTransactions();
 }
 
@@ -22254,12 +22274,12 @@ function loadBizRoster() {
                 _bizRegistry[biz.id] = biz;
                 var initials = (biz.name || 'B').split(' ').map(function(w){ return w[0]; }).join('').toUpperCase().slice(0,2);
                 var created = biz.created_at ? new Date(biz.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
-                return '<div data-biz-id="' + biz.id + '" onclick="bizOpenDetail(' + biz.id + ')" tabindex="0" role="button" aria-label="Open ' + biz.name + ' dashboard" style="position:relative;cursor:pointer;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.09);border-radius:0;padding:24px;display:flex;flex-direction:column;gap:12px;transition:background 200ms,border-color 200ms;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);min-height:180px" onmouseover="this.style.background=\'rgba(236,127,163,0.05)\';this.style.borderColor=\'rgba(236,127,163,0.35)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.025)\';this.style.borderColor=\'rgba(255,255,255,0.09)\'" onkeydown="if(event.key===\'Enter\'||event.key===\' \')bizOpenDetail(' + biz.id + ')">'
+                return '<div data-biz-id="' + biz.id + '" onclick="bizOpenDetail(' + biz.id + ')" tabindex="0" role="button" aria-label="Open ' + escapeHtml(biz.name) + ' dashboard" style="position:relative;cursor:pointer;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.09);border-radius:0;padding:24px;display:flex;flex-direction:column;gap:12px;transition:background 200ms,border-color 200ms;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);min-height:180px" onmouseover="this.style.background=\'rgba(236,127,163,0.05)\';this.style.borderColor=\'rgba(236,127,163,0.35)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.025)\';this.style.borderColor=\'rgba(255,255,255,0.09)\'" onkeydown="if(event.key===\'Enter\'||event.key===\' \')bizOpenDetail(' + biz.id + ')">'
                     + '<div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 18px 18px 0;border-color:transparent rgba(236,127,163,0.2) transparent transparent;pointer-events:none"></div>'
                     + '<div style="width:36px;height:36px;border-radius:8px;background:rgba(236,127,163,0.15);display:flex;align-items:center;justify-content:center;font:700 13px/1 Inter,sans-serif;color:#ec7fa3;letter-spacing:0.05em">' + initials + '</div>'
-                    + '<div style="flex:1"><div style="font:600 14px/1.3 Inter,sans-serif;color:var(--text);letter-spacing:0.03em">' + biz.name + '</div>'
-                    + (biz.type ? '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.35);margin-top:5px;letter-spacing:0.08em;text-transform:uppercase">' + biz.type + '</div>' : '')
-                    + (biz.description ? '<div style="font:400 11px/1.5 Inter,sans-serif;color:var(--text-mute);margin-top:7px">' + biz.description + (biz.description.length>80?'…':'') + '</div>' : '')
+                    + '<div style="flex:1"><div style="font:600 14px/1.3 Inter,sans-serif;color:var(--text);letter-spacing:0.03em">' + escapeHtml(biz.name) + '</div>'
+                    + (biz.type ? '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.35);margin-top:5px;letter-spacing:0.08em;text-transform:uppercase">' + escapeHtml(biz.type) + '</div>' : '')
+                    + (biz.description ? '<div style="font:400 11px/1.5 Inter,sans-serif;color:var(--text-mute);margin-top:7px">' + escapeHtml(biz.description.slice(0,80)) + (biz.description.length>80?'…':'') + '</div>' : '')
                     + '</div>'
                     + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto">'
                     + '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--text-faint)">' + created + '</span>'
@@ -22960,9 +22980,11 @@ function _ftPriorityLabel(score) {
 }
 
 function fetchFTCompanyDetail(coId, coKey) {
-    fetch('/api/funding-time/data?view=company&id=' + encodeURIComponent(coId), { headers: buildApiHeaders() })
-        .then(function(r){ return r.json(); })
-        .then(function(d){
+    var _timeout = new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('timeout')); }, 12000); });
+    Promise.race([
+        fetch('/api/funding-time/data?view=company&id=' + encodeURIComponent(coId), { headers: buildApiHeaders() }).then(function(r){ return r.json(); }),
+        _timeout
+    ]).then(function(d){
             if (d.ok && d.company) {
                 _ftCompanyDetails[coId] = d.company;
                 _ftRenderCompanyDetail(coId, coKey);
@@ -22971,9 +22993,10 @@ function fetchFTCompanyDetail(coId, coKey) {
                 if (el) el.innerHTML = '<div class="ft-expand-error">Could not load company detail.</div>';
             }
         })
-        .catch(function(){
+        .catch(function(e){
             var el = document.getElementById('ft-co-expand-' + coKey);
-            if (el) el.innerHTML = '<div class="ft-expand-error">Error loading detail.</div>';
+            var msg = e && e.message === 'timeout' ? 'Timed out loading detail — click to retry.' : 'Error loading detail.';
+            if (el) el.innerHTML = '<div class="ft-expand-error" style="cursor:pointer" onclick="fetchFTCompanyDetail(\''+_esc(coId)+'\',\''+_esc(coKey)+'\')" title="Retry">'+msg+'</div>';
         });
 }
 
@@ -23685,17 +23708,17 @@ function _ftCompleteWithNext(taskId, uid, coKey, btn) {
     if (btn) { btn.disabled=true; btn.textContent='…'; }
     ftAction('complete_task', { id:taskId, next_title:title.trim(), next_due_at:due }, function() {
         _ftAfterTaskComplete(coKey);
-    }).catch(function(e){ alert('Could not complete task: '+e.message); if(btn){btn.disabled=false;btn.textContent='Book & Complete';} });
+    }).catch(function(e){ showToast('Could not complete task: '+(e.message||'unknown'), 'error'); if(btn){btn.disabled=false;btn.textContent='Book & Complete';} });
 }
 
 function _ftCompleteWithClose(taskId, uid, coKey, btn) {
     var sel = document.getElementById(uid+'_close');
     var reason = sel ? sel.value : '';
-    if (!reason) { alert('Select a close reason first.'); return; }
+    if (!reason) { showToast('Select a close reason first', 'warning'); if(sel){sel.style.outline='1px solid #f59e0b';setTimeout(function(){sel.style.outline='';},1500);} return; }
     if (btn) { btn.disabled=true; btn.textContent='…'; }
     ftAction('complete_task', { id:taskId, close_reason:reason, confirm_close:true }, function() {
         _ftAfterTaskComplete(coKey);
-    }).catch(function(e){ alert('Could not close: '+e.message); if(btn){btn.disabled=false;btn.textContent='Close';} });
+    }).catch(function(e){ showToast('Could not close: '+(e.message||'unknown'), 'error'); if(btn){btn.disabled=false;btn.textContent='Close';} });
 }
 
 function _ftCompleteQuick(taskId, coKey, nextTitle, daysAhead, btn) {
@@ -23704,14 +23727,14 @@ function _ftCompleteQuick(taskId, coKey, nextTitle, daysAhead, btn) {
     var due = d.toISOString().slice(0, 10) + 'T09:00:00';
     ftAction('complete_task', { id: taskId, next_title: nextTitle, next_due_at: due }, function() {
         _ftAfterTaskComplete(coKey);
-    }).catch(function(e){ alert('Could not complete task: ' + e.message); if (btn) { btn.disabled = false; btn.textContent = btn.textContent; } });
+    }).catch(function(e){ showToast('Could not complete task: '+(e.message||'unknown'), 'error'); if (btn) { btn.disabled = false; } });
 }
 
 function _ftCompleteSimple(taskId, coKey, btnEl) {
     if (btnEl) { btnEl.disabled=true; btnEl.textContent='…'; }
     ftAction('complete_task', { id:taskId }, function() {
         _ftAfterTaskComplete(coKey);
-    }).catch(function(e){ alert('Could not complete task: '+e.message); if(btnEl){btnEl.disabled=false;btnEl.textContent='✓';} });
+    }).catch(function(e){ showToast('Could not complete task: '+(e.message||'unknown'), 'error'); if(btnEl){btnEl.disabled=false;btnEl.textContent='✓';} });
 }
 
 function _ftToast(msg) { showToast(msg, 'success'); }
@@ -23733,7 +23756,7 @@ function ftUpdateDeal(id, stage, selectEl) {
         }
         ftAction('update_deal', { id:id, stage:'won' }, function() {
             fetchFTProjects(); fetchFTDeals(); fetchFTFunded();
-        }).catch(function(e){ alert('Could not update: '+e.message); });
+        }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); });
         return;
     }
     if (stage === 'lost' || stage === 'lost_accepted') {
@@ -23744,7 +23767,7 @@ function ftUpdateDeal(id, stage, selectEl) {
         var detail = prompt('Decline detail (optional):') || '';
         ftAction('update_deal', { id:id, stage:'lost', decline_reason:chosen.trim(), decline_detail:detail }, function() {
             fetchFTProjects(); fetchFTDeals();
-        }).catch(function(e){ alert('Could not update: '+e.message); });
+        }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); });
         return;
     }
     // Store previous value for rollback
@@ -23753,7 +23776,7 @@ function ftUpdateDeal(id, stage, selectEl) {
         if (selectEl) selectEl.dataset.prev = stage;
         if (selectEl) { selectEl.classList.add('ft-sel-flash'); setTimeout(function(){ selectEl.classList.remove('ft-sel-flash'); }, 900); }
         fetchFTProjects();
-    }).catch(function(e){ alert('Could not update deal: '+e.message); if(selectEl) selectEl.value=selectEl.dataset.prev||stage; });
+    }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); if(selectEl) selectEl.value=selectEl.dataset.prev||stage; });
 }
 
 function ftInitConnect() { window.location.href = '/api/funding-time/oauth/start'; }
@@ -23767,6 +23790,7 @@ function ftQuickAddTask(coId, coName) {
         modal.style.cssText = 'display:none;align-items:center;justify-content:center;z-index:600';
         modal.setAttribute('role','dialog');
         modal.setAttribute('aria-modal','true');
+        modal.setAttribute('aria-labelledby','ft-task-modal-title');
         modal.innerHTML = '<div class="ds-modal-box" style="width:400px;max-width:92vw">'
             + '<div class="ds-modal-header"><span id="ft-task-modal-title">Add Task</span>'
             + '<button class="ds-modal-close" onclick="ftCloseTaskModal()" aria-label="Close">&times;</button></div>'
@@ -23823,6 +23847,10 @@ document.addEventListener('keydown', function(e) {
         if (typeof actnToggleRules === 'function') actnToggleRules();
         return;
     }
+    var addM = document.getElementById('biz-add-modal');
+    if (addM && addM.style.display !== 'none') { bizCloseAddModal(); return; }
+    var delM = document.getElementById('biz-del-modal');
+    if (delM && delM.style.display !== 'none') { bizClosDelModal(); return; }
 });
 
 function ftSubmitTask() {
@@ -23955,17 +23983,18 @@ function bizConfirmDelete() {
         method: 'DELETE',
         headers: { 'x-app-key': APP_KEY }
     }).then(function(r) { return r.json(); }).then(function(d) {
-        bizClosDelModal();
         if (!d.ok) {
-            alert('Delete failed: ' + (d.error || 'Unknown error'));
+            if (btn) { btn.disabled = false; btn.textContent = 'Delete Forever'; btn.style.opacity = '1'; }
+            showToast('Delete failed: ' + (d.error || 'Unknown error'), 'error');
             return;
         }
+        bizClosDelModal();
         delete _bizRegistry[id];
         bizCloseDetail();
         loadBizRoster();
     }).catch(function(e) {
-        bizClosDelModal();
-        alert('Network error: ' + e.message);
+        if (btn) { btn.disabled = false; btn.textContent = 'Delete Forever'; btn.style.opacity = '1'; }
+        showToast('Network error: ' + (e.message||'unknown'), 'error');
     });
 }
 
@@ -26912,8 +26941,8 @@ window.apexFileDropHandler = function(e){
         var h = typeof buildApiHeaders === 'function' ? buildApiHeaders() : {};
         fetch('/api/civilisation/consensus/propose', { method:'POST', headers: Object.assign({'Content-Type':'application/json'}, h), body: JSON.stringify({ type: type, title: title, description: desc, proposer_id: pid }) })
             .then(function(r) { return r.json(); })
-            .then(function(d) { alert(d.ok ? 'Proposed: ' + d.session.id : 'Error: ' + d.error); window.civRefresh(); })
-            .catch(function(e) { alert('Error: ' + e.message); });
+            .then(function(d) { showToast(d.ok ? 'Proposed: ' + d.session.id : 'Error: ' + (d.error||'unknown'), d.ok ? 'success' : 'error'); window.civRefresh(); })
+            .catch(function(e) { showToast('Error: ' + (e.message||'unknown'), 'error'); });
     };
     var _prevCiv = window.switchPage;
     window.switchPage = function(name) { if (typeof _prevCiv === 'function') _prevCiv(name); if (name === 'civilisation') { setTimeout(window.civRefresh, 60); setTimeout(expLoad, 120); } };
@@ -27664,8 +27693,12 @@ window.apexFileDropHandler = function(e){
         _apprPendingTaskId = null;
         document.getElementById('apexApprModal').style.display = 'none';
         fetch('/api/tasks/approve', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, _h()), body: JSON.stringify({ taskId: parseInt(id, 10) || id }) })
-            .then(function() { setTimeout(approvalsRefresh, 400); })
-            .catch(function() {});
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d && d.ok === false) showToast('Approval failed: '+(d.error||'unknown'), 'error');
+                setTimeout(approvalsRefresh, 400);
+            })
+            .catch(function(e) { showToast('Approval request failed: '+(e.message||'network error'), 'error'); });
     }
     function apexDeclineApproval() {
         _apprPendingTaskId = null;
@@ -31027,7 +31060,7 @@ window.apexFileDropHandler = function(e){
             var key = 'apex_auto_listen_' + _hid;
             var cur = localStorage.getItem(key) === 'true';
             var next = !cur;
-            localStorage.setItem(key, String(next));
+            try { localStorage.setItem(key, String(next)); } catch(_) {}
             var knob = document.getElementById('settings-autolisten-knob');
             var toggle = document.getElementById('settings-autolisten-toggle');
             if (knob) {
