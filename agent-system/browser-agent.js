@@ -1,37 +1,103 @@
 "use strict";
 const { chromium } = require('playwright');
-const Anthropic = require('@anthropic-ai/sdk');
+const runtime = require('../lib/models/runtime');
 const memory = require('./obsidian-memory');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
+const browserProxy = require('./browser-proxy');
 
-const MODEL = 'claude-sonnet-4-6';
+// Start the DNS-validating egress proxy; both launch paths await this before launching.
+// The .catch re-throws so _proxyReady stays rejected on failure — making both
+// createBrowser() and createBrowserWithSession() refuse to run without the proxy.
+const _proxyReady = browserProxy.start().catch(err => {
+    console.error('[browser-agent] egress proxy startup failed:', err.message);
+    throw err; // keep _proxyReady rejected so all browser launches fail
+});
+
 const DEFAULT_TIMEOUT = 30000;
-const SESSION_DIR = '/tmp/browser-sessions';
+const SESSION_DIR = require('path').join(os.tmpdir(), 'browser-sessions');
 
 // Domain allowlist — if set, browser functions block URLs not on this list.
 // Populate via BROWSER_ALLOWED_DOMAINS env var (comma-separated) or runtime call.
 const _allowedDomains = process.env.BROWSER_ALLOWED_DOMAINS
-    ? new Set(process.env.BROWSER_ALLOWED_DOMAINS.split(',').map(d => d.trim().toLowerCase()))
+    ? new Set(process.env.BROWSER_ALLOWED_DOMAINS.split(',').map(d => d.trim().toLowerCase()).filter(Boolean))
     : null;
 
+// RFC-1918 / loopback / link-local / IPv4-mapped IPv6 — always blocked regardless of allowlist
+const _PRIVATE_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.0\.0\.0|::1$|::ffff:|fd[0-9a-f]{2}:|fe80:)/i;
+
 function _checkDomain(url) {
-    if (!_allowedDomains || _allowedDomains.size === 0) return;
-    try {
-        const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
-        if (!_allowedDomains.has(host)) {
-            throw new Error(`Domain not in allowlist: ${host}`);
-        }
-    } catch (e) {
-        if (e.message.startsWith('Domain not in allowlist')) throw e;
+    let parsed;
+    try { parsed = new URL(url); } catch { throw new Error(`Invalid URL: ${url}`); }
+    if (parsed.protocol === 'file:') throw new Error('file:// URLs are blocked');
+    if (!parsed.protocol.startsWith('http')) throw new Error(`Protocol blocked: ${parsed.protocol}`);
+    const rawHost = parsed.hostname.toLowerCase();
+    const host = rawHost.startsWith('[') ? rawHost.slice(1, -1) : rawHost;
+    if (_PRIVATE_HOST.test(host)) throw new Error(`SSRF blocked — private/loopback host: ${host}`);
+    if (_allowedDomains && _allowedDomains.size > 0) {
+        const bare = host.replace(/^www\./, '');
+        if (!_allowedDomains.has(bare)) throw new Error(`Domain not in allowlist: ${host}`);
     }
 }
 
-// SOCKS5/HTTP proxy configuration — set PLAYWRIGHT_PROXY env var as "socks5://host:port"
-const _proxyConfig = process.env.PLAYWRIGHT_PROXY ? { server: process.env.PLAYWRIGHT_PROXY } : undefined;
+// SSRF-safe page.goto wrapper — validates every navigation URL before hitting the network
+async function _safeGoto(page, url, options) {
+    _checkDomain(url);
+    return page.goto(url, options);
+}
 
-// Module-level Anthropic client — NOT new per call
-const _client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+// Apply SSRF request interception to a browser context — defence-in-depth layer.
+// Intercepts every outgoing request (redirects, subresources, XHR, WebSocket) before it
+// reaches the network stack, blocking private/loopback/link-local hostname strings and
+// non-HTTP protocols. Registered at context level so it covers all pages in the context.
+//
+// This layer is complementary to the DNS-validating egress proxy (browser-proxy.js), which
+// resolves DNS and validates the resulting IP before opening an upstream socket, eliminating
+// the TOCTOU window between hostname check and TCP connection (SSRF-002 source mitigation).
+//
+// DNS-rebinding is mitigated at source level by the egress proxy. Runtime enforcement depends
+// on Chromium honouring the proxy setting and the bypass:<-loopback> flag. Host egress controls
+// are subject to separate deployment-level verification. Proxy startup must succeed for any
+// browser launch to proceed — a failed startup blocks all launches (fail-closed).
+async function _applyRequestPolicy(context) {
+    await context.route('**', (route) => {
+        const reqUrl = route.request().url();
+        let parsed;
+        try { parsed = new URL(reqUrl); } catch {
+            route.abort('blockedbyclient').catch(() => {});
+            return;
+        }
+        if (parsed.protocol === 'file:') {
+            route.abort('blockedbyclient').catch(() => {});
+            return;
+        }
+        const proto = parsed.protocol;
+        if (proto === 'http:' || proto === 'https:' || proto === 'ws:' || proto === 'wss:') {
+            const rawHost = parsed.hostname.toLowerCase();
+            const host = rawHost.startsWith('[') ? rawHost.slice(1, -1) : rawHost;
+            if (_PRIVATE_HOST.test(host)) {
+                route.abort('blockedbyclient').catch(() => {});
+                return;
+            }
+        }
+        route.continue().catch(() => {});
+    });
+}
+
+// Chromium launch args shared by all browser instances.
+// --disable-features=WebRTC,DnsOverHttps: prevents WebRTC local-IP leak and DoH bypass
+// --force-webrtc-ip-handling-policy: disables non-proxied UDP (WebRTC SSRF vector)
+const _CHROMIUM_ARGS = [
+    '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+    '--disable-gpu', '--no-first-run', '--no-zygote', '--single-process',
+    '--disable-features=WebRTC,DnsOverHttps',
+    '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+    '--disable-component-update',
+    '--disable-background-networking',
+];
+
 
 // ── Session helpers ───────────────────────────────────────────────
 function _ensureSessionDir() {
@@ -60,18 +126,17 @@ function _saveSession(key, state) {
 }
 
 async function createBrowserWithSession(sessionKey) {
-    const browser = await chromium.launch({
+    await _proxyReady; // throws if proxy startup failed — prevents launch without enforcement
+    const proxyAddr = browserProxy.getAddress();
+    if (!proxyAddr) throw new Error('[browser-agent] egress proxy unavailable — refusing launch without enforcement boundary');
+    // bypass: '<-loopback>' removes Chromium's built-in loopback bypass so that
+    // requests to 127.0.0.1/localhost/::1 are also routed through the proxy.
+    const launchOpts = {
         headless: true,
-        args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-gpu',
-            '--no-first-run',
-            '--no-zygote',
-            '--single-process'
-        ]
-    });
+        args: _CHROMIUM_ARGS,
+        proxy: { server: proxyAddr, bypass: '<-loopback>' },
+    };
+    const browser = await chromium.launch(launchOpts);
     const existingState = sessionKey ? _loadSession(sessionKey) : null;
     const contextOptions = {
         userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -80,6 +145,7 @@ async function createBrowserWithSession(sessionKey) {
         contextOptions.storageState = existingState;
     }
     const context = await browser.newContext(contextOptions);
+    await _applyRequestPolicy(context);
     return { browser, context, sessionKey };
 }
 
@@ -95,19 +161,14 @@ async function saveSessionState({ browser, context, sessionKey }) {
 
 // ── Core browser session ──────────────────────────────────────────
 async function createBrowser() {
+    await _proxyReady; // throws if proxy startup failed — prevents launch without enforcement
+    const proxyAddr = browserProxy.getAddress();
+    if (!proxyAddr) throw new Error('[browser-agent] egress proxy unavailable — refusing launch without enforcement boundary');
     const launchOpts = {
         headless: true,
-        args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-gpu',
-            '--no-first-run',
-            '--no-zygote',
-            '--single-process'
-        ]
+        args: _CHROMIUM_ARGS,
+        proxy: { server: proxyAddr, bypass: '<-loopback>' },
     };
-    if (_proxyConfig) launchOpts.proxy = _proxyConfig;
     return await chromium.launch(launchOpts);
 }
 
@@ -180,6 +241,81 @@ async function extractStructuredData(page) {
 }
 
 // ── Intercept network requests ────────────────────────────────────
+// ── POST-body redaction ───────────────────────────────────────────────────────
+// Field names whose values are unconditionally replaced with '[REDACTED]'.
+const _SENSITIVE_POST_KEYS = new Set([
+    'password', 'passwd', 'pass', 'pwd',
+    'token', 'access_token', 'refresh_token', 'id_token',
+    'api_key', 'apikey', 'api_secret',
+    'secret', 'client_secret',
+    'authorization', 'auth',
+    'session', 'session_token', 'sessionid',
+    'cookie', 'private_key',
+    'credential', 'credentials',
+]);
+const _POST_BODY_MAX_BYTES = 2000;
+
+function _redactJson(val) {
+    if (Array.isArray(val)) return val.map(_redactJson);
+    if (val !== null && typeof val === 'object') {
+        const out = {};
+        for (const k of Object.keys(val)) {
+            out[k] = _SENSITIVE_POST_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : _redactJson(val[k]);
+        }
+        return out;
+    }
+    return val;
+}
+
+// Returns a safe string for the captured postData field, or null for
+// unsupported/malformed/oversized bodies (fail-closed).
+function _safePostData(raw, contentType) {
+    if (!raw || raw.length > _POST_BODY_MAX_BYTES) return null;
+    const ct = (contentType || '').toLowerCase().split(';')[0].trim();
+    try {
+        if (ct === 'application/json') {
+            return JSON.stringify(_redactJson(JSON.parse(raw)));
+        }
+        if (ct === 'application/x-www-form-urlencoded') {
+            const out = {};
+            for (const [k, v] of new URLSearchParams(raw).entries()) {
+                out[k] = _SENSITIVE_POST_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : v;
+            }
+            return JSON.stringify(out);
+        }
+    } catch (_) {}
+    // Multipart, binary, text/plain, unknown, malformed → omit body entirely.
+    return null;
+}
+
+// URL-specific sensitive query-parameter names (superset of _SENSITIVE_POST_KEYS).
+const _SENSITIVE_URL_KEYS = new Set([
+    ..._SENSITIVE_POST_KEYS,
+    'code', 'state', 'key', 'api-key',
+]);
+
+// Returns a sanitised URL string for captured metadata, or null for malformed input.
+// - Sensitive query-parameter values are replaced with '[REDACTED]'.
+// - Fragment is omitted (OAuth implicit flow embeds tokens in hash fragments).
+// - User-info (username:password) is removed.
+// - Sanitisation affects only the captured entry, never the live browser request.
+function _safeUrl(rawUrl) {
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch (_) { return null; }
+    // Collect sensitive keys first to avoid mutation-during-iteration.
+    const toRedact = [];
+    for (const k of parsed.searchParams.keys()) {
+        if (_SENSITIVE_URL_KEYS.has(k.toLowerCase())) toRedact.push(k);
+    }
+    for (const k of toRedact) {
+        parsed.searchParams.set(k, '[REDACTED]'); // set() collapses duplicates
+    }
+    parsed.hash = '';      // omit fragment — OAuth implicit tokens live here
+    parsed.username = '';  // remove user-info
+    parsed.password = '';
+    return parsed.toString();
+}
+
 function interceptNetwork(page) {
     const captured = [];
     const ANALYTICS_PATTERNS = ['google-analytics', 'analytics', 'doubleclick', 'facebook.com/tr', 'hotjar', 'segment.io'];
@@ -190,17 +326,17 @@ function interceptNetwork(page) {
         if (ANALYTICS_PATTERNS.some(p => reqUrl.includes(p))) return;
         const allHeaders = request.headers();
         const filteredHeaders = {};
-        for (const key of ['content-type', 'authorization', 'accept', 'x-api-key']) {
+        for (const key of ['content-type', 'accept']) {
             if (allHeaders[key]) filteredHeaders[key] = allHeaders[key];
         }
         let postData = null;
         try {
             const raw = request.postData();
-            if (raw) postData = raw.slice(0, 500);
+            if (raw) postData = _safePostData(raw, allHeaders['content-type']);
         } catch (_) {}
-        captured.push({
+        if (captured.length < 100) captured.push({
             method: request.method(),
-            url: reqUrl,
+            url: _safeUrl(reqUrl),
             headers: filteredHeaders,
             postData
         });
@@ -236,9 +372,10 @@ async function checkResearchCache(objective) {
 
 // ── Analyse content with Claude ───────────────────────────────────
 async function analyseContent(content, objective) {
-    const res = await _client.messages.create({
-        model: MODEL,
-        max_tokens: 2000,
+    const { result: res } = await runtime.execute({
+        tier:      'balanced',
+        caller:    'browser-agent',
+        maxTokens: 2000,
         system: `You are a data extraction agent. Given webpage content and an objective,
 extract exactly the information requested. Be precise and concise.
 Output JSON only: { "found": boolean, "data": any, "summary": string, "nextAction": string|null }
@@ -303,7 +440,7 @@ async function research(objective, startUrl, options = {}) {
             visited.add(currentUrl);
 
             console.log(`[Browser] Visiting: ${currentUrl}`);
-            await page.goto(currentUrl, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+            await _safeGoto(page, currentUrl, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
 
             // Handle login if credentials provided
             if (credentials && i === 0) {
@@ -384,7 +521,7 @@ async function researchParallel(objective, urls, options = {}) {
             try {
                 page = await context.newPage();
                 page.setDefaultTimeout(DEFAULT_TIMEOUT);
-                await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+                await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
                 const content = await extractPageContent(page);
                 const analysis = await analyseContent(content, objective);
                 return { url, ...analysis };
@@ -446,7 +583,7 @@ async function fillForm(url, fields, submitSelector, options = {}) {
         const page = await context.newPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
 
         for (const [selector, value] of Object.entries(fields)) {
             try {
@@ -492,7 +629,7 @@ async function batchFillForm(submissions, options = {}) {
             try {
                 page = await context.newPage();
                 page.setDefaultTimeout(DEFAULT_TIMEOUT);
-                await page.goto(url, { waitUntil: 'domcontentloaded' });
+                await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
 
                 for (const [selector, value] of Object.entries(fields || {})) {
                     try {
@@ -543,7 +680,7 @@ async function clickAndExtract(url, clickSelector, options = {}) {
         const page = await context.newPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
         await page.click(clickSelector);
         await page.waitForLoadState('networkidle', { timeout: DEFAULT_TIMEOUT }).catch(() => {});
 
@@ -581,7 +718,7 @@ async function downloadFile(url, options = {}) {
             const loginPage = await context.newPage();
             loginPage.setDefaultTimeout(DEFAULT_TIMEOUT);
             try {
-                await loginPage.goto(credentials.loginUrl, { waitUntil: 'domcontentloaded' });
+                await _safeGoto(loginPage, credentials.loginUrl, { waitUntil: 'domcontentloaded' });
                 await loginPage.fill(credentials.usernameSelector, credentials.username);
                 await loginPage.fill(credentials.passwordSelector, credentials.password);
                 await loginPage.click(credentials.submitSelector);
@@ -599,7 +736,7 @@ async function downloadFile(url, options = {}) {
 
         const [download] = await Promise.all([
             page.waitForEvent('download'),
-            page.goto(url)
+            _safeGoto(page, url)
         ]);
 
         const filename = download.suggestedFilename();
@@ -627,7 +764,7 @@ async function generatePDF(url, options = {}) {
         const page = await context.newPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
-        await page.goto(url, { waitUntil: 'networkidle' });
+        await _safeGoto(page, url, { waitUntil: 'networkidle' });
 
         if (waitForSelector) {
             try {
@@ -662,7 +799,7 @@ async function auditAccessibility(url, options = {}) {
         const page = await context.newPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
 
         // Take accessibility snapshot
         const snapshot = await page.accessibility.snapshot();
@@ -744,7 +881,7 @@ async function monitorPage(url, selector, options = {}) {
         const page = await context.newPage();
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
 
         let value = null;
         try {
@@ -792,7 +929,7 @@ async function discoverAPI(url, options = {}) {
 
         const captured = interceptNetwork(page);
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded' });
 
         for (const action of interactions) {
             try {
@@ -833,7 +970,7 @@ async function screenshot(url, outputPath, options = {}) {
         page.setDefaultTimeout(DEFAULT_TIMEOUT);
 
         await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto(url, { waitUntil: 'networkidle' });
+        await _safeGoto(page, url, { waitUntil: 'networkidle' });
 
         if (waitForSelector) {
             try {
@@ -854,13 +991,15 @@ async function screenshot(url, outputPath, options = {}) {
 
 // ── HAR recording — full network traffic log (agent-browser pattern) ─────────
 async function recordHar(url, options = {}) {
-    const harPath = options.outputPath || path.join(os.tmpdir(), `apex-har-${Date.now()}.har`);
+    const isOwnedPath = !options.outputPath;
+    const harPath = options.outputPath || path.join(os.tmpdir(), `apex-har-${Date.now()}-${crypto.randomBytes(8).toString('hex')}.har`);
     let browser;
     try {
         browser = await createBrowser();
         const context = await browser.newContext({ recordHar: { path: harPath, mode: 'full' } });
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
         if (options.actions) {
             for (const act of options.actions) {
                 if (act.type === 'click' && act.selector) await page.click(act.selector).catch(() => {});
@@ -870,15 +1009,20 @@ async function recordHar(url, options = {}) {
         await context.close();
         const har = JSON.parse(fs.readFileSync(harPath, 'utf8'));
         const entries = (har.log?.entries || []).map(e => ({
-            url: e.request.url, method: e.request.method,
+            url: _safeUrl(e.request.url), method: e.request.method,
             status: e.response.status, mimeType: e.response.content.mimeType,
             size: e.response.content.size, time: e.time
         }));
-        return { success: true, entries, harPath };
+        return { success: true, entries };
     } catch (e) {
-        return { success: false, error: e.message, harPath };
+        return { success: false, error: 'HAR recording failed' };
     } finally {
         if (browser) await browser.close().catch(() => {});
+        if (isOwnedPath) {
+            try { fs.unlinkSync(harPath); } catch (err) {
+                if (err.code !== 'ENOENT') console.warn('recordHar: HAR cleanup failed');
+            }
+        }
     }
 }
 
@@ -888,6 +1032,7 @@ async function mockRoute(url, patterns, mockHandlers, action = 'scrape') {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
         const mocks = Array.isArray(patterns) ? patterns : [patterns];
         for (let i = 0; i < mocks.length; i++) {
@@ -900,7 +1045,7 @@ async function mockRoute(url, patterns, mockHandlers, action = 'scrape') {
                 }
             });
         }
-        await page.goto(url, { waitUntil: 'networkidle', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: DEFAULT_TIMEOUT });
         const content = await extractPageContent(page);
         return { success: true, content };
     } catch (e) {
@@ -917,7 +1062,7 @@ async function pressKey(url, key, options = {}) {
         const session = await createBrowserWithSession(options.sessionKey || null);
         browser = session.browser;
         const page = await session.context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
         if (options.selector) await page.focus(options.selector);
         await page.keyboard.press(key);
         if (options.screenshot) await page.screenshot({ path: options.screenshot });
@@ -937,7 +1082,7 @@ async function fillSlow(url, selector, text, options = {}) {
         const session = await createBrowserWithSession(options.sessionKey || null);
         browser = session.browser;
         const page = await session.context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
         await page.waitForSelector(selector, { timeout: 10000 });
         await page.type(selector, text, { delay: options.delay || 60 });
         if (options.pressEnter) await page.keyboard.press('Enter');
@@ -957,7 +1102,7 @@ async function selectOption(url, selector, valueOrLabel, options = {}) {
         const session = await createBrowserWithSession(options.sessionKey || null);
         browser = session.browser;
         const page = await session.context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
         await page.waitForSelector(selector, { timeout: 10000 });
         await page.selectOption(selector, options.byLabel
             ? { label: valueOrLabel }
@@ -978,7 +1123,7 @@ async function dragDrop(url, sourceSelector, targetSelector, options = {}) {
         const session = await createBrowserWithSession(options.sessionKey || null);
         browser = session.browser;
         const page = await session.context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: DEFAULT_TIMEOUT });
         await page.waitForSelector(sourceSelector, { timeout: 10000 });
         await page.waitForSelector(targetSelector, { timeout: 10000 });
         await page.dragAndDrop(sourceSelector, targetSelector);
@@ -1001,8 +1146,9 @@ async function evalInPage(url, script, options = {}) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
         const result = await page.evaluate(script);
         return { success: true, result };
     } catch (e) {
@@ -1019,6 +1165,7 @@ async function consoleMonitor(url, options = {}) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
         const logs = [];
         page.on('console', msg => {
@@ -1027,7 +1174,7 @@ async function consoleMonitor(url, options = {}) {
             }
         });
         page.on('pageerror', err => logs.push({ type: 'pageerror', text: err.message }));
-        await page.goto(url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
         return { success: true, url, logs, errorCount: logs.filter(l => l.type === 'error' || l.type === 'pageerror').length };
     } catch (e) {
         return { success: false, error: e.message };
@@ -1042,8 +1189,9 @@ async function webVitals(url, options = {}) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
         const vitals = await page.evaluate(() => {
             return new Promise(resolve => {
                 const result = { lcp: null, cls: 0, fid: null, ttfb: null };
@@ -1085,8 +1233,9 @@ async function annotatedSnapshot(url, options = {}) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: options.timeout || DEFAULT_TIMEOUT });
         if (options.waitFor) await page.waitForSelector(options.waitFor, { timeout: 5000 }).catch(() => {});
         const snapshot = await page.accessibility.snapshot({ interestingOnly: true });
         const refs = [];
@@ -1120,11 +1269,12 @@ async function manageCookies(url, action, cookies = []) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         if (action === 'set' && cookies.length) {
             await context.addCookies(cookies.map(c => ({ ...c, url })));
         }
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: DEFAULT_TIMEOUT });
         const current = await context.cookies();
         return { success: true, action, cookies: current };
     } catch (e) {
@@ -1141,8 +1291,9 @@ async function ariaSnapshot(url, options = {}) {
     const browser = await createBrowser();
     try {
         const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'domcontentloaded', timeout: options.timeout || DEFAULT_TIMEOUT });
         if (options.waitFor) await page.waitForSelector(options.waitFor, { timeout: 5000 }).catch(() => {});
 
         // page.accessibility.snapshot() returns the ARIA tree — ideal for LLM consumption
@@ -1178,9 +1329,10 @@ async function recordTrace(url, options = {}) {
     try {
         browser = await createBrowser();
         const context = await browser.newContext();
+        await _applyRequestPolicy(context);
         await context.tracing.start({ screenshots: true, snapshots: true, sources: false });
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
         if (options.actions) {
             for (const act of options.actions) {
                 if (act.type === 'click' && act.selector) await page.click(act.selector).catch(() => {});
@@ -1211,8 +1363,9 @@ async function recordVideo(url, options = {}) {
                 size: options.size || { width: 1280, height: 720 }
             }
         });
+        await _applyRequestPolicy(context);
         const page = await context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
+        await _safeGoto(page, url, { waitUntil: 'networkidle', timeout: options.timeout || DEFAULT_TIMEOUT });
         if (options.actions) {
             for (const act of options.actions) {
                 if (act.type === 'click' && act.selector) await page.click(act.selector).catch(() => {});
@@ -1246,5 +1399,6 @@ module.exports = {
     recordHar, mockRoute, pressKey, fillSlow, selectOption, dragDrop,
     evalInPage, consoleMonitor, webVitals, manageCookies,
     recordTrace, recordVideo,
-    createBrowser, createBrowserWithSession, checkResearchCache
+    createBrowser, createBrowserWithSession, checkResearchCache,
+    interceptNetwork
 };
