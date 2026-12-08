@@ -108,9 +108,9 @@ body.apex-role-user #page-university { display: none !important; }
 .biz-dtab-active{background:rgba(6,182,212,0.11)!important;color:#06b6d4!important;box-shadow:inset 0 0 0 1px rgba(6,182,212,0.22)}
 .biz-dtab-active::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:16px;height:1.5px;background:#06b6d4;border-radius:1px}
 /* ── Three-column grid ── */
-.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
 /* ── Column containers ── */
-.ft-col-wrap{background:rgba(255,255,255,0.016);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.ft-col-wrap{background:rgba(255,255,255,0.016);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 14px 16px;position:relative;overflow:hidden;max-height:calc(100vh - 260px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent}
 .ft-col-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0}
 .ft-col-wrap-active::before{background:linear-gradient(90deg,rgba(245,158,11,1),rgba(245,158,11,0))}
 .ft-col-wrap-past::before{background:linear-gradient(90deg,rgba(16,185,129,1),rgba(16,185,129,0))}
@@ -121,7 +121,7 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-col-n{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.45)}
 .ft-col-val{font:600 9px/1 'JetBrains Mono',monospace;color:var(--text-faint)}
 /* ── Company cards (base) ── */
-.ft-co{position:relative;border-radius:8px;margin:0 0 7px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.065);overflow:hidden;transition:border-color 180ms,background 180ms,box-shadow 180ms}
+.ft-co{position:relative;border-radius:8px;margin:0 0 10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.065);overflow:hidden;transition:border-color 180ms,background 180ms,box-shadow 180ms}
 .ft-co:hover{background:rgba(255,255,255,0.038);border-color:rgba(255,255,255,0.13);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
 .ft-co::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(255,255,255,0.08);transition:background 180ms}
 .ft-co-active::after{background:#f59e0b}.ft-co-active{border-color:rgba(245,158,11,0.22);background:rgba(245,158,11,0.025)}
@@ -196,7 +196,7 @@ body.apex-role-user #page-university { display: none !important; }
 /* ── Closing-soon badge ── */
 .ft-closing-badge{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:4px;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.2)}
 /* ── Diary sections ── */
-.ft-diary-sec{margin-bottom:6px}
+.ft-diary-sec{margin-bottom:10px}
 .ft-diary-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;border-radius:7px;margin-bottom:5px;transition:background 120ms;border:1px solid transparent}
 .ft-diary-label{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);flex:1}
 .ft-diary-n{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.45)}
@@ -401,17 +401,18 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-diary-done-btn:active{transform:scale(0.88);background:rgba(16,185,129,0.4)!important;border-color:rgba(16,185,129,0.7)!important;transition:none}
 .ft-sel:active,.ft-sel:focus{background:rgba(6,182,212,0.07)!important}
 /* ── In Conversation sub-group sections ── */
-.ft-conv-sec{margin-bottom:10px}
-.ft-conv-sec-hdr{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;margin-bottom:4px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05)}
+.ft-conv-sec{margin-bottom:14px;border:1px solid rgba(255,255,255,0.05);border-radius:8px;overflow:hidden}
+.ft-conv-sec-hdr{display:flex;align-items:center;gap:7px;padding:7px 10px;cursor:pointer;user-select:none;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.05)}
+.ft-conv-sec-hdr:hover{background:rgba(255,255,255,0.038)}
 .ft-conv-sec-label{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;flex:1;color:var(--text-mute)}
 .ft-conv-sec-n{font:600 9px/1 'JetBrains Mono',monospace;color:var(--text-faint);background:rgba(255,255,255,0.05);padding:1px 6px;border-radius:3px}
-.ft-conv-sec.overdue .ft-conv-sec-hdr{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.15)}
+.ft-conv-sec.overdue{border-color:rgba(239,68,68,0.15)}.ft-conv-sec.overdue .ft-conv-sec-hdr{background:rgba(239,68,68,0.06);border-bottom-color:rgba(239,68,68,0.15)}
 .ft-conv-sec.overdue .ft-conv-sec-label{color:#ef4444}
-.ft-conv-sec.today .ft-conv-sec-hdr{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.15)}
+.ft-conv-sec.today{border-color:rgba(245,158,11,0.15)}.ft-conv-sec.today .ft-conv-sec-hdr{background:rgba(245,158,11,0.06);border-bottom-color:rgba(245,158,11,0.15)}
 .ft-conv-sec.today .ft-conv-sec-label{color:#f59e0b}
-.ft-conv-sec.soon .ft-conv-sec-hdr{background:rgba(6,182,212,0.04);border-color:rgba(6,182,212,0.12)}
+.ft-conv-sec.soon{border-color:rgba(6,182,212,0.12)}.ft-conv-sec.soon .ft-conv-sec-hdr{background:rgba(6,182,212,0.04);border-bottom-color:rgba(6,182,212,0.12)}
 .ft-conv-sec.soon .ft-conv-sec-label{color:#06b6d4}
-.ft-conv-sec.notask .ft-conv-sec-hdr{background:rgba(239,68,68,0.04);border-color:rgba(239,68,68,0.1)}
+.ft-conv-sec.notask{border-color:rgba(239,68,68,0.1)}.ft-conv-sec.notask .ft-conv-sec-hdr{background:rgba(239,68,68,0.04);border-bottom-color:rgba(239,68,68,0.1)}
 .ft-conv-sec.notask .ft-conv-sec-label{color:rgba(239,68,68,0.6)}
 /* prospect pill */
 .ft-conv-pill{display:inline-flex;padding:2px 6px;border-radius:3px;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(6,182,212,0.08);color:rgba(6,182,212,0.6);border:1px solid rgba(6,182,212,0.15);text-transform:uppercase;vertical-align:middle;margin-left:5px}
@@ -429,6 +430,15 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-pipe-items{overflow:hidden;transition:max-height 280ms cubic-bezier(0.4,0,0.2,1);max-height:3000px}
 .ft-pipe-items.ft-pipe-closed{max-height:0}
 .ft-cold-pill{display:inline-flex;padding:2px 6px;border-radius:3px;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(96,165,250,0.08);color:rgba(96,165,250,0.5);border:1px solid rgba(96,165,250,0.15);text-transform:uppercase;vertical-align:middle;margin-left:5px}
+/* ── Column body collapse ── */
+.ft-col-hdr{cursor:pointer;user-select:none}
+.ft-col-body{overflow:hidden;max-height:5000px;transition:max-height 320ms cubic-bezier(0.4,0,0.2,1)}
+.ft-col-body.ft-col-collapsed{max-height:0}
+/* ── Conv sub-group collapse ── */
+.ft-conv-items{padding:8px;overflow:hidden;max-height:5000px;transition:max-height 280ms cubic-bezier(0.4,0,0.2,1)}
+.ft-conv-items.ft-conv-collapsed{max-height:0;padding:0}
+/* ── Deal card spacing ── */
+.ft-deal-card{margin-bottom:10px}
 /* ══ END FUNDING TIME ══════════════════════════════════════════════════════ */
 
 /* ── V-11-B: Universal State Architecture ───────────────────────────── */
@@ -22455,10 +22465,14 @@ function _renderFTCompanies(panel, companies, unlinked) {
     active.sort(function(a, b){ return _ftPriority(b) - _ftPriority(a); });
 
     function colHdr(label, dotCls, count, extra) {
-        return '<div class="ft-col-hdr"><span class="ds-dot ' + dotCls + '"></span>'
+        var cid = 'ft-col-body-' + label.toLowerCase().replace(/\s+/g,'');
+        return '<div class="ft-col-hdr" onclick="var b=document.getElementById(\''+cid+'\');var c=b.classList.toggle(\'ft-col-collapsed\');this.querySelector(\'.ft-col-chev\').innerHTML=c?\'&#9658;\':\'&#9660;\'">'
+            + '<span class="ds-dot ' + dotCls + '"></span>'
             + '<span class="ft-col-label">' + label + '</span>'
             + (extra ? '<span class="ft-col-val">' + extra + '</span>' : '')
-            + '<span class="ft-col-n">' + count + '</span></div>';
+            + '<span class="ft-col-n">' + count + '</span>'
+            + '<span class="ft-col-chev" style="font-size:8px;color:var(--text-faint);margin-left:4px;flex-shrink:0">&#9660;</span>'
+            + '</div>';
     }
 
     // All empty — show diagnostic
@@ -22494,11 +22508,15 @@ function _renderFTCompanies(panel, companies, unlinked) {
     });
     function convSec(label, cls, items) {
         if (!items.length) return '';
+        var cid = 'ft-conv-items-' + cls;
         return '<div class="ft-conv-sec ' + cls + '">'
-            + '<div class="ft-conv-sec-hdr"><span class="ds-dot ' + (cls === 'overdue' ? 'red pulse' : cls === 'today' ? 'amber pulse' : cls === 'soon' ? 'cyan' : cls === 'notask' ? 'red' : '') + '"></span>'
+            + '<div class="ft-conv-sec-hdr" onclick="var b=document.getElementById(\''+cid+'\');var c=b.classList.toggle(\'ft-conv-collapsed\');this.querySelector(\'.ft-conv-chev\').innerHTML=c?\'&#9658;\':\'&#9660;\'">'
+            + '<span class="ds-dot ' + (cls === 'overdue' ? 'red pulse' : cls === 'today' ? 'amber pulse' : cls === 'soon' ? 'cyan' : cls === 'notask' ? 'red' : '') + '"></span>'
             + '<span class="ft-conv-sec-label">' + label + '</span>'
-            + '<span class="ft-conv-sec-n">' + items.length + '</span></div>'
-            + items.map(_ftProspectCard).join('')
+            + '<span class="ft-conv-sec-n">' + items.length + '</span>'
+            + '<span class="ft-conv-chev" style="margin-left:auto;font-size:8px;color:var(--text-faint)">&#9660;</span>'
+            + '</div>'
+            + '<div id="' + cid + '" class="ft-conv-items">' + items.map(_ftProspectCard).join('') + '</div>'
             + '</div>';
     }
     var col3 = convSec('Overdue', 'overdue', convOverdue)
@@ -22534,9 +22552,9 @@ function _renderFTCompanies(panel, companies, unlinked) {
             + '</div>';
     }
     panel.innerHTML = summaryBar + unlinkedStrip + '<div class="ft-cols">'
-        + '<div class="ft-col-wrap ft-col-wrap-active">' + colHdr('Active', 'amber', active.length, activePipe > 0 ? _ftFmt(activePipe) : null) + col1 + '</div>'
-        + '<div class="ft-col-wrap ft-col-wrap-past">'   + colHdr('Funded', 'green', pastClients.length, pastTotal > 0 ? _ftFmt(pastTotal) + ' total' : null) + col2 + '</div>'
-        + '<div class="ft-col-wrap ft-col-wrap-conv">'   + colHdr('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
+        + '<div class="ft-col-wrap ft-col-wrap-active">' + colHdr('Active', 'amber', active.length, activePipe > 0 ? _ftFmt(activePipe) : null) + '<div id="ft-col-body-active" class="ft-col-body">' + col1 + '</div></div>'
+        + '<div class="ft-col-wrap ft-col-wrap-past">'   + colHdr('Funded', 'green', pastClients.length, pastTotal > 0 ? _ftFmt(pastTotal) + ' total' : null) + '<div id="ft-col-body-funded" class="ft-col-body">' + col2 + '</div></div>'
+        + '<div class="ft-col-wrap ft-col-wrap-conv">'   + colHdr('In Conversation', 'cyan', prospects.length) + '<div id="ft-col-body-inconversation" class="ft-col-body">' + col3 + '</div></div>'
         + '</div>';
 }
 
