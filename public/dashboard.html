@@ -134,7 +134,8 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-co-hdr{display:flex;align-items:flex-start;gap:8px;padding:12px 12px 10px 16px;cursor:pointer}
 .ft-co-name{font:600 13px/1.3 Inter,sans-serif;color:rgba(255,255,255,0.95);display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px}
 .ft-co-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px}
-.ft-co-expand{padding:0 12px 12px 16px;border-top:1px solid rgba(255,255,255,0.045)}
+.ft-co-expand{padding:0 12px 0 16px;max-height:0;overflow:hidden;transition:max-height 280ms cubic-bezier(0.4,0,0.2,1),padding 200ms ease}
+.ft-co-expand-open{max-height:2000px;padding:0 12px 12px 16px;border-top:1px solid rgba(255,255,255,0.045)}
 /* ── Priority pills ── */
 .ft-pri{display:inline-flex;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:3px 6px;border-radius:3px;text-transform:uppercase}
 .ft-pri-H{background:rgba(239,68,68,0.14);color:#ef4444;border:1px solid rgba(239,68,68,0.2)}
@@ -392,9 +393,17 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-mode #bizTaskQueue{gap:0}
 .ft-mode #biz-tab-tasks .ds-panel{border-color:rgba(245,158,11,0.13)!important;position:relative;overflow:hidden}
 .ft-mode #biz-tab-tasks .ds-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(245,158,11,0.85),transparent);pointer-events:none}
+/* ── Expand loading state ── */
+.ft-expand-loading{display:flex;align-items:center;gap:10px;padding:16px 0;font:400 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.3)}
+.ft-expand-loading::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid rgba(6,182,212,0.15);border-top-color:#06b6d4;animation:ft-spin 600ms linear infinite;flex-shrink:0}
+.ft-expand-error{padding:12px 0;font:400 10px/1.5 Inter,sans-serif;color:rgba(239,68,68,0.65)}
+/* ── Micro-interactions ── */
+.ft-diary-done-btn:active{transform:scale(0.88);background:rgba(16,185,129,0.4)!important;border-color:rgba(16,185,129,0.7)!important;transition:none}
+.ft-sel:active,.ft-sel:focus{background:rgba(6,182,212,0.07)!important}
 /* ── Keyframes ── */
 @keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
 @keyframes ft-slide-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ft-spin{to{transform:rotate(360deg)}}
 /* ══ END FUNDING TIME ══════════════════════════════════════════════════════ */
 
 /* ── V-11-B: Universal State Architecture ───────────────────────────── */
@@ -22368,7 +22377,7 @@ function _ftActiveCoCard(co) {
         + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs" style="font-size:9px" aria-label="Add task">+ Task</button>'
         + '</div>'
         + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:' + (exp ? 'block' : 'none') + '"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand' + (exp ? ' ft-co-expand-open' : '') + '"></div>'
         + '</div>';
 }
 
@@ -22389,7 +22398,7 @@ function _ftPastClientCard(co) {
         + '</div>'
         + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs green" style="flex-shrink:0;white-space:nowrap;font-size:9px" aria-label="Re-engage">+ Re-engage</button>'
         + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:none"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand"></div>'
         + '</div>';
 }
 
@@ -22416,7 +22425,7 @@ function _ftProspectCard(co) {
         + '</div>'
         + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs" style="flex-shrink:0;font-size:9px" aria-label="Add task">+ Task</button>'
         + '</div>'
-        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand" style="display:none"></div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand"></div>'
         + '</div>';
 }
 
@@ -22508,9 +22517,9 @@ function _ftUnlinkedTaskRow(t) {
 function ftToggleCompany(key) {
     var el = document.getElementById('ft-co-expand-' + key);
     if (!el) return;
-    var open = el.style.display !== 'none';
+    var open = el.classList.contains('ft-co-expand-open');
     _ftExpandedCo[key] = !open;
-    el.style.display = open ? 'none' : 'block';
+    el.classList.toggle('ft-co-expand-open', !open);
     var card = el.closest ? el.closest('.ft-co') : el.parentElement;
     if (card) card.setAttribute('data-expanded', open ? '0' : '1');
     if (!open) {
@@ -22519,10 +22528,10 @@ function ftToggleCompany(key) {
         if (coId && _ftCompanyDetails[coId]) {
             _ftRenderCompanyDetail(coId, key);
         } else if (coId) {
-            el.innerHTML = '<div style="color:var(--text-faint);font-size:11px;font-style:italic;padding:8px 0">Loading detail…</div>';
+            el.innerHTML = '<div class="ft-expand-loading">Loading detail…</div>';
             fetchFTCompanyDetail(coId, key);
         } else {
-            el.innerHTML = co ? _ftCoExpandContent(co) : '<div style="color:var(--text-faint);font-size:11px;font-style:italic;padding:8px 0">No CRM ID available.</div>';
+            el.innerHTML = co ? _ftCoExpandContent(co) : '<div class="ft-expand-error">No CRM ID available.</div>';
         }
     }
 }
@@ -22560,12 +22569,12 @@ function fetchFTCompanyDetail(coId, coKey) {
                 _ftRenderCompanyDetail(coId, coKey);
             } else {
                 var el = document.getElementById('ft-co-expand-' + coKey);
-                if (el) el.innerHTML = '<div style="color:var(--text-faint);font-size:11px;font-style:italic;padding:8px 0">Could not load company detail.</div>';
+                if (el) el.innerHTML = '<div class="ft-expand-error">Could not load company detail.</div>';
             }
         })
         .catch(function(){
             var el = document.getElementById('ft-co-expand-' + coKey);
-            if (el) el.innerHTML = '<div style="color:var(--text-faint);font-size:11px;font-style:italic;padding:8px 0">Error loading detail.</div>';
+            if (el) el.innerHTML = '<div class="ft-expand-error">Error loading detail.</div>';
         });
 }
 
@@ -22614,13 +22623,12 @@ function _ftRenderCompanyDetail(coId, coKey) {
                 var lname = (d.lender && d.lender.name) || d.lender_name || '—';
                 var val   = d.value || d.amount || 0;
                 var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===d.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
-                return '<div class="ft-deal-line">'
-                    + '<div style="flex:1;min-width:0">'
-                    + '<span class="ft-contact-name">' + _esc(lname) + '</span>'
-                    + (val ? '<span class="ft-contact-role" style="margin-left:6px">' + _ftFmt(val) + '</span>' : '')
-                    + (d.close_date ? '<span class="ft-contact-role" style="margin-left:6px;' + _ftUrgencyCol(d.close_date) + '">' + _ftDate(d.close_date) + '</span>' : '')
+                return '<div class="ft-expand-deal-row">'
+                    + '<div class="ft-expand-deal-info">'
+                    + '<div class="ft-expand-deal-name">' + _esc(lname) + (val ? ' <span class="ft-expand-deal-meta">' + _ftFmt(val) + '</span>' : '') + '</div>'
+                    + (d.close_date ? '<div class="ft-expand-deal-close" style="' + _ftUrgencyCol(d.close_date) + '">' + _ftDate(d.close_date) + '</div>' : '')
                     + '</div>'
-                    + (d.id && stage !== 'lost' ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" class="ft-sel">'+stageOpts+'</select>' : '')
+                    + (d.id && stage !== 'lost' ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" class="ft-sel" style="width:auto;flex-shrink:0">'+stageOpts+'</select>' : '')
                     + '</div>';
             }).join('');
         });
@@ -22750,7 +22758,7 @@ function _ftRenderLenders() {
             + (submit&&submit!==email ? '<div class="ft-lend-submit">'+_esc(submit)+'</div>' : '')
             + (bank ? '<div class="ft-contact-role" style="margin-bottom:7px">Bank data: '+_esc(bank)+'</div>' : '')
             + (notes ? '<div class="ft-lend-notes '+(hasAlert?'ft-lend-notes-a':'ft-lend-notes-n')+'">'+_esc(notes)+'</div>' : '')
-            + (liveDls.length ? '<div><div class="ft-detail-sec">Your Live Deals</div>' + liveDls.map(function(d){ return '<div class="ft-contact-role" style="padding:3px 0">'+_esc((d.company&&d.company.name)||'')+(d.value?' · '+_ftFmt(d.value):'')+(d.stage?' · <span style="color:'+_ftStageColor(d.stage)+'">'+d.stage+'</span>':'')+'</div>'; }).join('')+'</div>' : '')
+            + (liveDls.length ? '<div><div class="ft-detail-sec">Your Live Deals</div>' + liveDls.map(function(d){ var s=(d.stage||'other').toLowerCase(); return '<div class="ft-expand-deal-row"><div class="ft-expand-deal-info"><div class="ft-expand-deal-name">'+_esc((d.company&&d.company.name)||'—')+'</div>'+(d.value?'<div class="ft-expand-deal-meta">'+_ftFmt(d.value)+'</div>':'')+'</div><span class="ft-sp ft-sp-'+(['approved','underwriting','info','proposal','lost'].indexOf(s)>-1?s:'other')+'">'+s+'</span></div>'; }).join('')+'</div>' : '')
             + '</div>'
             + '</div>';
     }).join('');
@@ -22848,7 +22856,7 @@ function _ftRenderDealsHtml(deals) {
                     + '<div class="ft-deal-card-co" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
                     + '<div class="ft-deal-card-amt">' + (deal.value||deal.amount ? _ftFmt(deal.value||deal.amount) : '—') + '</div>'
                     + '</div>'
-                    + (lender ? '<div class="ft-deal-card-meta">' + _esc(lender) + (contact?' · '+_esc(contact):'') + '</div>' : '')
+                    + (lender ? '<div class="ft-deal-card-meta"><span class="ft-sp ft-sp-' + stage + '" style="font-size:8px;padding:1px 5px">' + stage + '</span>' + _esc(lender) + (contact?' · '+_esc(contact):'') + '</div>' : '')
                     + '<div class="ft-deal-card-row">'
                     + (!hasTasks ? '<span class="ft-deal-task-warn">&#9888; no task set</span>' : '<span class="ft-deal-task-ok">task set &#10003;</span>')
                     + '<div style="display:flex;align-items:center;gap:8px">'
