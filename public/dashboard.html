@@ -4592,6 +4592,128 @@ body:not(.apex-cmd-active) .input-zone { display: none !important; }
 .ft-col-chev { transition: transform 200ms ease !important; display: inline-block !important; }
 .ft-col-collapsed + * .ft-col-chev,
 .ft-col-body.ft-col-collapsed ~ .ft-col-hdr .ft-col-chev { transform: rotate(-90deg) !important; }
+
+/* APEX AESTHETIC POLISH v4 — 20 more visual improvements */
+
+/* 1. DS table row hover + subtle alternating rows */
+.ds-table tr:hover td { background: rgba(0,212,255,0.025) !important; transition: background 100ms ease; }
+.ds-table tbody tr:nth-child(odd) td { background: rgba(255,255,255,0.008); }
+
+/* 2. FT row types — missing hover states across contact/deal/task/note rows */
+.ft-contact-row,
+.ft-deal-line,
+.ft-expand-deal-row,
+.ft-expand-task-row,
+.ft-expand-funded-row,
+.ft-note-row,
+.ft-task-row { transition: background 100ms ease; }
+.ft-contact-row:hover,
+.ft-deal-line:hover,
+.ft-expand-deal-row:hover,
+.ft-expand-task-row:hover { background: rgba(255,255,255,0.015); border-radius: 3px; }
+.ft-expand-funded-row:hover { background: rgba(16,185,129,0.025); border-radius: 3px; }
+.ft-note-row:hover          { background: rgba(255,255,255,0.012); border-radius: 4px; padding-left: 4px; margin: 0 -4px; }
+.ft-task-row:hover          { background: rgba(255,255,255,0.018); }
+
+/* 3. Column label — context colour per column state */
+.ft-col-wrap-active .ft-col-label { color: rgba(245,158,11,0.80) !important; }
+.ft-col-wrap-past   .ft-col-label { color: rgba(16,185,129,0.80) !important; }
+.ft-col-wrap-conv   .ft-col-label { color: rgba(6,182,212,0.80) !important; }
+
+/* 4. Column header divider — contextual tint */
+.ft-col-wrap-active .ft-col-hdr { border-bottom-color: rgba(245,158,11,0.18) !important; }
+.ft-col-wrap-past   .ft-col-hdr { border-bottom-color: rgba(16,185,129,0.14) !important; }
+.ft-col-wrap-conv   .ft-col-hdr { border-bottom-color: rgba(6,182,212,0.14) !important; }
+
+/* 5. Expand section accent bar — context-tinted */
+.ft-col-wrap-active .ft-expand-sec::before { background: rgba(245,158,11,0.55) !important; }
+.ft-col-wrap-past   .ft-expand-sec::before { background: rgba(16,185,129,0.55) !important; }
+.ft-col-wrap-conv   .ft-expand-sec::before { background: rgba(6,182,212,0.55) !important; }
+
+/* 6. Name truncation — dco/contact/lender overflow on narrow columns */
+.ft-dco-name,
+.ft-contact-name,
+.ft-lend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 7. FT pipeline section — hover left border glow */
+.ft-pipe-sec { transition: border-left-color 150ms ease; }
+.ft-pipe-sec:hover { border-left-color: rgba(255,255,255,0.14) !important; }
+
+/* 8. FT diary header — explicit hover background */
+.ft-diary-hdr:hover { background: rgba(255,255,255,0.028) !important; border-color: rgba(255,255,255,0.058) !important; }
+
+/* 9. FT note body — readable on row hover */
+.ft-note-body { transition: color 150ms ease; }
+.ft-note-row:hover .ft-note-body { color: rgba(255,255,255,0.60); }
+
+/* 10. FT col body scrollbar — matches design system */
+.ft-col-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.07) transparent;
+}
+.ft-col-body::-webkit-scrollbar       { width: 3px; }
+.ft-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.09); border-radius: 2px; }
+.ft-col-body::-webkit-scrollbar-track { background: transparent; }
+
+/* 11. Empty state — title variant for content hierarchy */
+.apex-empty-title {
+    font: 700 13px/1.3 Inter, sans-serif;
+    color: rgba(255,255,255,0.60);
+    display: block;
+    margin: 0 0 5px;
+}
+
+/* 12. FT deal inline rows — hover feedback */
+.ft-deal-inline { transition: background 100ms ease; }
+.ft-deal-inline:hover { background: rgba(255,255,255,0.018) !important; border-radius: 4px; }
+
+/* 13. DS stat value/label — smooth transition during data refresh */
+.ds-stat-value,
+.ds-stat-label { transition: color 300ms ease, opacity 300ms ease; }
+
+/* 14. FT deal inline lender — accent on row hover */
+.ft-deal-inline-lender { transition: color 120ms ease; }
+.ft-deal-inline:hover .ft-deal-inline-lender { color: rgba(167,139,250,0.85) !important; }
+
+/* 15. FT col value — smooth transition for live metric updates */
+.ft-col-val { transition: color 250ms ease, opacity 250ms ease; }
+
+/* 16. FT pipe header — stage pill brightens on hover */
+.ft-pipe-hdr .ft-pipe-stage { transition: background 120ms ease; }
+.ft-pipe-hdr:hover .ft-pipe-stage { background: rgba(255,255,255,0.09); }
+
+/* 17. FT col-wrap — context dot indicator before column label */
+.ft-col-wrap-active .ft-col-hdr::before,
+.ft-col-wrap-past   .ft-col-hdr::before,
+.ft-col-wrap-conv   .ft-col-hdr::before {
+    content: '';
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.ft-col-wrap-active .ft-col-hdr::before { background: rgba(245,158,11,0.80); box-shadow: 0 0 5px rgba(245,158,11,0.35); }
+.ft-col-wrap-past   .ft-col-hdr::before { background: rgba(16,185,129,0.80);  box-shadow: 0 0 5px rgba(16,185,129,0.35); }
+.ft-col-wrap-conv   .ft-col-hdr::before { background: rgba(6,182,212,0.80);   box-shadow: 0 0 5px rgba(6,182,212,0.35); }
+
+/* 18. FT dco-hdr — hover background matches cyan accent */
+.ft-dco-hdr { transition: background 100ms ease; }
+.ft-dco-hdr:hover { background: rgba(6,182,212,0.028); border-radius: 4px; padding: 7px 4px 5px; margin: 0 -4px; }
+
+/* 19. FT task row — left accent bar on hover */
+.ft-task-row::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: transparent;
+    border-radius: 1px;
+    transition: background 150ms ease;
+}
+.ft-task-row:hover::before { background: rgba(255,255,255,0.12); }
+
+/* 20. DS table th — column header separator brighten on table hover */
+.ds-table:hover th { border-bottom-color: rgba(255,255,255,0.10); transition: border-bottom-color 150ms ease; }
 </style>
 
 <style>
