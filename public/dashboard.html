@@ -21639,7 +21639,7 @@ function bizOpenDetail(id) {
     var delBtn = document.getElementById('bizDeleteBtn');
     if (delBtn) delBtn.style.display = isPlaceholder ? 'none' : '';
     _bizSetFTMode(!isPlaceholder && (biz.name || '').toLowerCase().indexOf('funding time') !== -1);
-    bizSwitchTab('overview');
+    bizSwitchTab(_isFTBusiness ? 'ft-crm' : 'overview');
     refreshBizPage();
 }
 
@@ -21708,9 +21708,18 @@ function loadBizRoster() {
 
 // ── FUNDING TIME CRM INTEGRATION ──────────────────────────────────────────────
 
+var _isFTBusiness = false;
+
 function _bizSetFTMode(active) {
+    _isFTBusiness = active;
+    // Show/hide FT-specific tabs
     document.querySelectorAll('.ft-only-tab').forEach(function(t) {
         t.style.display = active ? '' : 'none';
+    });
+    // Hide generic APEX-internal tabs that are irrelevant to Funding Time
+    ['overview', 'crm', 'tasks'].forEach(function(tab) {
+        var btn = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="' + tab + '"]');
+        if (btn) btn.style.display = active ? 'none' : '';
     });
     if (active) fetchFTStatus();
 }
