@@ -63,9 +63,11 @@ router.get('/funding-time/data', _auth, async (req, res) => {
     try {
         if (view === 'deals') {
             const result = await crm.callTool('list_live_deals', {});
-            const deals = _extractArray(result, ['deals', 'items', 'results', 'data']);
-            console.log('[ft] list_live_deals returned', deals.length || _extractAny(result).length, 'deals');
-            return res.json({ ok: true, deals: deals.length ? deals : _extractAny(result) });
+            const DEAL_KEYS = ['deals','live_deals','chases','opportunities','applications','cases','records','items','results','data'];
+            const deals = _extractArray(result, DEAL_KEYS).length ? _extractArray(result, DEAL_KEYS) : _extractAny(result);
+            console.log('[ft] list_live_deals raw keys:', JSON.stringify(Object.keys(_parseMcpPayload(result)||{})));
+            console.log('[ft] list_live_deals returned', deals.length, 'deals');
+            return res.json({ ok: true, deals });
         }
 
         if (view === 'funded') {
@@ -103,14 +105,20 @@ router.get('/funding-time/data', _auth, async (req, res) => {
         }
 
         if (view === 'companies') {
+            const DEAL_KEYS = ['deals','live_deals','chases','opportunities','applications','cases','records','items','results','data'];
+            const TASK_KEYS = ['tasks','diary','chases','activities','items','results','data'];
             const [liveRes, fundedRes, tasksRes] = await Promise.allSettled([
                 crm.callTool('list_live_deals', {}),
                 crm.callTool('list_funded_deals', {}),
                 crm.callTool('list_tasks', { everyone: true }),
             ]);
-            const liveDeals   = liveRes.status   === 'fulfilled' ? (_extractArray(liveRes.value,   ['deals','items','results','data'])  .length ? _extractArray(liveRes.value,   ['deals','items','results','data'])  : _extractAny(liveRes.value))   : [];
-            const fundedDeals = fundedRes.status === 'fulfilled' ? (_extractArray(fundedRes.value, ['deals','items','results','data'])  .length ? _extractArray(fundedRes.value, ['deals','items','results','data'])  : _extractAny(fundedRes.value)) : [];
-            const tasks       = tasksRes.status  === 'fulfilled' ? (_extractArray(tasksRes.value,  ['tasks','diary','chases','activities','items','results','data']).length ? _extractArray(tasksRes.value,  ['tasks','diary','chases','activities','items','results','data']) : _extractAny(tasksRes.value)) : [];
+            const _exD = r => { const a = _extractArray(r, DEAL_KEYS); return a.length ? a : _extractAny(r); };
+            const _exT = r => { const a = _extractArray(r, TASK_KEYS); return a.length ? a : _extractAny(r); };
+            const liveDeals   = liveRes.status   === 'fulfilled' ? _exD(liveRes.value)   : [];
+            const fundedDeals = fundedRes.status === 'fulfilled' ? _exD(fundedRes.value) : [];
+            const tasks       = tasksRes.status  === 'fulfilled' ? _exT(tasksRes.value)  : [];
+            console.log('[ft] view=companies raw: liveDeals='+liveDeals.length+' funded='+fundedDeals.length+' tasks='+tasks.length);
+            if (liveRes.status === 'fulfilled') console.log('[ft] live_deals raw keys:', JSON.stringify(Object.keys(_parseMcpPayload(liveRes.value)||{})));
 
             const _norm = n => (n || '').trim().toUpperCase();
             const coMap = {};
@@ -356,7 +364,7 @@ function _extractArray(result, keys) {
     return [];
 }
 
-// _extractAny: find the largest array anywhere in the result (for tools with unknown schema)
+// _extractAny: find the largest array anywhere in the result — searches 2 levels deep
 function _extractAny(result) {
     const p = _parseMcpPayload(result);
     if (!p) return [];
@@ -365,6 +373,12 @@ function _extractAny(result) {
         let best = [];
         for (const v of Object.values(p)) {
             if (Array.isArray(v) && v.length > best.length) best = v;
+            // one level deeper
+            else if (v && typeof v === 'object' && !Array.isArray(v)) {
+                for (const v2 of Object.values(v)) {
+                    if (Array.isArray(v2) && v2.length > best.length) best = v2;
+                }
+            }
         }
         if (best.length) return best;
     }

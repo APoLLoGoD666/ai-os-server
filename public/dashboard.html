@@ -11635,6 +11635,7 @@ if(pipe){
                             <button class="ds-btn xs" onclick="ftQuickAddTask()" aria-label="Add task">+ Task</button>
                             <button class="ds-btn xs" onclick="ftQuickAddNote()" aria-label="Add note">+ Note</button>
                             <button class="ds-btn xs" onclick="fetchFTStatus()" aria-label="Refresh">&#8635;</button>
+                            <button class="ds-btn xs" onclick="ftDebugRaw()" title="Debug: show raw CRM response" style="color:rgba(255,255,255,0.3)">dbg</button>
                             <button class="ds-btn cyan xs" onclick="ftInitConnect()">Connect</button>
                         </div>
                     </div>
@@ -21850,6 +21851,18 @@ function _bizSetFTMode(active) {
         }
     });
     if (active) fetchFTStatus();
+}
+
+function ftDebugRaw() {
+    var panel = document.getElementById('ft-companies-panel') || document.getElementById('ft-deals-panel');
+    if (panel) panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:4px 0">Fetching raw CRM response…</div>';
+    fetch('/api/funding-time/raw?tool=list_live_deals', { headers: buildApiHeaders() })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            var txt = JSON.stringify(d.raw, null, 2);
+            if (panel) panel.innerHTML = '<pre style="font:400 9px/1.5 monospace;color:rgba(0,212,255,0.7);overflow:auto;max-height:400px;white-space:pre-wrap;word-break:break-all">' + _esc(txt.slice(0, 4000)) + '</pre>';
+        })
+        .catch(function(e){ if (panel) panel.innerHTML = '<div style="color:var(--red);font-size:11px">Debug error: ' + e.message + '</div>'; });
 }
 
 function fetchFTStatus() {
