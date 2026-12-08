@@ -12030,7 +12030,7 @@ if(pipe){
                         <button class="biz-dtab biz-dtab-active" data-tab="overview"  onclick="bizSwitchTab('overview')">OVERVIEW</button>
                         <button class="biz-dtab" data-tab="crm"       onclick="bizSwitchTab('crm')">CLIENTS</button>
                         <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()">COMPANIES</button>
-                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks');if(_isFTBusiness)fetchFTTasks()">DIARY</button>
+                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks');_ftDiaryOnSwitch()">DIARY</button>
                         <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')">DOCS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()" style="display:none">PIPELINE</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');fetchFTLendersTab()"             style="display:none">LENDERS</button>
@@ -12135,6 +12135,7 @@ if(pipe){
                                     <span class="t-label">Task queue &#183; by priority</span>
                                 </div>
                                 <div class="ds-panel-header-right">
+                                    <span id="ft-diary-sync-label" style="font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.18);margin-right:6px"></span>
                                     <button class="ds-btn xs amber" data-fn="toggleTaskAddRow" style="font-size:9px;letter-spacing:.06em">+ Add</button>
                                     <button class="ds-btn xs" onclick="if(_isFTBusiness)fetchFTTasks()" style="font-size:11px;padding:4px 8px" title="Refresh diary">&#8635;</button>
                                 </div>
@@ -23331,11 +23332,27 @@ function _renderFTIntel(s) {
 
 // ── Tasks (CRM diary) ────────────────────────────────────────────────────────
 
-function fetchFTTasks() {
+var _ftTasksLoaded = false;
+
+function _ftDiaryOnSwitch() {
+    if (!_isFTBusiness) return;
+    if (!_ftTasksLoaded) {
+        fetchFTTasks();
+    } else {
+        fetchFTTasks(true);
+    }
+}
+
+function fetchFTTasks(silent) {
     var panel  = document.getElementById('bizTaskQueue');
     var statEl = document.getElementById('bizStatTasks');
     if (!panel) return;
-    panel.innerHTML = '<div class="ds-loading-msg">Loading CRM diary…</div>';
+    if (!silent) {
+        panel.innerHTML = '<div class="ds-loading-msg">Loading CRM diary…</div>';
+    } else {
+        var syncEl = document.getElementById('ft-diary-sync-label');
+        if (syncEl) { syncEl.textContent = 'Syncing…'; syncEl.style.color = 'var(--text-faint)'; }
+    }
     fetch('/api/funding-time/data?view=tasks', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
@@ -23443,8 +23460,12 @@ function fetchFTTasks() {
                 + section('Today', 'amber pulse', today, false, 'ft-diary-bucket-today')
                 + section('This Week', 'cyan', thisWeek, false, 'ft-diary-bucket-week')
                 + section('Later', '', later, true, 'ft-diary-bucket-later');
+            _ftTasksLoaded = true;
+            var syncEl = document.getElementById('ft-diary-sync-label');
+            var now = new Date();
+            if (syncEl) { syncEl.textContent = 'Synced ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0'); syncEl.style.color = 'rgba(255,255,255,0.18)'; }
         })
-        .catch(function() { panel.innerHTML = '<div class="ds-error-msg">Could not load CRM tasks.</div>'; });
+        .catch(function() { if (!silent) panel.innerHTML = '<div class="ds-error-msg">Could not load CRM tasks.</div>'; });
 }
 
 // ── CRM write actions ────────────────────────────────────────────────────────
