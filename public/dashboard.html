@@ -183,6 +183,12 @@ body.apex-role-user #page-university { display: none !important; }
 .ds-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
 .ds-dot.red{background:#ef4444}.ds-dot.amber{background:#f59e0b}.ds-dot.cyan{background:#06b6d4}.ds-dot.green{background:#10b981}.ds-dot.purple{background:#a78bfa}
 .ds-dot.pulse{animation:ft-dpulse 1.3s ease-in-out infinite}
+.ft-metric-last{grid-column:1/-1}
+.ft-co-arrow{font:400 10px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.22);flex-shrink:0;transition:transform 150ms;margin-left:2px;user-select:none}
+.ft-co[data-expanded="1"] .ft-co-arrow{color:rgba(255,255,255,0.55);transform:rotate(90deg)}
+.ft-tier-active{background:rgba(0,212,255,0.12)!important;color:#00d4ff!important}
+.ft-co-search{margin-bottom:14px}
+.ft-co-search .ds-input{width:100%;box-sizing:border-box;font-size:11px}
 @keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
 /* ══ END FUNDING TIME ══════════════════════════════════════════════ */
 
@@ -11606,22 +11612,22 @@ if(pipe){
                         <div class="ds-stat-card ac-green">
                             <div class="ds-stat-label">Revenue</div>
                             <div class="ds-stat-value green" id="bizStatRevenue">&#8212;</div>
-                            <div class="ds-stat-sub">this month</div>
+                            <div class="ds-stat-sub" id="bizSubRevenue">this month</div>
                         </div>
                         <div class="ds-stat-card ac-purple">
                             <div class="ds-stat-label">Active Clients</div>
                             <div class="ds-stat-value purple" id="bizStatClients">&#8212;</div>
-                            <div class="ds-stat-sub">in pipeline</div>
+                            <div class="ds-stat-sub" id="bizSubClients">in pipeline</div>
                         </div>
                         <div class="ds-stat-card ac-cyan">
                             <div class="ds-stat-label">Leads</div>
                             <div class="ds-stat-value cyan" id="bizStatLeads">&#8212;</div>
-                            <div class="ds-stat-sub">open</div>
+                            <div class="ds-stat-sub" id="bizSubLeads">open</div>
                         </div>
                         <div class="ds-stat-card ac-amber">
                             <div class="ds-stat-label">Conversions</div>
                             <div class="ds-stat-value amber" id="bizStatConversions">&#8212;</div>
-                            <div class="ds-stat-sub">this month</div>
+                            <div class="ds-stat-sub" id="bizSubConversions">this month</div>
                         </div>
                     </div>
 
@@ -11645,7 +11651,7 @@ if(pipe){
                         <button class="biz-dtab biz-dtab-active" data-tab="overview"  onclick="bizSwitchTab('overview')">OVERVIEW</button>
                         <button class="biz-dtab" data-tab="crm"       onclick="bizSwitchTab('crm')">CLIENTS</button>
                         <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()">COMPANIES</button>
-                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks')">DIARY</button>
+                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks');if(_isFTBusiness)fetchFTTasks()">DIARY</button>
                         <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')">DOCS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()" style="display:none">PIPELINE</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');fetchFTLendersTab()"             style="display:none">LENDERS</button>
@@ -11728,6 +11734,9 @@ if(pipe){
                         </div>
                         <!-- FT companies view (shown in FT mode) -->
                         <div id="ft-companies-root" style="display:none">
+                            <div class="ft-co-search">
+                                <input id="ft-co-search-input" type="text" class="ds-input" placeholder="Search companies…" oninput="_ftCoSearch()" aria-label="Search companies">
+                            </div>
                             <div id="ft-companies-panel"></div>
                         </div>
                     </div>
@@ -11790,7 +11799,7 @@ if(pipe){
                         <!-- search + filter -->
                         <div class="ft-filter-bar">
                             <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders">
-                            <button class="ds-btn xs" id="ft-ltier-all"  onclick="_ftLenderTier('all')"  style="background:rgba(0,212,255,0.12);color:#00d4ff">All</button>
+                            <button class="ds-btn xs ft-tier-active" id="ft-ltier-all"  onclick="_ftLenderTier('all')">All</button>
                             <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')">T1</button>
                             <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')">T2</button>
                             <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')">T3</button>
@@ -11804,7 +11813,7 @@ if(pipe){
                         <div class="ds-panel">
                             <div class="ds-panel-header">
                                 <div class="ds-panel-header-left"><span class="ds-dot purple"></span><span class="t-label">Live Pipeline</span><span id="ft-live-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--purple);margin-left:8px"></span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTDeals()">&#8635;</button></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="ftRefreshPipeline()">&#8635;</button></div>
                             </div>
                             <div id="ft-deals-panel"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading pipeline…</div></div>
                         </div>
@@ -21850,6 +21859,14 @@ function _bizSetFTMode(active) {
             if (label && label.classList.contains('ds-stat-label')) label.textContent = labelMap[id];
         }
     });
+    // Sub-label text under stat values
+    var subMap = active
+        ? { bizSubRevenue:'live total', bizSubClients:'active deals', bizSubLeads:'closed', bizSubConversions:'need action' }
+        : { bizSubRevenue:'this month',  bizSubClients:'in pipeline',  bizSubLeads:'open',  bizSubConversions:'this month'  };
+    Object.keys(subMap).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = subMap[id];
+    });
     if (active) fetchFTStatus();
 }
 
@@ -21982,10 +21999,35 @@ function _ftProjectsOnSwitch() {
     }
 }
 
+function _ftCoSearch() {
+    if (_ftCompaniesData.companies && _ftCompaniesData.companies.length) {
+        var panel = document.getElementById('ft-companies-panel');
+        if (panel) _renderFTCompanies(panel, _ftCompaniesData.companies, _ftCompaniesData.unlinked_tasks || []);
+    }
+}
+
+function ftRefreshPipeline() {
+    var panel   = document.getElementById('ft-deals-panel');
+    var countEl = document.getElementById('ft-live-count');
+    if (panel) panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Refreshing…</div>';
+    _ftCompaniesData = { companies: [], unlinked_tasks: [] };
+    fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            var deals = d.ok ? (d.deals || []) : [];
+            if (countEl) countEl.textContent = deals.length ? deals.length + ' deals' : '';
+            if (panel) panel.innerHTML = _ftRenderDealsHtml(deals);
+        })
+        .catch(function(e){ if (panel) panel.innerHTML = '<div style="color:var(--red);font-size:11px">Error: ' + e.message + '</div>'; });
+}
+
 function _renderFTCompanies(panel, companies, unlinked) {
-    var active      = companies.filter(function(c){ return c.status === 'active'; });
-    var pastClients = companies.filter(function(c){ return c.status === 'past_client'; });
-    var prospects   = companies.filter(function(c){ return c.status === 'prospect'; });
+    var searchEl = document.getElementById('ft-co-search-input');
+    var sq = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    var _match = function(c){ return !sq || (c.name||'').toLowerCase().indexOf(sq) !== -1; };
+    var active      = companies.filter(function(c){ return c.status === 'active'      && _match(c); });
+    var pastClients = companies.filter(function(c){ return c.status === 'past_client' && _match(c); });
+    var prospects   = companies.filter(function(c){ return c.status === 'prospect'    && _match(c); });
     active.sort(function(a, b){ return _ftPriority(b) - _ftPriority(a); });
 
     function colHdr(label, dotCls, count) {
@@ -22031,7 +22073,7 @@ function _ftActiveCoCard(co) {
     return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + '<div class="ft-co-name">' + _esc(co.name) + ' <span class="ft-co-arrow">▸</span></div>'
         + '<div class="ft-co-badges">'
         + '<span class="ft-pri ft-pri-' + priLbl.label.charAt(0) + '">' + priLbl.label + '</span>'
         + (co.overdue_task_count > 0 ? '<span class="ft-pri ft-pri-H" style="background:transparent;padding-left:0">⚠ ' + co.overdue_task_count + ' overdue</span>' : '')
@@ -22056,7 +22098,7 @@ function _ftPastClientCard(co) {
     return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + '<div class="ft-co-name">' + _esc(co.name) + ' <span class="ft-co-arrow">▸</span></div>'
         + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.35);margin-top:2px">'
         + _ftFmt(co.total_funded) + ' funded · ' + co.funded_deals.length + ' deal' + (co.funded_deals.length!==1?'s':'')
         + (lastClose ? ' · last ' + _ftDate(lastClose) : '') + '</div>'
@@ -22075,7 +22117,7 @@ function _ftProspectCard(co) {
     return '<div class="ft-co" data-co-key="' + _esc(key) + '">'
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div>'
-        + '<div class="ft-co-name">' + _esc(co.name) + '</div>'
+        + '<div class="ft-co-name">' + _esc(co.name) + ' <span class="ft-co-arrow">▸</span></div>'
         + (nt ? '<div class="ft-co-next">'
             + _esc(_ftTruncate(nt.title, 70))
             + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:#00d4ff;text-decoration:none">' + ph + '</a>' : '')
@@ -22156,6 +22198,8 @@ function ftToggleCompany(key) {
     var open = el.style.display !== 'none';
     _ftExpandedCo[key] = !open;
     el.style.display = open ? 'none' : 'block';
+    var card = el.closest ? el.closest('.ft-co') : el.parentElement;
+    if (card) card.setAttribute('data-expanded', open ? '0' : '1');
     if (!open) {
         var co = _ftCompaniesData.companies && _ftCompaniesData.companies.find(function(c){ return c.id === key || c.name === key; });
         var coId = co ? co.id : null;
@@ -22344,9 +22388,7 @@ function _ftLenderTier(tier) {
         var id = 'ft-ltier-' + t.replace(/\s/g,'').toLowerCase();
         var btn = document.getElementById(id);
         if (!btn) return;
-        var active = t === tier;
-        btn.style.background = active ? 'rgba(0,212,255,0.12)' : '';
-        btn.style.color      = active ? '#00d4ff' : '';
+        btn.classList.toggle('ft-tier-active', t === tier);
     });
     _ftRenderLenders();
 }
@@ -22598,8 +22640,9 @@ function _renderFTIntel(s) {
         { label:'Lenders',        val: lenders     != null ? String(lenders)     : '—', color:'green'  },
     ];
     var html = '<div class="ft-metric-grid">'
-        + metrics.map(function(m) {
-            return '<div class="ft-metric-card">'
+        + metrics.map(function(m, i) {
+            var last = i === metrics.length - 1 && metrics.length % 2 !== 0;
+            return '<div class="ft-metric-card' + (last ? ' ft-metric-last' : '') + '">'
                 + '<div class="ft-metric-label">' + m.label + '</div>'
                 + '<div class="ft-metric-val" style="color:var(--' + m.color + ')">' + m.val + '</div>'
                 + '</div>';
