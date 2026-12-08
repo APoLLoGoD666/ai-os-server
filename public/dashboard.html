@@ -11534,16 +11534,30 @@ if(pipe){
                         </div>
                     </div>
 
+                    <!-- FT persistent status strip -->
+                    <div id="ft-status-strip" style="display:none;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:6px;margin-bottom:10px">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <span id="ft-crm-badge" class="ds-badge" style="font-size:9px">Checking&hellip;</span>
+                            <span id="ft-crm-state" style="font:400 10px/1 Inter,sans-serif;color:rgba(255,255,255,0.4)">Checking CRM&hellip;</span>
+                        </div>
+                        <div style="display:flex;gap:6px">
+                            <button class="ds-btn xs" onclick="ftQuickAddTask()" title="Quick add CRM task">+ Task</button>
+                            <button class="ds-btn xs" onclick="ftQuickAddNote()" title="Quick add note">+ Note</button>
+                            <button class="ds-btn xs" onclick="fetchFTStatus()">&#8635;</button>
+                            <button class="ds-btn cyan xs" onclick="ftInitConnect()">Connect</button>
+                        </div>
+                    </div>
+
                     <!-- Tab bar -->
                     <div id="biz-tab-bar" style="display:flex;gap:3px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin:16px 0 0">
-                        <button class="biz-dtab" data-tab="overview" onclick="bizSwitchTab('overview')" style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:rgba(0,212,255,0.12);color:#00d4ff">OVERVIEW</button>
-                        <button class="biz-dtab" data-tab="crm"      onclick="bizSwitchTab('crm')"      style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CLIENTS</button>
-                        <button class="biz-dtab" data-tab="projects" onclick="bizSwitchTab('projects')" style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PROJECTS</button>
-                        <button class="biz-dtab" data-tab="tasks"    onclick="bizSwitchTab('tasks')"    style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">TASKS</button>
-                        <button class="biz-dtab" data-tab="docs"     onclick="bizSwitchTab('docs')"     style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DOCS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm')"                              style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CRM</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()"  style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DEALS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"            style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">INTEL</button>
+                        <button class="biz-dtab" data-tab="overview"  onclick="bizSwitchTab('overview')"  style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:rgba(0,212,255,0.12);color:#00d4ff">OVERVIEW</button>
+                        <button class="biz-dtab" data-tab="crm"       onclick="bizSwitchTab('crm')"       style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CLIENTS</button>
+                        <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()"  style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PROJECTS</button>
+                        <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks')"     style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">TASKS</button>
+                        <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')"      style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DOCS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()" style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PIPELINE</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');fetchFTLendersTab()"             style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">LENDERS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"               style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">INTEL</button>
                     </div>
 
                     <!-- OVERVIEW tab: approvals -->
@@ -11611,16 +11625,18 @@ if(pipe){
 
                     <!-- PROJECTS tab -->
                     <div id="biz-tab-projects" class="biz-dpanel" style="display:none;margin-top:14px">
-                        <div class="ds-panel">
-                            <div class="ds-panel-header">
-                                <div class="ds-panel-header-left">
-                                    <span class="ds-dot cyan"></span>
-                                    <span class="t-label">Projects</span>
+                        <!-- Standard APEX projects (hidden in FT mode) -->
+                        <div id="biz-std-projects">
+                            <div class="ds-panel">
+                                <div class="ds-panel-header">
+                                    <div class="ds-panel-header-left"><span class="ds-dot cyan"></span><span class="t-label">Projects</span></div>
                                 </div>
+                                <div id="bizProjectsPanel" style="display:flex;flex-direction:column;gap:8px"><div class="skel skel-row skel-wide"></div></div>
                             </div>
-                            <div id="bizProjectsPanel" style="display:flex;flex-direction:column;gap:8px">
-                                <div class="skel skel-row skel-wide"></div>
-                            </div>
+                        </div>
+                        <!-- FT companies view (shown in FT mode) -->
+                        <div id="ft-companies-root" style="display:none">
+                            <div id="ft-companies-panel"></div>
                         </div>
                     </div>
 
@@ -11677,71 +11693,35 @@ if(pipe){
                         </div>
                     </div>
 
-                    <!-- ══ FUNDING TIME: CRM TAB ══ -->
+                    <!-- ══ FUNDING TIME: LENDERS TAB ══ -->
                     <div id="biz-tab-ft-crm" class="biz-dpanel" style="display:none;margin-top:14px">
-                        <!-- connection bar -->
-                        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:6px;margin-bottom:10px">
-                            <div style="display:flex;align-items:center;gap:8px">
-                                <span id="ft-crm-badge" class="ds-badge" style="font-size:9px">Checking&hellip;</span>
-                                <span id="ft-crm-state" style="font:400 11px/1 Inter,sans-serif;color:rgba(255,255,255,0.4)">Checking CRM&hellip;</span>
-                            </div>
-                            <div style="display:flex;gap:6px">
-                                <button class="ds-btn xs" onclick="fetchFTStatus()">&#8635;</button>
-                                <button class="ds-btn cyan xs" onclick="ftInitConnect()">Connect</button>
-                            </div>
+                        <!-- search + filter -->
+                        <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center">
+                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" style="flex:1;font-size:11px">
+                            <button class="ds-btn xs" id="ft-ltier-all"  onclick="_ftLenderTier('all')"  style="background:rgba(0,212,255,0.12);color:#00d4ff">All</button>
+                            <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')">T1</button>
+                            <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')">T2</button>
+                            <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')">T3</button>
+                            <button class="ds-btn xs" id="ft-ltier-sec"  onclick="_ftLenderTier('Secured')">Sec</button>
                         </div>
-                        <!-- top clients -->
-                        <div class="ds-panel">
-                            <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot amber"></span><span class="t-label">Top Clients &middot; ranked by funded</span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTClients()">&#8635;</button></div>
-                            </div>
-                            <!-- col headers -->
-                            <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:6px 0 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0">COMPANY</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">TOTAL FUNDED</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">DEALS</span>
-                            </div>
-                            <div id="ft-clients-panel" style="display:flex;flex-direction:column"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading clients&hellip;</div></div>
-                        </div>
-                        <!-- lenders -->
-                        <div class="ds-panel" style="margin-top:10px">
-                            <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Lender Panel</span></div>
-                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTLenders()">&#8635;</button></div>
-                            </div>
-                            <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px;margin-top:4px"><div style="color:var(--text-faint);font-style:italic;padding:4px 0;font-size:11px">Loading lenders&hellip;</div></div>
-                        </div>
+                        <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px"><div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">Loading lenders…</div></div>
                     </div>
 
-                    <!-- ══ FUNDING TIME: DEALS TAB ══ -->
+                    <!-- ══ FUNDING TIME: PIPELINE TAB ══ -->
                     <div id="biz-tab-ft-deals" class="biz-dpanel" style="display:none;margin-top:14px">
                         <div class="ds-panel">
                             <div class="ds-panel-header">
                                 <div class="ds-panel-header-left"><span class="ds-dot purple"></span><span class="t-label">Live Pipeline</span><span id="ft-live-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--purple);margin-left:8px"></span></div>
                                 <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTDeals()">&#8635;</button></div>
                             </div>
-                            <!-- table headers -->
-                            <div style="display:grid;grid-template-columns:1fr 110px 70px 72px;gap:6px;padding:6px 0 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0">COMPANY / LENDER</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">AMOUNT</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:center">CLOSE</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">OWNER</span>
-                            </div>
-                            <div id="ft-deals-panel"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading deals&hellip;</div></div>
+                            <div id="ft-deals-panel"><div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading pipeline…</div></div>
                         </div>
                         <div class="ds-panel" style="margin-top:10px">
                             <div class="ds-panel-header">
-                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Funded Deals</span><span id="ft-funded-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--green);margin-left:8px"></span></div>
+                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Funded History</span><span id="ft-funded-count" style="font:600 9px/1 'JetBrains Mono',monospace;color:var(--green);margin-left:8px"></span></div>
                                 <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTFunded()">&#8635;</button></div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 110px 70px 72px;gap:6px;padding:6px 0 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0">COMPANY / LENDER</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">AMOUNT</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:center">CLOSE</span>
-                                <span style="font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8893a0;text-align:right">OWNER</span>
-                            </div>
-                            <div id="ft-funded-panel"><div style="color:var(--text-faint);font-style:italic;padding:4px 0;font-size:11px">Loading funded deals&hellip;</div></div>
+                            <div id="ft-funded-panel"><div style="color:var(--text-faint);font-style:italic;padding:4px 0;font-size:11px">Loading…</div></div>
                         </div>
                     </div>
 
@@ -21584,9 +21564,14 @@ function fetchBizTasks() {
 
 function refreshBizPage() {
     fetchBizApprovals();
-    fetchBizCrm();
-    fetchBizProjects();
-    if (_isFTBusiness) { fetchFTTasks(); } else { fetchBizTasks(); }
+    if (_isFTBusiness) {
+        fetchFTProjects();
+        fetchFTTasks();
+    } else {
+        fetchBizCrm();
+        fetchBizProjects();
+        fetchBizTasks();
+    }
 }
 
 // Business temporal zone data store
@@ -21663,7 +21648,7 @@ function bizOpenDetail(id) {
     var delBtn = document.getElementById('bizDeleteBtn');
     if (delBtn) delBtn.style.display = isPlaceholder ? 'none' : '';
     _bizSetFTMode(!isPlaceholder && (biz.name || '').toLowerCase().indexOf('funding time') !== -1);
-    bizSwitchTab(_isFTBusiness ? 'ft-crm' : 'overview');
+    bizSwitchTab(_isFTBusiness ? 'projects' : 'overview');
     refreshBizPage();
 }
 
@@ -21736,10 +21721,46 @@ var _isFTBusiness = false;
 
 function _bizSetFTMode(active) {
     _isFTBusiness = active;
+    // FT-only tabs (pipeline, lenders, intel)
     document.querySelectorAll('.ft-only-tab').forEach(function(t) { t.style.display = active ? '' : 'none'; });
-    ['overview', 'crm'].forEach(function(tab) {
+    // Standard tabs: hide overview+clients+docs in FT mode; rename projects+tasks
+    var tabCfg = {
+        overview: { hide: active },
+        crm:      { hide: active },
+        docs:     { hide: active },
+        projects: { label: active ? 'COMPANIES' : 'PROJECTS' },
+        tasks:    { label: active ? 'DIARY'     : 'TASKS'    },
+    };
+    Object.keys(tabCfg).forEach(function(tab) {
         var btn = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="' + tab + '"]');
-        if (btn) btn.style.display = active ? 'none' : '';
+        if (!btn) return;
+        var cfg = tabCfg[tab];
+        if (cfg.hide !== undefined) btn.style.display = cfg.hide ? 'none' : '';
+        if (cfg.label) btn.textContent = cfg.label;
+    });
+    // FT-only tab labels
+    var pipeBtn   = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="ft-deals"]');
+    var lendBtn   = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="ft-crm"]');
+    if (pipeBtn) pipeBtn.textContent = 'PIPELINE';
+    if (lendBtn) lendBtn.textContent = 'LENDERS';
+    // Status strip
+    var strip = document.getElementById('ft-status-strip');
+    if (strip) strip.style.display = active ? 'flex' : 'none';
+    // FT companies vs standard projects panel
+    var stdProj = document.getElementById('biz-std-projects');
+    var ftCo    = document.getElementById('ft-companies-root');
+    if (stdProj) stdProj.style.display = active ? 'none' : '';
+    if (ftCo)    ftCo.style.display    = active ? ''     : 'none';
+    // Stat card labels
+    var labelMap = active
+        ? { bizStatRevenue:'Pipeline', bizStatClients:'Live Deals', bizStatLeads:'Funded', bizStatConversions:'Overdue Tasks' }
+        : { bizStatRevenue:'Revenue',  bizStatClients:'Active Clients', bizStatLeads:'Leads', bizStatConversions:'Conversions' };
+    Object.keys(labelMap).forEach(function(id) {
+        var card = document.getElementById(id);
+        if (card) {
+            var label = card.previousElementSibling;
+            if (label && label.classList.contains('ds-stat-label')) label.textContent = labelMap[id];
+        }
     });
     if (active) fetchFTStatus();
 }
@@ -21754,8 +21775,8 @@ function fetchFTStatus() {
                 if (badge)   { badge.textContent = 'Connected'; badge.className = 'ds-badge green'; }
                 if (stateEl) stateEl.textContent = 'CRM live · token ' + (d.tokenState === 'valid' ? 'valid' : 'refreshing');
                 fetchFTSummary();
-                fetchFTClients();
-                fetchFTLenders();
+                fetchFTProjects();
+                fetchFTTasks();
             } else {
                 if (badge)   { badge.textContent = 'Disconnected'; badge.className = 'ds-badge red'; }
                 if (stateEl) stateEl.textContent = 'Not connected — click Connect to authenticate with Funding Time CRM';
@@ -21819,70 +21840,344 @@ function _ftDealRow(deal) {
         + '</div>';
 }
 
-// ── CRM Tab ──────────────────────────────────────────────────────────────────
+// ── Companies Tab ─────────────────────────────────────────────────────────────
 
-function fetchFTClients() {
-    var panel = document.getElementById('ft-clients-panel');
+var _ftCompaniesData = { companies: [], unlinked_tasks: [] };
+var _ftExpandedCo = {};
+
+function fetchFTProjects() {
+    var panel = document.getElementById('ft-companies-panel');
     if (!panel) return;
-    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0;font-size:11px">Loading clients…</div>';
-    fetch('/api/funding-time/data?view=clients', { headers: buildApiHeaders() })
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:12px 0">Loading companies…</div>';
+    fetch('/api/funding-time/data?view=companies', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:4px 0">' + (d.reason === 'not_authenticated' ? 'Connect CRM first.' : 'Could not load clients.') + '</div>'; return; }
-            var clients = d.clients || d.contacts || [];
-            if (!clients.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">No client data.</div>'; return; }
-            panel.innerHTML = clients.map(function(c, i) {
-                var name  = c.name || c.company_name || c.company || '—';
-                var total = c.total != null ? c.total : (c.total_funded != null ? c.total_funded : null);
-                var cnt   = c.deals != null ? c.deals : (c.count != null ? c.count : (c.deal_count != null ? c.deal_count : null));
-                var last  = c.last || c.last_close_date || c.last_close || null;
-                return '<div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center">'
-                    + '<div style="display:flex;align-items:center;gap:6px;min-width:0">'
-                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.35);flex-shrink:0;min-width:16px">' + (i + 1) + '</span>'
-                    + '<span style="font:600 11px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + name + '</span>'
-                    + (last ? '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.2);flex-shrink:0;margin-left:4px">' + _ftDate(last) + '</span>' : '')
-                    + '</div>'
-                    + '<div style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--amber);text-align:right;white-space:nowrap">' + (total != null ? _ftFmt(total) : '—') + '</div>'
-                    + '<div style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-align:right;min-width:24px">' + (cnt != null ? cnt : '—') + '</div>'
-                    + '</div>';
-            }).join('');
+            if (!d.ok) {
+                panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">' + (d.reason === 'not_authenticated' ? 'Connect CRM first.' : 'Could not load companies.') + '</div>';
+                return;
+            }
+            _ftCompaniesData = d;
+            _renderFTCompanies(panel, d.companies, d.unlinked_tasks);
+            // Update stat cards
+            var rev = document.getElementById('bizStatRevenue');
+            var cl  = document.getElementById('bizStatClients');
+            var ld  = document.getElementById('bizStatLeads');
+            var cv  = document.getElementById('bizStatConversions');
+            var pipeVal     = d.companies.reduce(function(s,c){ return s+c.pipeline_value; },0);
+            var liveDeals   = d.companies.reduce(function(s,c){ return s+c.live_deals.length; },0);
+            var fundedDeals = d.companies.reduce(function(s,c){ return s+c.funded_deals.length; },0);
+            var overdue     = d.companies.reduce(function(s,c){ return s+c.overdue_task_count; },0)
+                            + d.unlinked_tasks.filter(function(t){ return t.due_at && new Date(t.due_at) < new Date(); }).length;
+            if (rev) rev.textContent = pipeVal > 0 ? _ftFmt(pipeVal) : '—';
+            if (cl)  cl.textContent  = liveDeals;
+            if (ld)  ld.textContent  = fundedDeals;
+            if (cv)  cv.textContent  = overdue > 0 ? overdue : '0';
         })
-        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load clients.</div>'; });
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load companies.</div>'; });
 }
 
-function fetchFTLenders() {
+function _ftProjectsOnSwitch() {
+    if (_isFTBusiness && (!_ftCompaniesData.companies || !_ftCompaniesData.companies.length)) {
+        fetchFTProjects();
+    }
+}
+
+function _renderFTCompanies(panel, companies, unlinked) {
+    var active      = companies.filter(function(c){ return c.status === 'active'; });
+    var pastClients = companies.filter(function(c){ return c.status === 'past_client'; });
+    var prospects   = companies.filter(function(c){ return c.status === 'prospect'; });
+    var html = '';
+
+    function section(label, dotCol, items, renderFn) {
+        if (!items.length) return '';
+        var id = 'ft-sec-' + label.replace(/\s/g,'').toLowerCase();
+        return '<div style="margin-bottom:12px">'
+            + '<div onclick="document.getElementById(\'' + id + '\').style.display=document.getElementById(\'' + id + '\').style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08)">'
+            + '<span class="ds-dot ' + dotCol + '"></span>'
+            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;color:#8893a0;text-transform:uppercase">' + label + '</span>'
+            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">(' + items.length + ')</span>'
+            + '</div>'
+            + '<div id="' + id + '">' + items.map(renderFn).join('') + '</div>'
+            + '</div>';
+    }
+
+    html += section('Active', 'amber', active, _ftActiveCoCard);
+    html += section('Past Clients', 'green', pastClients, _ftPastClientCard);
+    html += section('In Conversation', 'cyan', prospects, _ftProspectCard);
+
+    if (unlinked && unlinked.length) {
+        html += '<div style="margin-bottom:12px">'
+            + '<div onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08)">'
+            + '<span class="ds-dot" style="background:rgba(255,255,255,0.2)"></span>'
+            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;color:#8893a0;text-transform:uppercase">Unlinked Tasks</span>'
+            + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">(' + unlinked.length + ')</span>'
+            + '</div>'
+            + '<div style="display:none">' + unlinked.map(function(t){ return _ftUnlinkedTaskRow(t); }).join('') + '</div>'
+            + '</div>';
+    }
+
+    if (!html) html = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:12px 0">No companies found in CRM.</div>';
+    panel.innerHTML = html;
+}
+
+function _ftActiveCoCard(co) {
+    var key = co.id || co.name;
+    var exp = !!_ftExpandedCo[key];
+    var nt  = co.next_task;
+    var ntTitle = nt ? _ftTruncate(nt.title, 60) : '';
+    var ntDue   = nt ? _ftDate(nt.due_at) : '';
+    var ntOver  = nt && nt.due_at && new Date(nt.due_at) < new Date();
+    var stages  = co.live_deals.map(function(d){ return d.stage || ''; });
+    var stageStr = stages.length > 1 ? stages.length + ' deals' : (_ftStageLabel(stages[0]));
+    var stageCol = _ftStageColor(stages[0]);
+    var ph = _ftExtractPhone(nt ? nt.title : '');
+    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
+        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:start">'
+        + '<div>'
+        + '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">'
+        + '<span style="font:600 11px/1 Inter,sans-serif;color:var(--text)">' + _esc(co.name) + '</span>'
+        + '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;padding:2px 5px;border-radius:3px;background:rgba(255,255,255,0.05);color:' + stageCol + ';text-transform:uppercase">' + stageStr + '</span>'
+        + (co.overdue_task_count > 0 ? '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:var(--red)">⚠ ' + co.overdue_task_count + ' overdue</span>' : '')
+        + '</div>'
+        + (co.live_deals[0] ? '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.55);margin-bottom:4px">' + _esc((co.live_deals[0].lender&&co.live_deals[0].lender.name)||'') + (co.live_deals[0].value ? ' · ' + _ftFmt(co.live_deals[0].value) : '') + '</div>' : '')
+        + (nt ? '<div style="font:400 10px/1.3 Inter,sans-serif;color:var(--text-mute)">'
+            + '<span style="color:rgba(255,255,255,0.3)">NEXT: </span>' + _esc(ntTitle)
+            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:var(--cyan);text-decoration:none">' + ph + '</a>' : '')
+            + '<span style="' + _ftUrgencyCol(nt.due_at) + ';margin-left:6px">' + (ntOver ? '⚠ ' : '') + ntDue + '</span>'
+            + '</div>'
+            : '<div style="font:400 10px/1 Inter,sans-serif;color:var(--amber)">No next action scheduled</div>')
+        + '</div>'
+        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;margin-top:2px">✓</button>'
+            : '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" style="flex-shrink:0;background:rgba(255,165,0,0.08);border:1px solid rgba(255,165,0,0.2);border-radius:4px;color:var(--amber);font-size:10px;padding:4px 7px;cursor:pointer;white-space:nowrap;margin-top:2px">+ Task</button>')
+        + '</div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:' + (exp ? 'block' : 'none') + ';padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)">'
+        + _ftCoExpandContent(co)
+        + '</div>'
+        + '</div>';
+}
+
+function _ftPastClientCard(co) {
+    var key = co.id || co.name;
+    var lastClose = co.funded_deals.length ? co.funded_deals.reduce(function(best,d){ return !best||(new Date(d.close_date)>new Date(best))?d.close_date:best; },null) : null;
+    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
+        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:center">'
+        + '<div>'
+        + '<div style="font:600 11px/1 Inter,sans-serif;color:var(--text);margin-bottom:3px">' + _esc(co.name) + '</div>'
+        + '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute)">'
+        + _ftFmt(co.total_funded) + ' funded · ' + co.funded_deals.length + ' deal' + (co.funded_deals.length!==1?'s':'')
+        + (lastClose ? ' · last ' + _ftDate(lastClose) : '')
+        + '</div>'
+        + '</div>'
+        + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:9px;padding:3px 7px;cursor:pointer;white-space:nowrap">+ Re-engage</button>'
+        + '</div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:none;padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)">'
+        + _ftCoExpandContent(co)
+        + '</div>'
+        + '</div>';
+}
+
+function _ftProspectCard(co) {
+    var key = co.id || co.name;
+    var nt  = co.next_task;
+    var ntOver = nt && nt.due_at && new Date(nt.due_at) < new Date();
+    var ph = _ftExtractPhone(nt ? nt.title : '');
+    return '<div data-co-key="' + _esc(key) + '" style="border-bottom:1px solid rgba(255,255,255,0.05)">'
+        + '<div onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;cursor:pointer;align-items:start">'
+        + '<div>'
+        + '<div style="font:600 11px/1 Inter,sans-serif;color:var(--text);margin-bottom:3px">' + _esc(co.name) + '</div>'
+        + (nt ? '<div style="font:400 10px/1.3 Inter,sans-serif;color:var(--text-mute)">'
+            + _esc(_ftTruncate(nt.title, 70))
+            + (ph ? ' · <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:var(--cyan);text-decoration:none">' + ph + '</a>' : '')
+            + ' <span style="' + _ftUrgencyCol(nt.due_at) + '">' + (ntOver ? '⚠ ' : 'due ') + _ftDate(nt.due_at) + '</span>'
+            + '</div>' : '')
+        + '</div>'
+        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;margin-top:2px">✓</button>' : '')
+        + '</div>'
+        + '<div id="ft-co-expand-' + _esc(key) + '" style="display:none;padding:8px 0 12px;border-top:1px solid rgba(255,255,255,0.04)">'
+        + _ftCoExpandContent(co)
+        + '</div>'
+        + '</div>';
+}
+
+function _ftCoExpandContent(co) {
+    var html = '';
+    if (co.live_deals && co.live_deals.length) {
+        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:8px 0 6px;text-transform:uppercase">Live Deals</div>';
+        html += co.live_deals.map(function(d) {
+            var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===d.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
+            return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                + '<div style="flex:1;min-width:0">'
+                + '<div style="font:600 11px/1 Inter,sans-serif;color:var(--text)">' + _esc((d.lender&&d.lender.name)||d.lender_name||'—') + (d.value?' · '+_ftFmt(d.value):'') + '</div>'
+                + (d.contact&&d.contact.name ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-top:2px">' + _esc(d.contact.name) + (d.contact.email?' · <a href="mailto:'+_esc(d.contact.email)+'" style="color:var(--cyan);text-decoration:none">'+_esc(d.contact.email)+'</a>':'') + '</div>' : '')
+                + '</div>'
+                + (d.close_date ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;'+_ftUrgencyCol(d.close_date)+';white-space:nowrap">'+_ftDate(d.close_date)+'</div>' : '')
+                + (d.id ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" style="font:600 8px/1 \'JetBrains Mono\',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text-mute);padding:2px 4px;cursor:pointer">'+stageOpts+'</select>' : '')
+                + '</div>';
+        }).join('');
+    }
+    if (co.tasks && co.tasks.length) {
+        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:10px 0 6px;text-transform:uppercase">Open Tasks (' + co.tasks.length + ')</div>';
+        html += co.tasks.map(function(t) {
+            var ph = _ftExtractPhone(t.title);
+            var over = t.due_at && new Date(t.due_at) < new Date();
+            return '<div style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                + '<div style="flex:1;min-width:0">'
+                + '<div style="font:400 11px/1.4 Inter,sans-serif;color:var(--text)">' + _esc(t.title) + '</div>'
+                + (ph ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);margin-top:2px"><a href="tel:'+ph+'" style="color:var(--cyan);text-decoration:none">📞 '+ph+'</a></div>' : '')
+                + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:2px;'+_ftUrgencyCol(t.due_at)+'">'+(over?'⚠ Overdue · ':'')+_ftDate(t.due_at)+(t.assigned_to?' · '+t.assigned_to.split('@')[0]:'')+'</div>'
+                + '</div>'
+                + '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',\''+_esc(co.id||co.name)+'\',this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:3px 7px;cursor:pointer">✓</button>'
+                + '</div>';
+        }).join('');
+    }
+    if (co.funded_deals && co.funded_deals.length) {
+        html += '<div style="font:600 8px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin:10px 0 6px;text-transform:uppercase">Funded History</div>';
+        html += co.funded_deals.map(function(d) {
+            return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03)">'
+                + '<span style="font:400 10px/1 \'JetBrains Mono\',monospace;color:rgba(0,255,136,0.6);flex:1">' + _esc(d.lender_name||'—') + (d.amount?' · '+_ftFmt(d.amount):'') + '</span>'
+                + '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.25)">' + _ftDate(d.close_date) + '</span>'
+                + '</div>';
+        }).join('');
+    }
+    var coId = co.id || '';
+    var coName = co.name || '';
+    html += '<div style="display:flex;gap:6px;margin-top:10px">'
+        + '<button onclick="ftQuickAddTask(\''+_esc(coId)+'\',\''+_esc(coName)+'\')" class="ds-btn xs">+ Task</button>'
+        + '<button onclick="ftQuickAddNote(\''+_esc(coId)+'\',\''+_esc(coName)+'\')" class="ds-btn xs">+ Note</button>'
+        + '</div>';
+    return html;
+}
+
+function _ftUnlinkedTaskRow(t) {
+    var ph = _ftExtractPhone(t.title);
+    var over = t.due_at && new Date(t.due_at) < new Date();
+    return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+        + '<div style="flex:1;min-width:0">'
+        + '<div style="font:400 11px/1.4 Inter,sans-serif;color:var(--text)">' + _esc(t.title) + '</div>'
+        + (ph ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);margin-top:2px"><a href="tel:'+ph+'" style="color:var(--cyan);text-decoration:none">📞 '+ph+'</a></div>' : '')
+        + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:3px;'+_ftUrgencyCol(t.due_at)+'">'+(over?'⚠ Overdue · ':'')+_ftDate(t.due_at)+(t.assigned_to?' · '+t.assigned_to.split('@')[0]:'')+'</div>'
+        + '</div>'
+        + '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer">✓</button>'
+        + '</div>';
+}
+
+function ftToggleCompany(key) {
+    var el = document.getElementById('ft-co-expand-' + key);
+    if (!el) return;
+    var open = el.style.display !== 'none';
+    _ftExpandedCo[key] = !open;
+    el.style.display = open ? 'none' : 'block';
+}
+
+function _ftExtractPhone(text) {
+    if (!text) return null;
+    var m = text.match(/07\d{3}[\s\d]{6,8}/);
+    if (!m) return null;
+    return m[0].replace(/\s/g, '');
+}
+
+function _ftStageLabel(stage) {
+    var labels = { proposal:'Proposal', info:'Info', underwriting:'Underwriting', approved:'Approved', won:'Won', lost:'Lost', lost_accepted:'Lost' };
+    return labels[stage] || (stage || 'unknown');
+}
+
+function _ftStageColor(stage) {
+    var colors = { proposal:'var(--purple)', info:'var(--cyan)', underwriting:'var(--amber)', approved:'var(--green)', won:'var(--green)', lost:'var(--red)' };
+    return colors[stage] || 'rgba(255,255,255,0.4)';
+}
+
+function _ftTruncate(s, n) { return (!s||s.length<=n) ? (s||'') : s.slice(0,n) + '…'; }
+
+function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+var _ftLendersRaw = [];
+var _ftLenderTierFilter = 'all';
+
+function fetchFTLendersTab() {
     var panel = document.getElementById('ft-lenders-panel');
     if (!panel) return;
+    if (_ftLendersRaw.length) { _ftRenderLenders(); return; } // already loaded
     panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">Loading lenders…</div>';
     fetch('/api/funding-time/data?view=lenders', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:4px 0">' + (d.reason === 'not_authenticated' ? 'Connect CRM first.' : 'Could not load lenders.') + '</div>'; return; }
-            var lenders = d.lenders || [];
-            if (!lenders.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:4px 0">No lenders found.</div>'; return; }
-            panel.innerHTML = lenders.map(function(l) {
-                var name = l.name || '—';
-                var tier = l.tier || '';
-                var req  = l.requirements || {};
-                // pull key submission details from requirements object
-                var email  = req['Submission email'] || req['Email'] || '';
-                var submit = req['How to submit'] || '';
-                var notes  = req['Submission notes'] || req['Notes'] || '';
-                var tierCol = /1/.test(tier) ? 'var(--cyan)' : /2/.test(tier) ? 'var(--amber)' : /secured/i.test(tier) ? 'var(--purple)' : 'rgba(255,255,255,0.4)';
-                return '<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
-                    + '<div style="display:flex;align-items:center;gap:8px">'
-                    + '<span class="ds-dot green" style="flex-shrink:0"></span>'
-                    + '<span style="font:600 12px/1 Inter,sans-serif;color:var(--text);flex:1">' + name + '</span>'
-                    + (tier ? '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.05);color:' + tierCol + ';letter-spacing:.06em;white-space:nowrap">' + tier.toUpperCase() + '</span>' : '')
-                    + '</div>'
-                    + (email ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.6);margin:4px 0 0 20px">' + email + '</div>' : '')
-                    + (submit && !email ? '<div style="font:400 9px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.35);margin:4px 0 0 20px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + submit.substring(0, 100) + '</div>' : '')
-                    + (notes ? '<div style="font:400 9px/1.4 Inter,sans-serif;color:rgba(255,255,255,0.22);margin:3px 0 0 20px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + notes.substring(0, 100) + '</div>' : '')
-                    + '</div>';
-            }).join('');
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:4px 0">' + (d.reason==='not_authenticated'?'Connect CRM first.':'Could not load lenders.') + '</div>'; return; }
+            _ftLendersRaw = d.lenders || [];
+            _ftRenderLenders();
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load lenders.</div>'; });
 }
+
+function _ftLenderFilter() {
+    _ftRenderLenders();
+}
+
+function _ftLenderTier(tier) {
+    _ftLenderTierFilter = tier;
+    // Update button styles
+    ['all','Tier 1','Tier 2','Tier 3','Secured'].forEach(function(t) {
+        var id = 'ft-ltier-' + t.replace(/\s/g,'').toLowerCase();
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        var active = t === tier;
+        btn.style.background = active ? 'rgba(0,212,255,0.12)' : '';
+        btn.style.color      = active ? '#00d4ff' : '';
+    });
+    _ftRenderLenders();
+}
+
+function _ftRenderLenders() {
+    var panel = document.getElementById('ft-lenders-panel');
+    if (!panel) return;
+    var search = (document.getElementById('ft-lender-search')||{}).value||'';
+    var sl = search.toLowerCase();
+    // Build deal map: lender name → live deals
+    var dealsByLender = {};
+    _ftCompaniesData.companies.forEach(function(co) {
+        (co.live_deals||[]).forEach(function(d) {
+            var ln = (d.lender&&d.lender.name)||d.lender_name||'';
+            if (!ln) return;
+            if (!dealsByLender[ln]) dealsByLender[ln]=[];
+            dealsByLender[ln].push(d);
+        });
+    });
+    var filtered = _ftLendersRaw.filter(function(l) {
+        if (_ftLenderTierFilter !== 'all' && l.tier !== _ftLenderTierFilter) return false;
+        if (sl && l.name.toLowerCase().indexOf(sl) === -1) return false;
+        return true;
+    });
+    if (!filtered.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">No lenders match.</div>'; return; }
+    panel.innerHTML = filtered.map(function(l) {
+        var req    = l.requirements || {};
+        var email  = req['Submission email'] || '';
+        var cc     = req['Submission CC'] || '';
+        var submit = req['How to submit'] || '';
+        var notes  = req['Submission notes'] || req['Notes'] || '';
+        var bank   = req['Bank data'] || '';
+        var tierCol = /Tier 1/.test(l.tier)?'var(--cyan)':/Tier 2/.test(l.tier)?'var(--amber)':/Tier 3/.test(l.tier)?'rgba(255,255,255,0.4)':/Secured/i.test(l.tier)?'var(--purple)':'rgba(255,255,255,0.3)';
+        var liveDls = dealsByLender[l.name] || [];
+        var hasAlert = /ALWAYS|NEVER|do not|must not/i.test(notes);
+        var lid = 'ft-lnd-' + (l.id||l.name).replace(/[^a-z0-9]/gi,'');
+        return '<div style="border-bottom:1px solid rgba(255,255,255,0.05)">'
+            + '<div onclick="var el=document.getElementById(\''+lid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer">'
+            + '<span style="flex:1;font:600 12px/1 Inter,sans-serif;color:var(--text)">' + _esc(l.name) + '</span>'
+            + (liveDls.length ? '<span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:var(--purple);padding:2px 5px;background:rgba(139,92,246,0.1);border-radius:3px">' + liveDls.length + ' live</span>' : '')
+            + (l.tier?'<span style="font:600 8px/1 \'JetBrains Mono\',monospace;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.05);color:'+tierCol+'">'+_esc(l.tier.toUpperCase())+'</span>':'')
+            + '</div>'
+            + '<div id="'+lid+'" style="display:none;padding:0 0 10px">'
+            + (email ? '<div style="margin-bottom:6px"><span style="font:600 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;text-transform:uppercase">Submission</span> <a href="mailto:'+_esc(email)+'" style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">'+_esc(email)+'</a>'+(cc?' <span style="color:rgba(255,255,255,0.3);font-size:9px">cc: '+_esc(cc)+'</span>':'')
+            + ' <button onclick="navigator.clipboard.writeText(\''+_esc(email)+'\').then(function(){this.textContent=\'✓\';setTimeout(function(){this.textContent=\'📋\';}.bind(this),1200);}.bind(this))" style="font-size:9px;background:none;border:none;cursor:pointer;color:var(--text-mute)">📋</button></div>' : '')
+            + (submit&&submit!==email ? '<div style="font:400 10px/1.5 Inter,sans-serif;color:var(--text-mute);margin-bottom:6px">'+_esc(submit)+'</div>' : '')
+            + (bank ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-bottom:6px">Bank data: '+_esc(bank)+'</div>' : '')
+            + (notes ? '<div style="font:400 9px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.35);padding:6px 8px;border-radius:4px;background:'+(hasAlert?'rgba(255,165,0,0.07)':'rgba(255,255,255,0.03)')+';border-left:2px solid '+(hasAlert?'var(--amber)':'rgba(255,255,255,0.08)')+';margin-bottom:6px">'+_esc(notes)+'</div>' : '')
+            + (liveDls.length ? '<div style="margin-top:4px"><div style="font:600 8px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Your Live Deals</div>' + liveDls.map(function(d){ return '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.4);padding:3px 0">'+_esc((d.company&&d.company.name)||'')+(d.value?' · '+_ftFmt(d.value):'')+(d.stage?' · <span style="color:'+_ftStageColor(d.stage)+'">'+d.stage+'</span>':'')+'</div>'; }).join('')+'</div>' : '')
+            + '</div>'
+            + '</div>';
+    }).join('');
+}
+
+// Keep backward compat alias
+function fetchFTLenders() { fetchFTLendersTab(); }
 
 // ── Deals Tab ────────────────────────────────────────────────────────────────
 
@@ -21890,18 +22185,77 @@ function fetchFTDeals() {
     var panel = document.getElementById('ft-deals-panel');
     var countEl = document.getElementById('ft-live-count');
     if (!panel) return;
-    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">Loading deals…</div>';
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">Loading pipeline…</div>';
     fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">' + (d.reason === 'not_authenticated' ? 'Connect CRM to view deals.' : 'Could not load deals.') + '</div>'; return; }
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">' + (d.reason==='not_authenticated'?'Connect CRM to view pipeline.':'Could not load pipeline.') + '</div>'; return; }
             var deals = d.deals || [];
             if (countEl) countEl.textContent = deals.length ? deals.length + ' deals' : '';
             if (!deals.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">No live deals.</div>'; return; }
-            deals.sort(function(a, b) { return new Date(a.close_date || 0) - new Date(b.close_date || 0); });
-            panel.innerHTML = deals.map(_ftDealRow).join('');
+            var stageOrder = ['proposal','info','underwriting','approved','won','lost','lost_accepted'];
+            var grouped = {};
+            stageOrder.forEach(function(s){ grouped[s]=[]; });
+            deals.forEach(function(d){ var s=(d.stage||'').toLowerCase(); grouped[s]=(grouped[s]||[]); grouped[s].push(d); });
+            // Load tasks for "no task" detection
+            var tasksByDeal = _ftBuildDealTaskMap();
+            var html = '';
+            var activeStages = ['proposal','info','underwriting','approved'];
+            activeStages.forEach(function(stage) {
+                var items = grouped[stage]||[];
+                if (!items.length) return;
+                var stageVal = items.reduce(function(s,d){ return s+(parseFloat(d.value||d.amount)||0); },0);
+                var secId = 'ft-pipe-' + stage;
+                html += '<div style="margin-bottom:8px">'
+                    + '<div onclick="document.getElementById(\''+secId+'\').style.display=document.getElementById(\''+secId+'\').style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08)">'
+                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;text-transform:uppercase;color:'+_ftStageColor(stage)+'">'+stage.toUpperCase()+'</span>'
+                    + '<span style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3)">'+items.length+' · '+_ftFmt(stageVal)+'</span>'
+                    + '</div>'
+                    + '<div id="' + secId + '">'
+                    + items.sort(function(a,b){ return new Date(a.close_date||0)-new Date(b.close_date||0); }).map(function(deal) {
+                        var company = (deal.company&&deal.company.name)||deal.company_name||'';
+                        var lender  = (deal.lender&&deal.lender.name)||deal.lender_name||'';
+                        var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===deal.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
+                        var daysRemain = deal.close_date ? Math.ceil((new Date(deal.close_date)-Date.now())/86400000) : null;
+                        var daysStr = daysRemain!==null ? (daysRemain<0?'⚠ '+Math.abs(daysRemain)+'d overdue':(daysRemain===0?'TODAY':daysRemain+'d')) : '';
+                        var daysCol = daysRemain!==null&&daysRemain<7?'var(--red)':daysRemain<14?'var(--amber)':'rgba(255,255,255,0.3)';
+                        var hasTasks = tasksByDeal[deal.id];
+                        return '<div style="display:grid;grid-template-columns:1fr 100px 50px 90px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center">'
+                            + '<div>'
+                            + '<div style="font:600 11px/1.3 Inter,sans-serif;color:var(--text);cursor:pointer" onclick="ftNavToCompany(\''+_esc(deal.company_id||'')+'\',\''+_esc(company)+'\')">' + _esc(company) + '</div>'
+                            + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.55);margin-top:2px">' + _esc(lender) + (deal.contact&&deal.contact.name?' · '+_esc(deal.contact.name):'') + '</div>'
+                            + (!hasTasks ? '<div style="font:400 8px/1 \'JetBrains Mono\',monospace;color:var(--amber);margin-top:2px">⚠ No task set</div>' : '')
+                            + '</div>'
+                            + '<div style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);text-align:right">' + (deal.value?_ftFmt(deal.value):'—') + '</div>'
+                            + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;text-align:center;color:'+daysCol+'">' + daysStr + '</div>'
+                            + (deal.id?'<select onchange="ftUpdateDeal(\''+deal.id+'\',this.value,this)" style="font:600 8px/1 \'JetBrains Mono\',monospace;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--text-mute);padding:2px 4px;cursor:pointer;width:100%">'+stageOpts+'</select>':'<div></div>')
+                            + '</div>';
+                    }).join('')
+                    + '</div></div>';
+            });
+            panel.innerHTML = html || '<div style="color:var(--text-faint);font-size:11px">No active deals.</div>';
         })
-        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load deals.</div>'; });
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load pipeline.</div>'; });
+}
+
+function _ftBuildDealTaskMap() {
+    var map = {};
+    var allTasks = [];
+    _ftCompaniesData.companies.forEach(function(c){ allTasks = allTasks.concat(c.tasks||[]); });
+    allTasks.forEach(function(t){ if(t.deal_id) map[t.deal_id]=true; });
+    return map;
+}
+
+function ftNavToCompany(coId, coName) {
+    bizSwitchTab('projects');
+    _ftProjectsOnSwitch();
+    // Expand after short delay (data may still be loading)
+    setTimeout(function() {
+        var key = coId || (coName||'').trim().toUpperCase();
+        ftToggleCompany(key);
+        var el = document.querySelector('[data-co-key="'+_esc(key)+'"]');
+        if (el) el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }, 300);
 }
 
 function fetchFTFunded() {
@@ -21989,34 +22343,69 @@ function fetchFTTasks() {
     var panel  = document.getElementById('bizTaskQueue');
     var statEl = document.getElementById('bizStatTasks');
     if (!panel) return;
-    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">Loading CRM tasks…</div>';
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px;padding:8px 0">Loading CRM diary…</div>';
     fetch('/api/funding-time/data?view=tasks', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">' + (d.reason === 'not_authenticated' ? 'Connect CRM to view tasks.' : 'Could not load CRM tasks.') + '</div>'; return; }
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">' + (d.reason==='not_authenticated'?'Connect CRM to view tasks.':'Could not load CRM tasks.') + '</div>'; return; }
             var tasks = d.tasks || [];
             if (statEl) statEl.textContent = tasks.length;
             if (!tasks.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;font-size:11px">No open tasks in CRM.</div>'; return; }
-            panel.innerHTML = tasks.map(function(t) {
-                var title = t.title || t.description || t.name || '—';
-                var type  = (t.type || t.kind || '').toLowerCase();
-                var due   = t.due_at || t.due_date || t.due || '';
-                var co    = (t.companies && t.companies.name) || t.company_name || t.company || t.client || '';
-                var who   = t.assigned_to || t.owner || t.user || '';
-                var tid   = t.id || '';
-                var isOverdue = due && new Date(due) < Date.now();
-                var dotCol = isOverdue ? 'red' : (type === 'call' ? 'cyan' : 'amber');
+
+            var now = Date.now();
+            var todayEnd = new Date(); todayEnd.setHours(23,59,59,999);
+            var weekEnd  = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
+
+            var overdue=[], today=[], thisWeek=[], later=[];
+            tasks.forEach(function(t) {
+                var due = t.due_at ? new Date(t.due_at) : null;
+                if (!due) { later.push(t); return; }
+                if (due < new Date()) { overdue.push(t); }
+                else if (due <= todayEnd) { today.push(t); }
+                else if (due <= weekEnd) { thisWeek.push(t); }
+                else { later.push(t); }
+            });
+            overdue.sort(function(a,b){ return new Date(a.due_at)-new Date(b.due_at); });
+            today.sort(function(a,b){ return new Date(a.due_at)-new Date(b.due_at); });
+            thisWeek.sort(function(a,b){ return new Date(a.due_at)-new Date(b.due_at); });
+
+            function taskRow(t) {
+                var title = t.title || '—';
+                var co    = (t.companies&&t.companies.name)||t.company_name||'';
+                var who   = t.assigned_to ? t.assigned_to.split('@')[0] : '';
+                var due   = t.due_at || '';
+                var ph    = _ftExtractPhone(title);
+                var over  = due && new Date(due) < new Date();
+                var type  = (t.type||'').toLowerCase();
                 return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
-                    + '<span class="ds-dot ' + dotCol + '" style="margin-top:3px;flex-shrink:0"></span>'
                     + '<div style="flex:1;min-width:0">'
-                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text)">' + title + '</div>'
-                    + (co ? '<div style="font:400 10px/1.4 Inter,sans-serif;color:var(--text-mute);margin-top:2px">' + co + (who ? ' · ' + who : '') + '</div>' : (who ? '<div style="font:400 10px/1 Inter,sans-serif;color:var(--text-mute);margin-top:2px">' + who + '</div>' : ''))
-                    + (due ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:3px;' + _ftUrgencyCol(due) + '">' + (isOverdue ? '⚠ Overdue · ' : 'Due ') + _ftDate(due) + '</div>' : '')
+                    + (co ? '<div style="font:600 10px/1 \'JetBrains Mono\',monospace;color:rgba(0,212,255,0.7);margin-bottom:3px;text-transform:uppercase">' + _esc(co) + '</div>' : '')
+                    + '<div style="font:400 11px/1.4 Inter,sans-serif;color:var(--text)">' + _esc(title) + '</div>'
+                    + (ph ? '<div style="margin-top:3px"><a href="tel:'+ph+'" style="font:400 9px/1 \'JetBrains Mono\',monospace;color:var(--cyan);text-decoration:none">📞 '+ph+'</a></div>' : '')
+                    + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;margin-top:3px;'+_ftUrgencyCol(due)+'">'+(over?'⚠ Overdue · ':'')+_ftDate(due)+(who?' · '+_esc(who):'')+'</div>'
                     + '</div>'
-                    + (type ? '<span class="ds-badge" style="font-size:8px;flex-shrink:0;text-transform:uppercase">' + type + '</span>' : '')
-                    + (tid ? '<button onclick="ftCompleteTask(\'' + tid + '\',this)" title="Mark complete" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:3px 7px;cursor:pointer;line-height:1;margin-left:4px">✓</button>' : '')
+                    + (type?'<span class="ds-badge" style="font-size:8px;flex-shrink:0;text-transform:uppercase;margin-top:2px">'+_esc(type)+'</span>':'')
+                    + (t.id?'<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" style="flex-shrink:0;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:4px;color:var(--green);font-size:11px;padding:4px 8px;cursor:pointer;margin-top:2px">✓</button>':'')
                     + '</div>';
-            }).join('');
+            }
+
+            function section(label, dotClass, items, collapsed) {
+                if (!items.length) return '';
+                var sid = 'fttask-' + label.replace(/\s/g,'').toLowerCase();
+                return '<div style="margin-bottom:4px">'
+                    + '<div onclick="var el=document.getElementById(\''+sid+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:6px;padding:6px 0;cursor:pointer">'
+                    + '<span class="ds-dot '+dotClass+'"></span>'
+                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.12em;text-transform:uppercase;color:#8893a0">'+label+'</span>'
+                    + '<span style="font:600 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-left:4px">('+items.length+')</span>'
+                    + '</div>'
+                    + '<div id="'+sid+'" style="display:'+(collapsed?'none':'block')+'">'+items.map(taskRow).join('')+'</div>'
+                    + '</div>';
+            }
+
+            panel.innerHTML = section('Overdue', 'red pulse', overdue, false)
+                + section('Today', 'amber', today, false)
+                + section('This Week', 'cyan', thisWeek, false)
+                + section('Later', 'ds-dot', later, true);
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load CRM tasks.</div>'; });
 }
@@ -22035,30 +22424,145 @@ function ftAction(tool, args, onSuccess) {
     });
 }
 
-function ftCompleteTask(id, btnEl) {
-    if (!id) return;
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '…'; }
-    ftAction('complete_task', { id: id }, function() {
-        var row = btnEl ? btnEl.closest('div[style*="border-bottom"]') : null;
-        if (row) { row.style.opacity = '0.3'; row.style.pointerEvents = 'none'; }
-        // refresh tasks count after a tick
-        setTimeout(fetchFTTasks, 500);
-    }).catch(function(e) {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓'; }
-        alert('Could not complete task: ' + e.message);
-    });
+function ftCompleteTask(taskId, coKey, btnEl) {
+    if (!taskId) return;
+    // Find the task row element — work up from the button to the containing row div
+    var row = btnEl ? btnEl.closest('[style*="border-bottom"]') : null;
+    if (!row) { _ftCompleteSimple(taskId, coKey, btnEl); return; }
+    // Show inline next-task prompt
+    var orig = row.innerHTML;
+    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    var isoTomorrow = tomorrow.toISOString().slice(0,10) + 'T09:00:00';
+    var quick = [
+        { label:'Today',    val: new Date().toISOString().slice(0,10) + 'T09:00:00' },
+        { label:'+1',       val: isoTomorrow },
+        { label:'+3',       val: (function(){ var d=new Date(); d.setDate(d.getDate()+3); return d.toISOString().slice(0,10)+'T09:00:00'; })() },
+        { label:'+7',       val: (function(){ var d=new Date(); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10)+'T09:00:00'; })() },
+    ];
+    var uid = 'ftnext_' + taskId.slice(0,8);
+    var selectedDate = isoTomorrow;
+    row.innerHTML = '<div style="padding:8px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);border-radius:6px;margin:4px 0">'
+        + '<div style="font:600 10px/1 \'JetBrains Mono\',monospace;color:var(--green);letter-spacing:.08em;margin-bottom:8px">TASK COMPLETE — WHAT\'S NEXT?</div>'
+        + '<input id="' + uid + '_title" placeholder="Next action (or leave blank to skip)…" class="ds-input" style="width:100%;box-sizing:border-box;font-size:11px;margin-bottom:6px">'
+        + '<div style="display:flex;gap:4px;margin-bottom:8px">'
+        + quick.map(function(q){ return '<button onclick="document.getElementById(\''+uid+'_date\').value=\''+q.val+'\'" class="ds-btn xs" style="font-size:9px">'+q.label+'</button>'; }).join('')
+        + '<input id="' + uid + '_date" type="date" value="' + isoTomorrow.slice(0,10) + '" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
+        + '<button onclick="_ftCompleteWithNext(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs green">Book &amp; Complete</button>'
+        + '<select id="' + uid + '_close" class="ds-input" style="font-size:10px;padding:3px 6px;flex:1">'
+        + '<option value="">Close lead…</option>'
+        + '<option value="Not interested">Not interested</option>'
+        + '<option value="Do not call">Do not call</option>'
+        + '<option value="Won (now a client)">Won (now a client)</option>'
+        + '<option value="Lost">Lost</option>'
+        + '</select>'
+        + '<button onclick="_ftCompleteWithClose(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs amber">Close</button>'
+        + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs">Skip</button>'
+        + '</div>'
+        + '</div>';
+    var ti = document.getElementById(uid + '_title');
+    if (ti) { ti.focus(); ti.addEventListener('keydown', function(e){ if(e.key==='Enter') _ftCompleteWithNext(taskId, uid, coKey||'', null); }); }
 }
 
-function ftUpdateDeal(id, stage) {
+function _ftCompleteWithNext(taskId, uid, coKey, btn) {
+    var title = (document.getElementById(uid+'_title')||{}).value||'';
+    var dateEl = document.getElementById(uid+'_date');
+    var dateVal = dateEl ? dateEl.value : '';
+    if (!title.trim()) { _ftCompleteSimple(taskId, coKey, btn); return; }
+    var due = dateVal ? dateVal + 'T09:00:00' : new Date(Date.now()+86400000).toISOString().slice(0,10)+'T09:00:00';
+    if (btn) { btn.disabled=true; btn.textContent='…'; }
+    ftAction('complete_task', { id:taskId, next_title:title.trim(), next_due_at:due }, function() {
+        _ftAfterTaskComplete(coKey);
+    }).catch(function(e){ alert('Could not complete task: '+e.message); if(btn){btn.disabled=false;btn.textContent='Book & Complete';} });
+}
+
+function _ftCompleteWithClose(taskId, uid, coKey, btn) {
+    var sel = document.getElementById(uid+'_close');
+    var reason = sel ? sel.value : '';
+    if (!reason) { alert('Select a close reason first.'); return; }
+    if (btn) { btn.disabled=true; btn.textContent='…'; }
+    ftAction('complete_task', { id:taskId, close_reason:reason, confirm_close:true }, function() {
+        _ftAfterTaskComplete(coKey);
+    }).catch(function(e){ alert('Could not close: '+e.message); if(btn){btn.disabled=false;btn.textContent='Close';} });
+}
+
+function _ftCompleteSimple(taskId, coKey, btnEl) {
+    if (btnEl) { btnEl.disabled=true; btnEl.textContent='…'; }
+    ftAction('complete_task', { id:taskId }, function() {
+        _ftAfterTaskComplete(coKey);
+    }).catch(function(e){ alert('Could not complete task: '+e.message); if(btnEl){btnEl.disabled=false;btnEl.textContent='✓';} });
+}
+
+function _ftAfterTaskComplete(coKey) {
+    // Refresh both COMPANIES tab and TASKS tab
+    setTimeout(function() {
+        fetchFTProjects();
+        fetchFTTasks();
+    }, 400);
+}
+
+function ftUpdateDeal(id, stage, selectEl) {
     if (!id || !stage) return;
-    ftAction('update_deal', { id: id, stage: stage }, function() {
-        // silent success — the select already reflects the new value
-    }).catch(function(e) {
-        alert('Could not update deal: ' + e.message);
-    });
+    if (stage === 'won') {
+        if (!confirm('Mark this deal as funded (Won)?')) {
+            if (selectEl) selectEl.value = selectEl.dataset.prev || 'proposal';
+            return;
+        }
+        ftAction('update_deal', { id:id, stage:'won' }, function() {
+            fetchFTProjects(); fetchFTDeals(); fetchFTFunded();
+        }).catch(function(e){ alert('Could not update: '+e.message); });
+        return;
+    }
+    if (stage === 'lost' || stage === 'lost_accepted') {
+        var reasons = { credit:'Credit issue', trading_time:'Trading time', turnover:'Turnover', sector:'Sector restriction', affordability:'Affordability', other:'Other' };
+        var opts = Object.keys(reasons).map(function(k){ return k+': '+reasons[k]; }).join('\n');
+        var chosen = prompt('Decline reason (enter key):\n\n'+opts+'\n\ncredit | trading_time | turnover | sector | affordability | other');
+        if (!chosen) { if(selectEl) selectEl.value = selectEl.dataset.prev||'proposal'; return; }
+        var detail = prompt('Decline detail (optional):') || '';
+        ftAction('update_deal', { id:id, stage:'lost', decline_reason:chosen.trim(), decline_detail:detail }, function() {
+            fetchFTProjects(); fetchFTDeals();
+        }).catch(function(e){ alert('Could not update: '+e.message); });
+        return;
+    }
+    // Store previous value for rollback
+    if (selectEl) selectEl.dataset.prev = selectEl.dataset.prev || stage;
+    ftAction('update_deal', { id:id, stage:stage }, function() {
+        if (selectEl) selectEl.dataset.prev = stage;
+        fetchFTProjects();
+    }).catch(function(e){ alert('Could not update deal: '+e.message); if(selectEl) selectEl.value=selectEl.dataset.prev||stage; });
 }
 
 function ftInitConnect() { window.location.href = '/api/funding-time/oauth/start'; }
+
+function ftQuickAddTask(coId, coName) {
+    var title = prompt((coName?'Task for '+coName+':\n':'') + 'What needs to happen?');
+    if (!title || !title.trim()) return;
+    var dateIn = prompt('Due date (YYYY-MM-DD, or leave blank for tomorrow):') || '';
+    var due;
+    if (dateIn.trim()) {
+        due = dateIn.trim() + 'T09:00:00';
+    } else {
+        var d = new Date(); d.setDate(d.getDate()+1);
+        due = d.toISOString().slice(0,10) + 'T09:00:00';
+    }
+    var args = { title: title.trim(), due_at: due };
+    if (coId) args.company_id = coId;
+    ftAction('add_task', args, function() {
+        fetchFTProjects();
+        fetchFTTasks();
+        alert('Task added ✓');
+    }).catch(function(e){ alert('Could not add task: '+e.message); });
+}
+
+function ftQuickAddNote(coId, coName) {
+    var body = prompt((coName?'Note for '+coName+':\n':'') + 'Enter note:');
+    if (!body || !body.trim()) return;
+    var args = { body: body.trim() };
+    if (coId) args.company_id = coId;
+    ftAction('add_note', args, function() { alert('Note saved ✓'); })
+        .catch(function(e){ alert('Could not save note: '+e.message); });
+}
 
 function bizAddNew() {
     if (!document.getElementById('biz-add-modal')) {

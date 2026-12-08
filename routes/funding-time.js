@@ -102,6 +102,72 @@ router.get('/funding-time/data', _auth, async (req, res) => {
             return res.json({ ok: true, lenders });
         }
 
+        if (view === 'companies') {
+            const [liveRes, fundedRes, tasksRes] = await Promise.allSettled([
+                crm.callTool('list_live_deals', {}),
+                crm.callTool('list_funded_deals', {}),
+                crm.callTool('list_tasks', { everyone: true }),
+            ]);
+            const liveDeals   = liveRes.status   === 'fulfilled' ? (_extractArray(liveRes.value,   ['deals','items','results','data'])  .length ? _extractArray(liveRes.value,   ['deals','items','results','data'])  : _extractAny(liveRes.value))   : [];
+            const fundedDeals = fundedRes.status === 'fulfilled' ? (_extractArray(fundedRes.value, ['deals','items','results','data'])  .length ? _extractArray(fundedRes.value, ['deals','items','results','data'])  : _extractAny(fundedRes.value)) : [];
+            const tasks       = tasksRes.status  === 'fulfilled' ? (_extractArray(tasksRes.value,  ['tasks','diary','chases','activities','items','results','data']).length ? _extractArray(tasksRes.value,  ['tasks','diary','chases','activities','items','results','data']) : _extractAny(tasksRes.value)) : [];
+
+            const _norm = n => (n || '').trim().toUpperCase();
+            const coMap = {};
+            const _getOrCreate = (id, name) => {
+                const key = id || _norm(name); if (!key) return null;
+                if (!coMap[key]) coMap[key] = { id: id || null, name: name || '', live_deals: [], funded_deals: [], tasks: [] };
+                const co = coMap[key];
+                if (!co.name && name) co.name = name;
+                if (!co.id && id) co.id = id;
+                return co;
+            };
+            for (const d of liveDeals) {
+                const co = _getOrCreate(d.company_id, (d.company && d.company.name) || d.company_name || '');
+                if (co) co.live_deals.push(d);
+            }
+            for (const d of fundedDeals) {
+                const co = _getOrCreate(d.company_id, (d.companies && d.companies.name) || d.company_name || '');
+                if (co) co.funded_deals.push(d);
+            }
+            const unlinked_tasks = [];
+            for (const t of tasks) {
+                const id = t.company_id, name = (t.companies && t.companies.name) || '';
+                if (!id && !name) { unlinked_tasks.push(t); continue; }
+                const co = _getOrCreate(id, name);
+                if (co) co.tasks.push(t);
+            }
+            const companies = Object.values(coMap).map(co => {
+                const hasLive = co.live_deals.length > 0, hasFunded = co.funded_deals.length > 0;
+                const status = hasLive ? 'active' : (hasFunded ? 'past_client' : 'prospect');
+                const pipeline_value   = co.live_deals.reduce((s,d)=>s+(parseFloat(d.value||d.amount)||0),0);
+                const total_funded     = co.funded_deals.reduce((s,d)=>s+(parseFloat(d.amount||d.value)||0),0);
+                const overdue_task_count = co.tasks.filter(t=>t.due_at && new Date(t.due_at)<new Date()).length;
+                const sorted_tasks = co.tasks.slice().sort((a,b)=>new Date(a.due_at||0)-new Date(b.due_at||0));
+                const next_task = sorted_tasks[0]||null;
+                return { ...co, status, pipeline_value, total_funded, overdue_task_count, next_task };
+            });
+            companies.sort((a,b)=>{
+                const ord={active:0,past_client:1,prospect:2};
+                if (ord[a.status]!==ord[b.status]) return ord[a.status]-ord[b.status];
+                if (a.status==='active') {
+                    const ac=Math.min(...a.live_deals.map(d=>new Date(d.close_date||'9999').getTime()));
+                    const bc=Math.min(...b.live_deals.map(d=>new Date(d.close_date||'9999').getTime()));
+                    return ac-bc;
+                }
+                if (a.status==='past_client') {
+                    const al=Math.max(...a.funded_deals.map(d=>new Date(d.close_date||0).getTime()));
+                    const bl=Math.max(...b.funded_deals.map(d=>new Date(d.close_date||0).getTime()));
+                    return bl-al;
+                }
+                const an=a.next_task?new Date(a.next_task.due_at||'9999').getTime():Infinity;
+                const bn=b.next_task?new Date(b.next_task.due_at||'9999').getTime():Infinity;
+                return an-bn;
+            });
+            console.log('[ft] view=companies: active='+companies.filter(c=>c.status==='active').length+' past='+companies.filter(c=>c.status==='past_client').length+' prospect='+companies.filter(c=>c.status==='prospect').length+' unlinked='+unlinked_tasks.length);
+            return res.json({ ok: true, companies, unlinked_tasks });
+        }
+
         // summary: parallel fetch of live deals + funded + tasks + lenders
         const summary = { last_sync: new Date().toISOString() };
         await Promise.allSettled([
