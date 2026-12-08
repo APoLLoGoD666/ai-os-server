@@ -289,6 +289,37 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-mode .ds-stat-card.ac-cyan::after{background:linear-gradient(90deg,#06b6d4,transparent)}
 .ft-mode .ds-stat-card.ac-amber::after{background:linear-gradient(90deg,#f59e0b,transparent)}
 .ft-mode .ds-stat-value{font-size:30px!important;letter-spacing:-.02em!important;line-height:1!important}
+/* ── Companies summary bar ── */
+.ft-diary-summary{display:flex;background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.07);border-radius:8px;overflow:hidden}
+.ft-diary-summary-item{flex:1;padding:10px 12px;border-right:1px solid rgba(255,255,255,0.06);text-align:center}
+.ft-diary-summary-item:last-child{border-right:none}
+.ft-diary-summary-val{font:800 18px/1 'JetBrains Mono',monospace;margin-bottom:4px;letter-spacing:-.01em}
+.ft-diary-summary-label{font:600 8px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+/* ── Diary v2 task cards ── */
+.ft-diary-task-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:7px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.065);margin-bottom:6px;transition:border-color 150ms,background 150ms}
+.ft-diary-task-card:hover{border-color:rgba(255,255,255,0.11);background:rgba(255,255,255,0.038)}
+.ft-diary-task-card-overdue{border-color:rgba(239,68,68,0.28)!important;background:rgba(239,68,68,0.03)!important}
+.ft-diary-task-card-today{border-color:rgba(245,158,11,0.22)!important;background:rgba(245,158,11,0.025)!important}
+.ft-diary-task-icon{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;line-height:1}
+.ft-diary-task-icon-call{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.22)}
+.ft-diary-task-icon-email{background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.22)}
+.ft-diary-task-icon-meeting{background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.22)}
+.ft-diary-task-icon-other{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)}
+.ft-diary-task-body{flex:1;min-width:0}
+.ft-diary-task-title{font:500 12px/1.45 Inter,sans-serif;color:rgba(255,255,255,0.90);margin-bottom:4px;word-break:break-word}
+.ft-diary-task-co{font:700 9px/1 'JetBrains Mono',monospace;color:rgba(6,182,212,0.72);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+.ft-diary-task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ft-diary-task-date{font:700 9px/1 'JetBrains Mono',monospace}
+.ft-diary-task-who{font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.28)}
+.ft-diary-task-phone{font:600 9px/1 'JetBrains Mono',monospace;color:#06b6d4;text-decoration:none;padding:2px 8px;border-radius:4px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);white-space:nowrap}
+.ft-diary-task-phone:hover{background:rgba(6,182,212,0.15)}
+.ft-diary-done-btn{flex-shrink:0;width:34px;height:34px;border-radius:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#10b981;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 150ms,border-color 150ms}
+.ft-diary-done-btn:hover{background:rgba(16,185,129,0.22);border-color:rgba(16,185,129,0.45)}
+.ft-diary-co-hdr{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(6,182,212,0.72);padding:5px 10px;background:rgba(6,182,212,0.05);border-radius:5px;border-left:2px solid rgba(6,182,212,0.35);margin:10px 0 6px}
+/* ── Diary panel: FT mode overrides ── */
+.ft-mode #bizTaskQueue{gap:0}
+.ft-mode #biz-tab-tasks .ds-panel{border-color:rgba(245,158,11,0.13)!important;position:relative;overflow:hidden}
+.ft-mode #biz-tab-tasks .ds-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(245,158,11,0.85),transparent);pointer-events:none}
 /* ── Keyframe ── */
 @keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
 /* ══ END FUNDING TIME ══════════════════════════════════════════════════════ */
@@ -11850,11 +11881,12 @@ if(pipe){
                         <div class="ds-panel">
                             <div class="ds-panel-header">
                                 <div class="ds-panel-header-left">
-                                    <span class="ds-dot amber"></span>
+                                    <span class="ds-dot amber pulse"></span>
                                     <span class="t-label">Task queue &#183; by priority</span>
                                 </div>
                                 <div class="ds-panel-header-right">
-                                    <button class="ds-btn xs amber" data-fn="toggleTaskAddRow">+ Add</button>
+                                    <button class="ds-btn xs amber" data-fn="toggleTaskAddRow" style="font-size:9px;letter-spacing:.06em">+ Add</button>
+                                    <button class="ds-btn xs" onclick="if(_isFTBusiness)fetchFTTasks()" style="font-size:11px;padding:4px 8px" title="Refresh diary">&#8635;</button>
                                 </div>
                             </div>
                             <div id="taskAddRow" style="display:none;gap:6px;margin-bottom:6px">
@@ -21979,6 +22011,18 @@ function _bizSetFTMode(active) {
     // FT mode class on detail container — enables FT-specific CSS overrides
     var detailEl = document.getElementById('biz-detail');
     if (detailEl) detailEl.classList.toggle('ft-mode', active);
+    // Page heading and subtitle
+    var heading = document.getElementById('biz-detail-heading');
+    var subType = document.getElementById('biz-detail-type');
+    if (heading) {
+        heading.textContent = active ? 'FUNDING TIME' : 'BUSINESS';
+        heading.style.color = active ? '#06b6d4' : '';
+        heading.style.letterSpacing = active ? '3px' : '5px';
+    }
+    if (subType) subType.textContent = active ? 'COMMERCIAL FINANCE · CRM · PIPELINE · LENDERS' : 'REVENUE · CLIENTS · SALES · GROWTH';
+    // Diary panel label
+    var diaryLabel = document.querySelector('#biz-tab-tasks .ds-panel-header .t-label');
+    if (diaryLabel) diaryLabel.textContent = active ? 'CRM Diary · tasks by due date' : 'Task queue · by priority';
     if (active) fetchFTStatus();
 }
 
@@ -22104,6 +22148,8 @@ function fetchFTProjects() {
             if (cl)  cl.textContent  = liveDeals;
             if (ld)  ld.textContent  = fundedDeals;
             if (cv)  cv.textContent  = overdue > 0 ? overdue : '0';
+            var pipeTab = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="ft-deals"]');
+            if (pipeTab && liveDeals > 0) pipeTab.textContent = 'PIPELINE · ' + liveDeals;
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px">Could not load companies.</div>'; });
 }
@@ -22177,7 +22223,17 @@ function _renderFTCompanies(panel, companies, unlinked) {
 
     var activePipe = active.reduce(function(s,c){ return s + (c.pipeline_value||0); }, 0);
     var pastTotal  = pastClients.reduce(function(s,c){ return s + (c.total_funded||0); }, 0);
-    panel.innerHTML = '<div class="ft-cols">'
+    var now7 = Date.now() + 7 * 86400000;
+    var closingSoon = active.reduce(function(n,co){ return n+(co.live_deals||[]).filter(function(d){ var t=d.close_date?new Date(d.close_date).getTime():0; return t>Date.now()&&t<=now7; }).length; }, 0);
+    var totalOverdue = companies.reduce(function(n,co){ return n+(co.overdue_task_count||0); }, 0);
+    var liveTotal = active.reduce(function(n,co){ return n+(co.live_deals||[]).length; }, 0);
+    var summaryBar = '<div class="ft-diary-summary" style="margin-bottom:12px">'
+        + '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#a78bfa">' + (activePipe>0?_ftFmt(activePipe):'&mdash;') + '</div><div class="ft-diary-summary-label">Pipeline</div></div>'
+        + '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#06b6d4">' + liveTotal + '</div><div class="ft-diary-summary-label">Live Deals</div></div>'
+        + (closingSoon>0 ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#f59e0b">' + closingSoon + '</div><div class="ft-diary-summary-label">Closing 7d</div></div>' : '')
+        + (totalOverdue>0 ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#ef4444">' + totalOverdue + '</div><div class="ft-diary-summary-label">Overdue</div></div>' : '')
+        + '</div>';
+    panel.innerHTML = summaryBar + '<div class="ft-cols">'
         + '<div class="ft-col-wrap ft-col-wrap-active">' + colHdr('Active', 'amber', active.length, activePipe > 0 ? _ftFmt(activePipe) : null) + col1 + '</div>'
         + '<div class="ft-col-wrap ft-col-wrap-past">'   + colHdr('Funded', 'green', pastClients.length, pastTotal > 0 ? _ftFmt(pastTotal) + ' total' : null) + col2 + '</div>'
         + '<div class="ft-col-wrap ft-col-wrap-conv">'   + colHdr('In Conversation', 'cyan', prospects.length) + col3 + '</div>'
@@ -22212,13 +22268,15 @@ function _ftActiveCoCard(co) {
             + (d.id ? '<select onchange="ftUpdateDeal(\''+d.id+'\',this.value,this)" class="ft-sel" style="width:auto;flex-shrink:0">'+stageOpts+'</select>' : '')
             + '</div>';
     }).join('');
+    var closingSoon = (co.live_deals||[]).filter(function(d){ var t=d.close_date?new Date(d.close_date).getTime():0; return t>Date.now()&&t<=(Date.now()+7*86400000); }).length;
     var borderCls = co.overdue_task_count > 0 ? 'ft-co-overdue' : 'ft-co-active';
     return '<div class="ft-co ' + borderCls + '" data-co-key="' + _esc(key) + '">'
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')" style="padding:12px 0">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
-            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">⚠ ' + co.overdue_task_count + '</span>' : '')
-            + '<span class="ft-co-arrow">▸</span></div>'
+            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">&#9888; ' + co.overdue_task_count + '</span>' : '')
+            + (closingSoon > 0 ? '<span style="display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:4px;font:700 7px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.2)">&#9711; ' + closingSoon + '</span>' : '')
+            + '<span class="ft-co-arrow">&#9658;</span></div>'
         + '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">'
         + (co.pipeline_value > 0 ? '<span class="ft-co-val">' + _ftFmt(co.pipeline_value) + '</span>' : '')
         + (function(){var sc=_ftPriority(co);var pl=_ftPriorityLabel(sc);return '<span class="ft-pri ft-pri-'+pl.label.charAt(0)+'">'+pl.label+'</span>';})()
@@ -22903,32 +22961,38 @@ function fetchFTTasks() {
                 var due   = t.due_at || '';
                 var over  = due && new Date(due) < new Date();
                 var type  = (t.type || '').toLowerCase();
-                var typeIcon = { call: '📞', email: '✉', meeting: '📅' }[type] || '';
-                return '<div class="ft-task-row">'
-                    + '<div style="flex:1;min-width:0">'
-                    + '<div class="ft-task-title">'
-                    + (typeIcon ? '<span style="margin-right:4px;font-size:9px">' + typeIcon + '</span>' : '')
-                    + _esc(title) + '</div>'
-                    + '<div class="ft-task-meta" style="color:' + (over ? '#ef4444' : 'rgba(255,255,255,0.3)') + '">'
-                    + (over ? '⚠ ' : '') + _ftDate(due) + (who ? ' · ' + _esc(who) : '') + '</div>'
+                var typeIcons = { call:'📞', email:'✉', meeting:'📅' };
+                var typeIcon = typeIcons[type] || '·';
+                var typeCls  = typeIcons[type] ? type : 'other';
+                var ph = _ftExtractPhone(title);
+                var daysStr = '', dateColor = 'rgba(255,255,255,0.35)';
+                if (due) {
+                    var diff = new Date(due) - Date.now();
+                    var absDays = Math.ceil(Math.abs(diff) / 86400000);
+                    if (over)          { daysStr = absDays === 0 ? 'Today' : absDays + 'd overdue'; dateColor = '#ef4444'; }
+                    else if (absDays === 0) { daysStr = 'Today';    dateColor = '#f59e0b'; }
+                    else if (absDays === 1) { daysStr = 'Tomorrow'; dateColor = '#f59e0b'; }
+                    else                   { daysStr = 'In ' + absDays + 'd'; }
+                }
+                var cardCls = over ? ' ft-diary-task-card-overdue' : (due && !over && (new Date(due)-Date.now())<86400000 ? ' ft-diary-task-card-today' : '');
+                return '<div class="ft-diary-task-card' + cardCls + '">'
+                    + '<div class="ft-diary-task-icon ft-diary-task-icon-' + typeCls + '">' + typeIcon + '</div>'
+                    + '<div class="ft-diary-task-body">'
+                    + '<div class="ft-diary-task-title">' + _esc(title) + '</div>'
+                    + '<div class="ft-diary-task-meta">'
+                    + (daysStr ? '<span class="ft-diary-task-date" style="color:' + dateColor + '">' + daysStr + '</span>' : '')
+                    + (who ? '<span class="ft-diary-task-who">' + _esc(who) + '</span>' : '')
+                    + (ph ? '<a href="tel:' + ph + '" onclick="event.stopPropagation()" class="ft-diary-task-phone">&#128222; ' + ph + '</a>' : '')
                     + '</div>'
-                    + (t.id ? '<button onclick="ftCompleteTask(\''+_esc(t.id)+'\',null,this)" class="ds-btn xs green" style="flex-shrink:0">✓</button>' : '')
+                    + '</div>'
+                    + (t.id ? '<button onclick="ftCompleteTask(\'' + _esc(t.id) + '\',null,this)" class="ft-diary-done-btn" aria-label="Mark done">&#10003;</button>' : '')
                     + '</div>';
             }
 
             function taskGroup(coName, coTasks) {
-                var ph = null;
-                for (var i = 0; i < coTasks.length; i++) {
-                    ph = _ftExtractPhone(coTasks[i].title);
-                    if (ph) break;
-                }
                 var rows = coTasks.map(taskRow).join('');
                 if (!coName) return rows;
-                return '<div style="margin-bottom:6px">'
-                    + '<div class="ft-dco-hdr">'
-                    + '<span class="ft-dco-name">' + _esc(coName) + '</span>'
-                    + (ph ? '<a href="tel:'+ph+'" onclick="event.stopPropagation()" class="ft-contact-role" style="color:#00d4ff;text-decoration:none">📞 '+ph+'</a>' : '')
-                    + '</div>' + rows + '</div>';
+                return '<div class="ft-diary-co-hdr">' + _esc(coName) + '</div>' + rows;
             }
 
             function section(label, dotClass, items, collapsed, bucketCls) {
@@ -22945,14 +23009,15 @@ function fetchFTTasks() {
                     + '</div>';
             }
 
-            var summaryParts = [];
-            if (overdue.length)  summaryParts.push('<span style="color:#ef4444">' + overdue.length + ' overdue</span>');
-            if (today.length)    summaryParts.push('<span style="color:#f59e0b">' + today.length + ' today</span>');
-            if (thisWeek.length) summaryParts.push('<span style="color:#06b6d4">' + thisWeek.length + ' this week</span>');
-            if (later.length)    summaryParts.push('<span style="color:rgba(255,255,255,0.3)">' + later.length + ' later</span>');
-            var summaryBar = summaryParts.length ? '<div class="ft-summary-bar">' + summaryParts.join('') + '</div>' : '';
+            var totalTasks = tasks.length;
+            var diarySummary = '<div class="ft-diary-summary" style="margin-bottom:14px">'
+                + '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:rgba(255,255,255,0.65)">' + totalTasks + '</div><div class="ft-diary-summary-label">Total</div></div>'
+                + (overdue.length  ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#ef4444">' + overdue.length  + '</div><div class="ft-diary-summary-label">Overdue</div></div>'   : '')
+                + (today.length    ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#f59e0b">' + today.length    + '</div><div class="ft-diary-summary-label">Today</div></div>'     : '')
+                + (thisWeek.length ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#06b6d4">' + thisWeek.length + '</div><div class="ft-diary-summary-label">This Week</div></div>' : '')
+                + '</div>';
 
-            panel.innerHTML = summaryBar
+            panel.innerHTML = diarySummary
                 + section('Overdue', 'red pulse', overdue, false, 'ft-diary-bucket-overdue')
                 + section('Today', 'amber pulse', today, false, 'ft-diary-bucket-today')
                 + section('This Week', 'cyan', thisWeek, false, 'ft-diary-bucket-week')
