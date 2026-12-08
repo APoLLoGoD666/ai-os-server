@@ -168,6 +168,14 @@ router.get('/funding-time/data', _auth, async (req, res) => {
             return res.json({ ok: true, companies, unlinked_tasks });
         }
 
+        if (view === 'company') {
+            const { id } = req.query;
+            if (!id) return res.status(400).json({ ok: false, error: 'id required' });
+            const result = await crm.callTool('get_company', { id });
+            const p = _parseMcpPayload(result);
+            return res.json({ ok: true, company: p });
+        }
+
         // summary: parallel fetch of live deals + funded + tasks + lenders
         const summary = { last_sync: new Date().toISOString() };
         await Promise.allSettled([
