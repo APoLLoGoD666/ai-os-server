@@ -22290,9 +22290,16 @@ function _ftDate(iso) {
 function _ftUrgencyCol(iso) {
     if (!iso) return '';
     var diff = new Date(iso) - Date.now();
-    if (diff < 0)       return 'color:var(--red)';       // overdue
-    if (diff < 604800000) return 'color:var(--amber)';   // < 7 days
+    if (diff < 0)       return 'color:var(--red)';
+    if (diff < 604800000) return 'color:var(--amber)';
     return 'color:rgba(255,255,255,0.45)';
+}
+
+function _ftCalDays(iso) {
+    if (!iso) return null;
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var d = new Date(iso); d.setHours(0, 0, 0, 0);
+    return Math.round((d - today) / 86400000);
 }
 
 var _FT_STAGES = ['proposal','info','underwriting','approved','won','lost'];
@@ -22462,7 +22469,7 @@ function _ftActiveCoCard(co) {
         var stage  = (d.stage || 'other').toLowerCase();
         var col    = stageColors[stage] || 'rgba(255,255,255,0.4)';
         var close  = d.close_date || d.close_at || '';
-        var daysRemain = close ? Math.ceil((new Date(close) - Date.now()) / 86400000) : null;
+        var daysRemain = _ftCalDays(close);
         var daysStr = daysRemain === null ? '' : (daysRemain < 0 ? Math.abs(daysRemain) + 'd over' : daysRemain === 0 ? 'TODAY' : daysRemain + 'd');
         var daysCol = daysRemain === null ? '' : (daysRemain < 0 ? '#ef4444' : daysRemain <= 7 ? '#f59e0b' : 'rgba(255,255,255,0.3)');
         var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===d.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
@@ -22969,7 +22976,7 @@ function _ftRenderDealsHtml(deals) {
                 var lender  = (deal.lender&&deal.lender.name)||deal.lender_name||'';
                 var contact = (deal.contact&&deal.contact.name)||'';
                 var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===deal.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
-                var daysRemain = deal.close_date ? Math.ceil((new Date(deal.close_date)-Date.now())/86400000) : null;
+                var daysRemain = _ftCalDays(deal.close_date);
                 var daysStr, daysBg, daysCol;
                 if (daysRemain === null) { daysStr = '—'; daysBg = 'transparent'; daysCol = 'rgba(255,255,255,0.25)'; }
                 else if (daysRemain < 0) { daysStr = Math.abs(daysRemain)+'d over'; daysBg = 'rgba(239,68,68,0.12)'; daysCol = '#ef4444'; }
@@ -23199,14 +23206,13 @@ function fetchFTTasks() {
                 var ph = _ftExtractPhone(title);
                 var daysStr = '', dateColor = 'rgba(255,255,255,0.35)';
                 if (due) {
-                    var diff = new Date(due) - Date.now();
-                    var absDays = Math.ceil(Math.abs(diff) / 86400000);
-                    if (over)          { daysStr = absDays === 0 ? 'Today' : absDays + 'd overdue'; dateColor = '#ef4444'; }
-                    else if (absDays === 0) { daysStr = 'Today';    dateColor = '#f59e0b'; }
-                    else if (absDays === 1) { daysStr = 'Tomorrow'; dateColor = '#f59e0b'; }
-                    else                   { daysStr = 'In ' + absDays + 'd'; }
+                    var calD = _ftCalDays(due);
+                    if (over)          { daysStr = calD < 0 ? Math.abs(calD) + 'd overdue' : 'Today'; dateColor = '#ef4444'; }
+                    else if (calD === 0) { daysStr = 'Today';    dateColor = '#f59e0b'; }
+                    else if (calD === 1) { daysStr = 'Tomorrow'; dateColor = '#f59e0b'; }
+                    else                 { daysStr = 'In ' + calD + 'd'; }
                 }
-                var cardCls = over ? ' ft-diary-task-card-overdue' : (due && !over && (new Date(due)-Date.now())<86400000 ? ' ft-diary-task-card-today' : '');
+                var cardCls = over ? ' ft-diary-task-card-overdue' : (_ftCalDays(due) === 0 ? ' ft-diary-task-card-today' : '');
                 return '<div class="ft-diary-task-card' + cardCls + '">'
                     + '<div class="ft-diary-task-icon ft-diary-task-icon-' + typeCls + '">' + typeIcon + '</div>'
                     + '<div class="ft-diary-task-body">'
