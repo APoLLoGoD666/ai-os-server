@@ -17,10 +17,15 @@ const BASE_URL    = () => process.env.APEX_BASE_URL || 'http://localhost:3000';
 const REDIRECT_URI = () => `${BASE_URL()}/api/funding-time/oauth/callback`;
 
 // ── GET /api/funding-time/status ────────────────────────────────────────────
-router.get('/funding-time/status', _auth, (req, res) => {
+router.get('/funding-time/status', _auth, async (req, res) => {
     const crm = _crm();
     if (!crm) return res.json({ ok: true, connected: false, reason: 'connector_unavailable' });
-    res.json({ ok: true, ...crm.status() });
+    try {
+        const s = await crm.status();
+        res.json({ ok: true, ...s });
+    } catch (e) {
+        res.json({ ok: true, connected: false, reason: e.message });
+    }
 });
 
 // ── GET /api/funding-time/tools ─────────────────────────────────────────────
@@ -63,6 +68,13 @@ router.get('/funding-time/data', _auth, async (req, res) => {
             if (!tool) return res.json({ ok: true, companies: [], unavailable: true, reason: 'no_companies_tool', availableTools: toolNames });
             const result = await crm.callTool(tool, {});
             return res.json({ ok: true, companies: _extractArray(result, ['companies', 'items', 'results', 'data']) });
+        }
+
+        if (view === 'tasks') {
+            const tool = toolNames.find(n => /task|diary|chase|todo|activit/i.test(n));
+            if (!tool) return res.json({ ok: true, tasks: [], unavailable: true, reason: 'no_tasks_tool', availableTools: toolNames });
+            const result = await crm.callTool(tool, {});
+            return res.json({ ok: true, tasks: _extractArray(result, ['tasks', 'diary', 'chases', 'activities', 'items', 'results', 'data']) });
         }
 
         // summary: parallel fetch of all available data types
@@ -109,7 +121,7 @@ router.get('/funding-time/oauth/start', _auth, async (req, res) => {
     const crm = _crm();
     if (!crm) return res.status(503).send('Connector unavailable');
     try {
-        let clientId = crm.getClientId();
+        let clientId = await crm.getClientId();
         if (!clientId) {
             const regRes = await fetch(`${crm.CRM_BASE}/api/oauth/register`, {
                 method:  'POST',
@@ -182,7 +194,7 @@ router.get('/funding-time/oauth/callback', async (req, res) => {
             console.error('[funding-time/oauth/callback] token exchange failed:', d);
             return res.status(500).send('Token exchange failed: ' + (d.error_description || d.error || 'unknown'));
         }
-        crm.saveTokens({
+        await crm.saveTokens({
             clientId:     pkce.clientId,
             accessToken:  d.access_token,
             refreshToken: d.refresh_token || null,

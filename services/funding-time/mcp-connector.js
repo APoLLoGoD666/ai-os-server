@@ -1,25 +1,30 @@
 'use strict';
 
-const path  = require('path');
-const fs    = require('fs');
-const { encrypt, decrypt } = require('../../lib/credential-crypto');
+// Supabase-backed token storage — survives Render deploys
+const { getSupabaseClient } = require('../../lib/clients');
+const { encrypt, decrypt }  = require('../../lib/credential-crypto');
 
-const CRM_BASE  = 'https://crm-iota-two-48.vercel.app';
-const CRED_PATH = path.join(__dirname, '../../data/ft-credentials.json');
+const CRM_BASE       = 'https://crm-iota-two-48.vercel.app';
+const INTEGRATION_ID = 'funding_time';
 
-let _toolsCache     = null;
-let _toolsCacheAt   = 0;
-const TOOLS_TTL_MS  = 5 * 60 * 1000;
+let _toolsCache   = null;
+let _toolsCacheAt = 0;
+const TOOLS_TTL   = 5 * 60 * 1000;
 
-function _loadCreds() {
+async function _loadCreds() {
     try {
-        if (!fs.existsSync(CRED_PATH)) return null;
-        const raw = JSON.parse(fs.readFileSync(CRED_PATH, 'utf8'));
+        const { data, error } = await getSupabaseClient()
+            .from('apex_integration_tokens')
+            .select('*')
+            .eq('integration', INTEGRATION_ID)
+            .maybeSingle();
+        if (error) { console.warn('[ft-mcp] load error:', error.message); return null; }
+        if (!data)  return null;
         return {
-            clientId:     raw.clientId   || null,
-            accessToken:  raw.access     ? decrypt(raw.access)  : null,
-            refreshToken: raw.refresh    ? decrypt(raw.refresh) : null,
-            expiresAt:    raw.expiresAt  || 0,
+            clientId:     data.client_id,
+            accessToken:  data.access_enc  ? decrypt(data.access_enc)  : null,
+            refreshToken: data.refresh_enc ? decrypt(data.refresh_enc) : null,
+            expiresAt:    data.expires_at  || 0,
         };
     } catch (e) {
         console.warn('[ft-mcp] cred load failed:', e.message);
@@ -27,19 +32,23 @@ function _loadCreds() {
     }
 }
 
-function _writeCreds(clientId, accessToken, refreshToken, expiresIn) {
-    const payload = {
-        clientId,
-        access:    encrypt(accessToken),
-        refresh:   refreshToken ? encrypt(refreshToken) : null,
-        expiresAt: Date.now() + (expiresIn || 3600) * 1000,
+async function _writeCreds(clientId, accessToken, refreshToken, expiresIn) {
+    const row = {
+        integration:  INTEGRATION_ID,
+        client_id:    clientId,
+        access_enc:   encrypt(accessToken),
+        refresh_enc:  refreshToken ? encrypt(refreshToken) : null,
+        expires_at:   Date.now() + (expiresIn || 3600) * 1000,
+        updated_at:   new Date().toISOString(),
     };
-    fs.mkdirSync(path.dirname(CRED_PATH), { recursive: true });
-    fs.writeFileSync(CRED_PATH, JSON.stringify(payload), { mode: 0o600 });
+    const { error } = await getSupabaseClient()
+        .from('apex_integration_tokens')
+        .upsert(row, { onConflict: 'integration' });
+    if (error) throw new Error('token save failed: ' + error.message);
 }
 
 async function _doRefresh() {
-    const c = _loadCreds();
+    const c = await _loadCreds();
     if (!c?.refreshToken) throw Object.assign(new Error('no_refresh_token'), { code: 'no_refresh_token' });
     const r = await fetch(`${CRM_BASE}/api/oauth/token`, {
         method:  'POST',
@@ -52,12 +61,12 @@ async function _doRefresh() {
     });
     const d = await r.json();
     if (!r.ok || !d.access_token) throw new Error(d.error || 'refresh_failed');
-    _writeCreds(c.clientId, d.access_token, d.refresh_token || c.refreshToken, d.expires_in);
+    await _writeCreds(c.clientId, d.access_token, d.refresh_token || c.refreshToken, d.expires_in);
     return d.access_token;
 }
 
 async function getToken() {
-    const c = _loadCreds();
+    const c = await _loadCreds();
     if (!c?.accessToken) return null;
     if (Date.now() > c.expiresAt - 60_000) {
         try { return await _doRefresh(); } catch { return null; }
@@ -72,9 +81,9 @@ async function callMcp(method, params = {}) {
     const r = await fetch(`${CRM_BASE}/api/mcp`, {
         method:  'POST',
         headers: {
-            'Content-Type':          'application/json',
-            'Authorization':         `Bearer ${token}`,
-            'MCP-Protocol-Version':  '2024-11-05',
+            'Content-Type':         'application/json',
+            'Authorization':        `Bearer ${token}`,
+            'MCP-Protocol-Version': '2024-11-05',
         },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     });
@@ -84,7 +93,7 @@ async function callMcp(method, params = {}) {
 }
 
 async function listTools() {
-    if (_toolsCache && Date.now() - _toolsCacheAt < TOOLS_TTL_MS) return _toolsCache;
+    if (_toolsCache && Date.now() - _toolsCacheAt < TOOLS_TTL) return _toolsCache;
     const result  = await callMcp('tools/list');
     _toolsCache   = result?.tools || [];
     _toolsCacheAt = Date.now();
@@ -95,20 +104,20 @@ async function callTool(name, args = {}) {
     return callMcp('tools/call', { name, arguments: args });
 }
 
-function status() {
-    const c = _loadCreds();
+async function status() {
+    const c = await _loadCreds();
     if (!c?.accessToken) return { connected: false, reason: 'not_authenticated' };
     const needsRefresh = Date.now() > c.expiresAt - 60_000;
     return { connected: true, tokenState: needsRefresh ? 'needs_refresh' : 'valid', expiresAt: c.expiresAt };
 }
 
-function saveTokens({ clientId, accessToken, refreshToken, expiresIn }) {
-    _writeCreds(clientId, accessToken, refreshToken, expiresIn);
+async function saveTokens({ clientId, accessToken, refreshToken, expiresIn }) {
+    await _writeCreds(clientId, accessToken, refreshToken, expiresIn);
     _toolsCache = null;
 }
 
-function getClientId() {
-    return _loadCreds()?.clientId || null;
+async function getClientId() {
+    return (await _loadCreds())?.clientId || null;
 }
 
 module.exports = { callTool, listTools, getToken, status, saveTokens, getClientId, CRM_BASE };

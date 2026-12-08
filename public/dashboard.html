@@ -21562,7 +21562,7 @@ function refreshBizPage() {
     fetchBizApprovals();
     fetchBizCrm();
     fetchBizProjects();
-    fetchBizTasks();
+    if (_isFTBusiness) { fetchFTTasks(); } else { fetchBizTasks(); }
 }
 
 // Business temporal zone data store
@@ -21717,7 +21717,7 @@ function _bizSetFTMode(active) {
         t.style.display = active ? '' : 'none';
     });
     // Hide generic APEX-internal tabs that are irrelevant to Funding Time
-    ['overview', 'crm', 'tasks'].forEach(function(tab) {
+    ['overview', 'crm'].forEach(function(tab) {
         var btn = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="' + tab + '"]');
         if (btn) btn.style.display = active ? 'none' : '';
     });
@@ -21843,6 +21843,44 @@ function _renderFTIntel(s) {
         html += '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.15);margin-top:4px">' + s.tools_available.length + ' CRM tool' + (s.tools_available.length !== 1 ? 's' : '') + ' available</div>';
     }
     return html;
+}
+
+function fetchFTTasks() {
+    var panel = document.getElementById('bizTaskQueue');
+    var statEl = document.getElementById('bizStatTasks');
+    if (!panel) return;
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0">Loading CRM tasks…</div>';
+    fetch('/api/funding-time/data?view=tasks', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) {
+                panel.innerHTML = '<div style="color:var(--text-faint);padding:8px 0">'
+                    + (d.reason === 'not_authenticated' ? 'Connect your CRM to view tasks.' :
+                       d.unavailable ? 'Task tool not yet available via this CRM connector. Available: ' + (d.availableTools || []).join(', ') :
+                       'Could not load CRM tasks.') + '</div>';
+                return;
+            }
+            var tasks = d.tasks || [];
+            if (statEl) statEl.textContent = tasks.length;
+            if (!tasks.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic">No tasks in CRM.</div>'; return; }
+            panel.innerHTML = tasks.map(function(t) {
+                var priority = (t.priority || t.urgency || 'normal').toLowerCase();
+                var dotCol   = /high|urgent/.test(priority) ? 'red' : /low/.test(priority) ? 'cyan' : 'amber';
+                var due      = t.due_date || t.due || t.deadline || '';
+                var status   = t.status || t.stage || '';
+                var who      = t.client || t.contact || t.assigned_to || '';
+                return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                    + '<span class="ds-dot ' + dotCol + '" style="margin-top:3px;flex-shrink:0"></span>'
+                    + '<div style="flex:1;min-width:0">'
+                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text)">' + (t.title || t.name || t.description || '—') + '</div>'
+                    + (who ? '<div style="font:400 10px/1.4 Inter,sans-serif;color:var(--text-mute);margin-top:2px">' + who + '</div>' : '')
+                    + (due ? '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);margin-top:3px">Due ' + due + '</div>' : '')
+                    + '</div>'
+                    + (status ? '<span class="ds-badge" style="font-size:9px;flex-shrink:0">' + status + '</span>' : '')
+                    + '</div>';
+            }).join('');
+        })
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load CRM tasks.</div>'; });
 }
 
 function ftInitConnect() {
