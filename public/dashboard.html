@@ -11542,7 +11542,7 @@ if(pipe){
                         <button class="biz-dtab" data-tab="tasks"    onclick="bizSwitchTab('tasks')"    style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">TASKS</button>
                         <button class="biz-dtab" data-tab="docs"     onclick="bizSwitchTab('docs')"     style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DOCS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm')"                              style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CRM</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals()"              style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DEALS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();fetchFTFunded()"  style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DEALS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"            style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">INTEL</button>
                     </div>
 
@@ -11696,6 +11696,20 @@ if(pipe){
                             </div>
                             <div id="ft-tools-list" style="margin-top:14px"></div>
                         </div>
+                        <div class="ds-panel" style="margin-top:10px">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left"><span class="ds-dot amber"></span><span class="t-label">Clients &amp; Contacts</span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTContacts()">&#8635; Refresh</button></div>
+                            </div>
+                            <div id="ft-contacts-panel" style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading contacts&hellip;</div></div>
+                        </div>
+                        <div class="ds-panel" style="margin-top:10px">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Lenders</span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTLenders()">&#8635; Refresh</button></div>
+                            </div>
+                            <div id="ft-lenders-panel" style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading lenders&hellip;</div></div>
+                        </div>
                     </div>
 
                     <!-- ══ FUNDING TIME: DEALS TAB ══ -->
@@ -11704,7 +11718,7 @@ if(pipe){
                             <div class="ds-panel-header">
                                 <div class="ds-panel-header-left">
                                     <span class="ds-dot purple"></span>
-                                    <span class="t-label">Deal pipeline &middot; Funding Time CRM</span>
+                                    <span class="t-label">Live pipeline &middot; Funding Time CRM</span>
                                 </div>
                                 <div class="ds-panel-header-right">
                                     <button class="ds-btn xs" onclick="fetchFTDeals()">&#8635; Refresh</button>
@@ -11713,6 +11727,13 @@ if(pipe){
                             <div id="ft-deals-panel" style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
                                 <div style="color:var(--text-faint);font-style:italic;padding:8px 0">Loading deals&hellip;</div>
                             </div>
+                        </div>
+                        <div class="ds-panel" style="margin-top:10px">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left"><span class="ds-dot green"></span><span class="t-label">Funded deals</span></div>
+                                <div class="ds-panel-header-right"><button class="ds-btn xs" onclick="fetchFTFunded()">&#8635; Refresh</button></div>
+                            </div>
+                            <div id="ft-funded-panel" style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading funded deals&hellip;</div></div>
                         </div>
                     </div>
 
@@ -21735,6 +21756,8 @@ function fetchFTStatus() {
                 if (stateEl) stateEl.textContent = 'CRM connected · read-only mode · token ' + (d.tokenState === 'valid' ? 'valid' : 'refreshing');
                 fetchFTSummary();
                 _fetchFTTools();
+                fetchFTContacts();
+                fetchFTLenders();
             } else {
                 if (badge)   { badge.textContent = 'Not connected'; badge.className = 'ds-badge red'; }
                 if (stateEl) stateEl.textContent = 'Connect your Funding Time CRM account to view deals, pipeline and business intelligence.';
@@ -21777,15 +21800,34 @@ function fetchFTSummary() {
             var cl  = document.getElementById('bizStatClients');
             var ld  = document.getElementById('bizStatLeads');
             var cv  = document.getElementById('bizStatConversions');
-            if (rev && s.pipeline_value != null) rev.textContent = '£' + Math.round(s.pipeline_value).toLocaleString();
-            if (cl  && s.total_contacts  != null) cl.textContent  = s.total_contacts;
-            if (ld  && s.active_deals    != null) ld.textContent  = s.active_deals;
-            if (cv  && s.total_deals     != null) cv.textContent  = s.total_deals;
+            if (rev && s.pipeline_value      != null) rev.textContent = '£' + Math.round(s.pipeline_value).toLocaleString();
+            if (cl  && s.total_lenders       != null) cl.textContent  = s.total_lenders;
+            if (ld  && s.total_live_deals    != null) ld.textContent  = s.total_live_deals;
+            if (cv  && s.total_funded_deals  != null) cv.textContent  = s.total_funded_deals;
             if (panel) panel.innerHTML = _renderFTIntel(s);
         })
         .catch(function() {
             if (panel) panel.innerHTML = '<div style="color:var(--text-faint)">Could not load CRM data.</div>';
         });
+}
+
+function _ftDealRow(deal, stageColorMap) {
+    var stage  = (deal.stage || deal.status || 'unknown').toLowerCase();
+    var col    = stageColorMap[stage] || 'cyan';
+    var amount = deal.amount || deal.value;
+    var company = deal.contact_name || deal.company || (deal.companies && deal.companies.name) || '';
+    var lender  = deal.lender_name || '';
+    return '<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)">'
+        + '<div style="display:flex;align-items:center;gap:8px">'
+        + '<div style="flex:1;min-width:0;font:600 12px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (deal.name || deal.title || '—') + '</div>'
+        + '<span class="ds-badge ' + col + '" style="font-size:9px;flex-shrink:0">' + stage + '</span>'
+        + (amount ? '<span style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);white-space:nowrap;flex-shrink:0">£' + Number(amount).toLocaleString() + '</span>' : '')
+        + '</div>'
+        + '<div style="font:400 10px/1.5 Inter,sans-serif;color:var(--text-mute);margin-top:3px">'
+        + (company ? company : '') + (company && lender ? ' · ' : '') + (lender ? '<span style="color:rgba(0,212,255,0.5)">' + lender + '</span>' : '')
+        + (deal.close_date ? '<span style="margin-left:8px;color:rgba(255,255,255,0.25);font-size:9px">' + deal.close_date + '</span>' : '')
+        + '</div>'
+        + '</div>';
 }
 
 function fetchFTDeals() {
@@ -21795,38 +21837,91 @@ function fetchFTDeals() {
     fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
-            if (!d.ok) {
-                panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM to view deals.' : 'Could not load deals.') + '</div>';
-                return;
-            }
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM to view deals.' : 'Could not load deals.') + '</div>'; return; }
             var deals = d.deals || [];
-            if (!deals.length) {
-                var msg = d.unavailable ? 'Deal data not available via this CRM connector.' : 'No deals found in the pipeline.';
-                panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0">' + msg + '</div>';
-                return;
-            }
-            panel.innerHTML = deals.map(function(deal) {
-                var stage = (deal.stage || 'unknown').toLowerCase();
-                var col   = { lead:'cyan', proposal:'amber', negotiation:'purple', won:'green', lost:'red' }[stage] || 'cyan';
-                return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)">'
-                    + '<div style="flex:1;min-width:0">'
-                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (deal.name || deal.title || '—') + '</div>'
-                    + '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);margin-top:3px">' + (deal.client || deal.company || deal.contact || '—') + '</div>'
-                    + '</div>'
-                    + '<span class="ds-badge ' + col + '" style="font-size:9px;white-space:nowrap">' + stage + '</span>'
-                    + (deal.value ? '<span style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);white-space:nowrap">£' + Number(deal.value).toLocaleString() + '</span>' : '')
-                    + '</div>';
-            }).join('');
+            if (!deals.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0">No live deals in pipeline.</div>'; return; }
+            var colMap = { proposal:'amber', info:'cyan', underwriting:'purple', approved:'green', funded:'green', lost:'red' };
+            panel.innerHTML = deals.map(function(deal) { return _ftDealRow(deal, colMap); }).join('');
         })
         .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load deals.</div>'; });
 }
 
+function fetchFTFunded() {
+    var panel = document.getElementById('ft-funded-panel');
+    if (!panel) return;
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading funded deals…</div>';
+    fetch('/api/funding-time/data?view=funded', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM first.' : 'Could not load.') + '</div>'; return; }
+            var deals = d.deals || [];
+            if (!deals.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">No funded deals yet.</div>'; return; }
+            var colMap = { funded:'green', approved:'green' };
+            panel.innerHTML = deals.map(function(deal) { return _ftDealRow(deal, colMap); }).join('');
+        })
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load.</div>'; });
+}
+
+function fetchFTContacts() {
+    var panel = document.getElementById('ft-contacts-panel');
+    if (!panel) return;
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading contacts…</div>';
+    fetch('/api/funding-time/data?view=contacts', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM first.' : 'Could not load contacts.') + '</div>'; return; }
+            var contacts = d.contacts || [];
+            if (!contacts.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">No contacts found.</div>'; return; }
+            panel.innerHTML = contacts.map(function(c) {
+                var name = c.name || c.full_name || (c.first_name ? c.first_name + ' ' + (c.last_name || '') : '') || '—';
+                var sub  = c.company || c.company_name || c.email || '';
+                return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                    + '<span class="ds-dot amber" style="flex-shrink:0"></span>'
+                    + '<div style="flex:1;min-width:0">'
+                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text)">' + name + '</div>'
+                    + (sub ? '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);margin-top:2px">' + sub + '</div>' : '')
+                    + '</div>'
+                    + (c.phone || c.mobile ? '<span style="font:400 10px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.3);flex-shrink:0">' + (c.phone || c.mobile) + '</span>' : '')
+                    + '</div>';
+            }).join('');
+        })
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load contacts.</div>'; });
+}
+
+function fetchFTLenders() {
+    var panel = document.getElementById('ft-lenders-panel');
+    if (!panel) return;
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">Loading lenders…</div>';
+    fetch('/api/funding-time/data?view=lenders', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM first.' : 'Could not load lenders.') + '</div>'; return; }
+            var lenders = d.lenders || [];
+            if (!lenders.length) { panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:4px 0">No lenders found.</div>'; return; }
+            panel.innerHTML = lenders.map(function(l) {
+                var name = l.name || l.lender_name || '—';
+                var sub  = l.type || l.category || l.products || '';
+                return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                    + '<span class="ds-dot green" style="flex-shrink:0"></span>'
+                    + '<div style="flex:1;min-width:0">'
+                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text)">' + name + '</div>'
+                    + (sub ? '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);margin-top:2px">' + sub + '</div>' : '')
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+        })
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load lenders.</div>'; });
+}
+
 function _renderFTIntel(s) {
     var metrics = [
-        { label: 'Active Deals',    val: s.active_deals    != null ? s.active_deals    : '—', color: 'cyan'   },
-        { label: 'Pipeline Value',  val: s.pipeline_value  != null ? '£' + Math.round(s.pipeline_value).toLocaleString() : '—', color: 'purple' },
-        { label: 'Contacts',        val: s.total_contacts  != null ? s.total_contacts  : '—', color: 'amber'  },
-        { label: 'Companies',       val: s.total_companies != null ? s.total_companies : '—', color: 'green'  },
+        { label: 'Live Deals',      val: s.total_live_deals   != null ? s.total_live_deals   : '—', color: 'cyan'   },
+        { label: 'Pipeline Value',  val: s.pipeline_value     != null ? '£' + Math.round(s.pipeline_value).toLocaleString() : '—', color: 'purple' },
+        { label: 'Funded Deals',    val: s.total_funded_deals != null ? s.total_funded_deals  : '—', color: 'green'  },
+        { label: 'Funded Value',    val: s.funded_value       != null ? '£' + Math.round(s.funded_value).toLocaleString() : '—', color: 'amber'  },
+        { label: 'Total Tasks',     val: s.total_tasks        != null ? s.total_tasks         : '—', color: 'cyan'   },
+        { label: 'Overdue Tasks',   val: s.overdue_tasks      != null ? s.overdue_tasks       : '—', color: s.overdue_tasks > 0 ? 'red' : 'amber' },
+        { label: 'Lenders',         val: s.total_lenders      != null ? s.total_lenders       : '—', color: 'green'  },
     ];
     var html = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px">'
         + metrics.map(function(m) {
@@ -21836,11 +21931,18 @@ function _renderFTIntel(s) {
                 + '</div>';
         }).join('')
         + '</div>';
+    if (s.deals_by_stage && Object.keys(s.deals_by_stage).length) {
+        html += '<div style="margin-bottom:12px">'
+            + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;margin-bottom:8px;text-transform:uppercase">PIPELINE BY STAGE</div>'
+            + Object.keys(s.deals_by_stage).map(function(stage) {
+                return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04)">'
+                    + '<span style="font:400 11px/1 Inter,sans-serif;color:var(--text-mute);text-transform:capitalize">' + stage + '</span>'
+                    + '<span style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text)">' + s.deals_by_stage[stage] + '</span>'
+                    + '</div>';
+            }).join('') + '</div>';
+    }
     if (s.last_sync) {
         html += '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.2)">Last sync: ' + new Date(s.last_sync).toLocaleString('en-GB') + '</div>';
-    }
-    if (s.tools_available && s.tools_available.length) {
-        html += '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.15);margin-top:4px">' + s.tools_available.length + ' CRM tool' + (s.tools_available.length !== 1 ? 's' : '') + ' available</div>';
     }
     return html;
 }
