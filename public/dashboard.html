@@ -11541,6 +11541,9 @@ if(pipe){
                         <button class="biz-dtab" data-tab="projects" onclick="bizSwitchTab('projects')" style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">PROJECTS</button>
                         <button class="biz-dtab" data-tab="tasks"    onclick="bizSwitchTab('tasks')"    style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">TASKS</button>
                         <button class="biz-dtab" data-tab="docs"     onclick="bizSwitchTab('docs')"     style="flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DOCS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm')"                              style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">CRM</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals()"              style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">DEALS</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"            style="display:none;flex:1;padding:8px 6px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:0.12em;border:none;border-radius:5px;cursor:pointer;transition:all 150ms;background:transparent;color:rgba(255,255,255,0.38)">INTEL</button>
                     </div>
 
                     <!-- OVERVIEW tab: approvals -->
@@ -11671,6 +11674,61 @@ if(pipe){
                                     <div class="skel skel-row skel-wide"></div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- ══ FUNDING TIME: CRM CONNECTION TAB ══ -->
+                    <div id="biz-tab-ft-crm" class="biz-dpanel" style="display:none;margin-top:14px">
+                        <div class="ds-panel">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left">
+                                    <span class="ds-dot cyan"></span>
+                                    <span class="t-label">Funding Time CRM &middot; connection</span>
+                                </div>
+                                <div class="ds-panel-header-right">
+                                    <span id="ft-crm-badge" class="ds-badge" style="font-size:9px">Checking&hellip;</span>
+                                </div>
+                            </div>
+                            <div id="ft-crm-state" style="font:400 12px/1.6 Inter,sans-serif;color:rgba(255,255,255,0.5);padding:10px 0 14px">Checking CRM connection&hellip;</div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                <button class="ds-btn cyan" onclick="ftInitConnect()">Connect CRM</button>
+                                <button class="ds-btn xs" onclick="fetchFTStatus()">&#8635; Check status</button>
+                            </div>
+                            <div id="ft-tools-list" style="margin-top:14px"></div>
+                        </div>
+                    </div>
+
+                    <!-- ══ FUNDING TIME: DEALS TAB ══ -->
+                    <div id="biz-tab-ft-deals" class="biz-dpanel" style="display:none;margin-top:14px">
+                        <div class="ds-panel">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left">
+                                    <span class="ds-dot purple"></span>
+                                    <span class="t-label">Deal pipeline &middot; Funding Time CRM</span>
+                                </div>
+                                <div class="ds-panel-header-right">
+                                    <button class="ds-btn xs" onclick="fetchFTDeals()">&#8635; Refresh</button>
+                                </div>
+                            </div>
+                            <div id="ft-deals-panel" style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+                                <div style="color:var(--text-faint);font-style:italic;padding:8px 0">Loading deals&hellip;</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ══ FUNDING TIME: INTEL TAB ══ -->
+                    <div id="biz-tab-ft-intel" class="biz-dpanel" style="display:none;margin-top:14px">
+                        <div class="ds-panel">
+                            <div class="ds-panel-header">
+                                <div class="ds-panel-header-left">
+                                    <span class="ds-dot amber"></span>
+                                    <span class="t-label">APEX Intelligence &middot; Funding Time</span>
+                                </div>
+                                <div class="ds-panel-header-right">
+                                    <button class="ds-btn xs" onclick="fetchFTSummary()">&#8635; Refresh</button>
+                                </div>
+                            </div>
+                            <div id="ft-intel-panel" style="padding:10px 0;color:var(--text-faint);font-style:italic">Connect your CRM to enable intelligence.</div>
                         </div>
                     </div>
 
@@ -21580,6 +21638,7 @@ function bizOpenDetail(id) {
     if (typeEl) typeEl.textContent = subLabel;
     var delBtn = document.getElementById('bizDeleteBtn');
     if (delBtn) delBtn.style.display = isPlaceholder ? 'none' : '';
+    _bizSetFTMode(!isPlaceholder && (biz.name || '').toLowerCase().indexOf('funding time') !== -1);
     bizSwitchTab('overview');
     refreshBizPage();
 }
@@ -21645,6 +21704,140 @@ function loadBizRoster() {
         .catch(function(e) {
             if (grid) grid.innerHTML = '<div style="color:#ef4444;font-size:12px;padding:20px 0">Could not load businesses — ' + e.message + '</div>';
         });
+}
+
+// ── FUNDING TIME CRM INTEGRATION ──────────────────────────────────────────────
+
+function _bizSetFTMode(active) {
+    document.querySelectorAll('.ft-only-tab').forEach(function(t) {
+        t.style.display = active ? '' : 'none';
+    });
+    if (active) fetchFTStatus();
+}
+
+function fetchFTStatus() {
+    fetch('/api/funding-time/status', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            var badge    = document.getElementById('ft-crm-badge');
+            var stateEl  = document.getElementById('ft-crm-state');
+            if (d.connected) {
+                if (badge)   { badge.textContent = 'Connected'; badge.className = 'ds-badge green'; }
+                if (stateEl) stateEl.textContent = 'CRM connected · read-only mode · token ' + (d.tokenState === 'valid' ? 'valid' : 'refreshing');
+                fetchFTSummary();
+                _fetchFTTools();
+            } else {
+                if (badge)   { badge.textContent = 'Not connected'; badge.className = 'ds-badge red'; }
+                if (stateEl) stateEl.textContent = 'Connect your Funding Time CRM account to view deals, pipeline and business intelligence.';
+            }
+        })
+        .catch(function() {
+            var badge = document.getElementById('ft-crm-badge');
+            if (badge) { badge.textContent = 'Error'; badge.className = 'ds-badge red'; }
+        });
+}
+
+function _fetchFTTools() {
+    fetch('/api/funding-time/tools', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            var el = document.getElementById('ft-tools-list');
+            if (!el || !d.ok || !d.tools || !d.tools.length) return;
+            el.innerHTML = '<div style="font:600 9px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:#8893a0;margin-bottom:8px">AVAILABLE CRM TOOLS (' + d.tools.length + ')</div>'
+                + d.tools.map(function(t) {
+                    return '<div style="font:400 10px/1.5 Inter,sans-serif;color:rgba(255,255,255,0.4);padding:2px 0">'
+                        + '<span style="color:rgba(0,212,255,0.6)">' + t.name + '</span>'
+                        + (t.description ? ' · ' + t.description : '') + '</div>';
+                }).join('');
+        })
+        .catch(function() {});
+}
+
+function fetchFTSummary() {
+    var panel = document.getElementById('ft-intel-panel');
+    if (panel) panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic">Loading CRM data…</div>';
+    fetch('/api/funding-time/data?view=summary', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) {
+                if (panel) panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM first.' : 'Could not load CRM data.') + '</div>';
+                return;
+            }
+            var s = d.summary || {};
+            var rev = document.getElementById('bizStatRevenue');
+            var cl  = document.getElementById('bizStatClients');
+            var ld  = document.getElementById('bizStatLeads');
+            var cv  = document.getElementById('bizStatConversions');
+            if (rev && s.pipeline_value != null) rev.textContent = '£' + Math.round(s.pipeline_value).toLocaleString();
+            if (cl  && s.total_contacts  != null) cl.textContent  = s.total_contacts;
+            if (ld  && s.active_deals    != null) ld.textContent  = s.active_deals;
+            if (cv  && s.total_deals     != null) cv.textContent  = s.total_deals;
+            if (panel) panel.innerHTML = _renderFTIntel(s);
+        })
+        .catch(function() {
+            if (panel) panel.innerHTML = '<div style="color:var(--text-faint)">Could not load CRM data.</div>';
+        });
+}
+
+function fetchFTDeals() {
+    var panel = document.getElementById('ft-deals-panel');
+    if (!panel) return;
+    panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0">Loading deals…</div>';
+    fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) {
+                panel.innerHTML = '<div style="color:var(--text-faint)">' + (d.reason === 'not_authenticated' ? 'Connect your CRM to view deals.' : 'Could not load deals.') + '</div>';
+                return;
+            }
+            var deals = d.deals || [];
+            if (!deals.length) {
+                var msg = d.unavailable ? 'Deal data not available via this CRM connector.' : 'No deals found in the pipeline.';
+                panel.innerHTML = '<div style="color:var(--text-faint);font-style:italic;padding:8px 0">' + msg + '</div>';
+                return;
+            }
+            panel.innerHTML = deals.map(function(deal) {
+                var stage = (deal.stage || 'unknown').toLowerCase();
+                var col   = { lead:'cyan', proposal:'amber', negotiation:'purple', won:'green', lost:'red' }[stage] || 'cyan';
+                return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05)">'
+                    + '<div style="flex:1;min-width:0">'
+                    + '<div style="font:600 12px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (deal.name || deal.title || '—') + '</div>'
+                    + '<div style="font:400 10px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);margin-top:3px">' + (deal.client || deal.company || deal.contact || '—') + '</div>'
+                    + '</div>'
+                    + '<span class="ds-badge ' + col + '" style="font-size:9px;white-space:nowrap">' + stage + '</span>'
+                    + (deal.value ? '<span style="font:600 11px/1 \'JetBrains Mono\',monospace;color:var(--text-mute);white-space:nowrap">£' + Number(deal.value).toLocaleString() + '</span>' : '')
+                    + '</div>';
+            }).join('');
+        })
+        .catch(function() { panel.innerHTML = '<div style="color:var(--text-faint)">Could not load deals.</div>'; });
+}
+
+function _renderFTIntel(s) {
+    var metrics = [
+        { label: 'Active Deals',    val: s.active_deals    != null ? s.active_deals    : '—', color: 'cyan'   },
+        { label: 'Pipeline Value',  val: s.pipeline_value  != null ? '£' + Math.round(s.pipeline_value).toLocaleString() : '—', color: 'purple' },
+        { label: 'Contacts',        val: s.total_contacts  != null ? s.total_contacts  : '—', color: 'amber'  },
+        { label: 'Companies',       val: s.total_companies != null ? s.total_companies : '—', color: 'green'  },
+    ];
+    var html = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px">'
+        + metrics.map(function(m) {
+            return '<div style="padding:14px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:8px">'
+                + '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:#8893a0;letter-spacing:.1em;margin-bottom:7px;text-transform:uppercase">' + m.label + '</div>'
+                + '<div style="font:600 20px/1 \'JetBrains Mono\',monospace;color:var(--' + m.color + ')">' + m.val + '</div>'
+                + '</div>';
+        }).join('')
+        + '</div>';
+    if (s.last_sync) {
+        html += '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.2)">Last sync: ' + new Date(s.last_sync).toLocaleString('en-GB') + '</div>';
+    }
+    if (s.tools_available && s.tools_available.length) {
+        html += '<div style="font:400 9px/1 \'JetBrains Mono\',monospace;color:rgba(255,255,255,0.15);margin-top:4px">' + s.tools_available.length + ' CRM tool' + (s.tools_available.length !== 1 ? 's' : '') + ' available</div>';
+    }
+    return html;
+}
+
+function ftInitConnect() {
+    window.location.href = '/api/funding-time/oauth/start';
 }
 
 function bizAddNew() {
@@ -36567,9 +36760,7 @@ window.apexFileDropHandler = function(e){
                 if (window._pollNexusForOverview) window._pollNexusForOverview();
             }
             if (btnN) { btnN.classList.add('active'); btnN.setAttribute('aria-pressed','true'); }
-            // Update left panel title
-            var _lt3 = document.getElementById('kg-left-title');
-            if (_lt3) _lt3.textContent = 'NEXUS MAP';
+            _renderNexusSidebar(null);
 
         } else {
             pipeline.style.visibility = ''; pipeline.style.pointerEvents = '';
@@ -36586,6 +36777,62 @@ window.apexFileDropHandler = function(e){
             if (btnP) { btnP.classList.add('active'); btnP.setAttribute('aria-pressed','true'); }
             var _lt2 = document.getElementById('kg-left-title');
             if (_lt2) _lt2.textContent = '—';
+        }
+    };
+
+    var _NXS_LAYERS = [
+        {name:'CONSTITUTIONAL', nodes:['1','2','3']},
+        {name:'COUNCIL',        nodes:['4','5','6']},
+        {name:'DIRECTOR',       nodes:['7','8','9']},
+        {name:'EXECUTION',      nodes:['10']},
+    ];
+    var _NXS_NODE_META = {
+        '1':{lbl:'FOUNDER',   c:'#e2e8f0'},
+        '2':{lbl:'VISION',    c:'#7c6cf2'},
+        '3':{lbl:'FORM',      c:'#94a3b8'},
+        '4':{lbl:'EXPANSION', c:'#34d399'},
+        '5':{lbl:'STRENGTH',  c:'#60a5fa'},
+        '6':{lbl:'COUNCIL',   c:'#f59e0b'},
+        '7':{lbl:'INTEL',     c:'#ec7fa3'},
+        '8':{lbl:'PRECISION', c:'#38bdf8'},
+        '9':{lbl:'FOUNDATION',c:'#c4b5fd'},
+        '10':{lbl:'KINGDOM',  c:'#7c6cf2'},
+    };
+    var _NXS_DOMAIN_NODE = {finance:'4',business:'4',marketing:'7',health:'7',intelligence:'7',university:'7',governance:'3',content:'7',system:'8'};
+
+    function _renderNexusSidebar(activeId) {
+        var lt = document.getElementById('kg-left-title');
+        var lb = document.getElementById('kg-left-body');
+        if (!lt || !lb) return;
+        lt.innerHTML = '<span style="font:600 9px/1 var(--ax-mono);letter-spacing:.12em;color:rgba(255,255,255,0.4)">NEXUS MAP</span>';
+        var html = '';
+        _NXS_LAYERS.forEach(function(layer) {
+            html += '<div style="padding:8px 12px 3px;font:600 7px/1 var(--ax-mono);letter-spacing:.14em;color:rgba(255,255,255,0.22)">' + layer.name + '</div>';
+            layer.nodes.forEach(function(nid) {
+                var n = _NXS_NODE_META[nid]; if (!n) return;
+                var isAct = nid === String(activeId);
+                html += '<div onclick="if(window._nxsFocusNode)window._nxsFocusNode(\'' + nid + '\')" style="display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;background:' + (isAct?'rgba(124,108,242,0.14)':'transparent') + ';border-radius:4px;transition:background 150ms" onmouseover="this.style.background=\'rgba(255,255,255,0.05)\'" onmouseout="this.style.background=\'' + (isAct?'rgba(124,108,242,0.14)':'transparent') + '\'">';
+                html += '<span style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:' + n.c + ';box-shadow:0 0 5px ' + n.c + '60"></span>';
+                html += '<span style="font:600 9px/1 var(--ax-mono);letter-spacing:.08em;color:' + (isAct?'#fff':'rgba(255,255,255,0.65)') + '">' + n.lbl + '</span>';
+                html += '<span style="margin-left:auto;font:400 7px/1 var(--ax-mono);color:rgba(255,255,255,0.2)">' + nid + '</span>';
+                html += '</div>';
+            });
+        });
+        lb.innerHTML = html;
+    }
+
+    window._civSyncNexusNode = function(nodeId) {
+        if (_civView !== 'nexus') return;
+        _renderNexusSidebar(nodeId);
+    };
+
+    window._civNavToNexus = function(nodeId, domain) {
+        if (window.activePage !== 'overview') { window.switchPage('overview'); setTimeout(function(){ window._civNavToNexus(nodeId, domain); }, 400); return; }
+        if (_civView !== 'nexus') {
+            window._civSetView('nexus');
+            setTimeout(function() { if (window._nxsFocusNode) window._nxsFocusNode(nodeId); }, 200);
+        } else {
+            if (window._nxsFocusNode) window._nxsFocusNode(nodeId);
         }
     };
 
@@ -36628,7 +36875,7 @@ window.apexFileDropHandler = function(e){
                     var rid = (m.id||'').replace('council-','');
                     var col = CC[rid]||'#00d4ff';
                     var on = m.status === 'active';
-                    html += '<div class="cmd-council-tile" style="--tile-color:' + col + '" role="button" tabindex="0" aria-label="' + rid.toUpperCase() + ': ' + _esc(m.name||'') + ', status ' + (m.status||'idle') + '"><div class="cmd-council-role">' + rid.toUpperCase() + '</div><div class="cmd-council-name">' + _esc(m.name||'') + '</div><div class="cmd-council-status">' + _dot2(on,col) + _stlbl(m.status) + '</div></div>';
+                    html += '<div class="cmd-council-tile" style="--tile-color:' + col + '" role="button" tabindex="0" aria-label="' + rid.toUpperCase() + ': ' + _esc(m.name||'') + ', status ' + (m.status||'idle') + '" onclick="window._civNavToNexus(\'6\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window._civNavToNexus(\'6\');}"><div class="cmd-council-role">' + rid.toUpperCase() + '</div><div class="cmd-council-name">' + _esc(m.name||'') + '</div><div class="cmd-council-status">' + _dot2(on,col) + _stlbl(m.status) + '</div></div>';
                 });
                 html += '</div></div>';
                 // ── Domain Directors ──
@@ -36638,7 +36885,8 @@ window.apexFileDropHandler = function(e){
                     var col = DC[dom]||'#00d4ff';
                     var on = d.status === 'active';
                     var agentCount = d.workers ? d.workers.length : 0;
-                    html += '<div class="cmd-director-card" style="--dir-color:' + col + '" role="button" tabindex="0" aria-label="' + dom + ' director, ' + agentCount + ' agents"><div class="cmd-director-domain">' + dom.toUpperCase() + '</div><div class="cmd-director-name">' + _esc(d.name||d.id) + '</div><div class="cmd-director-meta">' + agentCount + ' agents' + (d.tasks?' · '+d.tasks+' tasks':'') + '</div><div class="cmd-director-tasks">' + _dot2(on,col) + _stlbl(d.status) + '</div></div>';
+                    var dnid = _NXS_DOMAIN_NODE[dom] || '9';
+                    html += '<div class="cmd-director-card" style="--dir-color:' + col + '" role="button" tabindex="0" aria-label="' + dom + ' director, ' + agentCount + ' agents" onclick="window._civNavToNexus(\'' + dnid + '\',\'' + dom + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window._civNavToNexus(\'' + dnid + '\',\'' + dom + '\');}"><div class="cmd-director-domain">' + dom.toUpperCase() + '</div><div class="cmd-director-name">' + _esc(d.name||d.id) + '</div><div class="cmd-director-meta">' + agentCount + ' agents' + (d.tasks?' · '+d.tasks+' tasks':'') + '</div><div class="cmd-director-tasks">' + _dot2(on,col) + _stlbl(d.status) + '</div></div>';
                 });
                 html += '</div></div>';
                 // ── Office Agents ──
@@ -36766,6 +37014,11 @@ window.apexFileDropHandler = function(e){
     };
 
     window._civToggleDomain = function(dom) {
+        if (_civView === 'nexus') {
+            var nid = _NXS_DOMAIN_NODE[dom] || '9';
+            if (window._nxsFocusNode) window._nxsFocusNode(nid);
+            return;
+        }
         _civDomainOpen[dom] = (_civDomainOpen[dom] !== false) ? false : true;
         var leftBody = document.getElementById('kg-left-body');
         if (leftBody) _renderRegistryTab(leftBody);
@@ -37019,6 +37272,8 @@ window.apexFileDropHandler = function(e){
                     if (elc2) elc2.textContent = (nd.councilStatus && nd.councilStatus.pendingDecisions ? nd.councilStatus.pendingDecisions + ' pending' : 'council ok');
                     var elcd = document.getElementById('kb-council-dot');
                     if (elcd) elcd.style.background = nd.councilStatus && nd.councilStatus.pendingDecisions ? '#ef4444' : '#22c55e';
+                    var elt = document.getElementById('kb-tasks');
+                    if (elt && nd.activeTasks != null) elt.textContent = (nd.activeTasks || 0) + ' active';
                     // Feed into nexus tree if NEXUS view is active
                     if (_civView === 'nexus' && window._nxsUpdateFromOverview) window._nxsUpdateFromOverview(nd);
                 }).catch(function() {});
@@ -39815,6 +40070,7 @@ function _openPanel(nodeId){
   document.querySelectorAll('.nxs-hier-row').forEach(function(r){
     r.classList.toggle('active', r.dataset.node===nodeId);
   });
+  if (window._civSyncNexusNode) window._civSyncNexusNode(nodeId);
 }
 
 function _buildPanelContent(nodeId, extra){
@@ -39896,6 +40152,7 @@ async function _fetchNodeData(nodeId){
 /* ─── Live poll ──────────────────────────────────────────────── */
 // Also callable from overview when NEXUS view is active
 window._pollNexusForOverview = function(){ _pollNexus(); };
+window._nxsFocusNode = _focusNode;
 window._nxsUpdateFromOverview = function(d){
   if(!d) return;
   _liveData=d;
