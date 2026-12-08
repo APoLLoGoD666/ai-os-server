@@ -399,6 +399,7 @@ body.apex-role-user #page-university { display: none !important; }
 .ft-expand-error{padding:12px 0;font:400 10px/1.5 Inter,sans-serif;color:rgba(239,68,68,0.65)}
 /* ── Micro-interactions ── */
 .ft-diary-done-btn:active{transform:scale(0.88);background:rgba(16,185,129,0.4)!important;border-color:rgba(16,185,129,0.7)!important;transition:none}
+.ds-btn.xs.green:disabled{opacity:0.4;cursor:not-allowed}
 .ft-sel:active,.ft-sel:focus{background:rgba(6,182,212,0.07)!important}
 /* ── In Conversation sub-group sections ── */
 .ft-conv-sec{margin-bottom:14px;border:1px solid rgba(255,255,255,0.05);border-radius:8px;overflow:hidden}
@@ -12032,7 +12033,7 @@ if(pipe){
                         <button class="biz-dtab" data-tab="projects"  onclick="bizSwitchTab('projects');_ftProjectsOnSwitch()">COMPANIES</button>
                         <button class="biz-dtab" data-tab="tasks"     onclick="bizSwitchTab('tasks');_ftDiaryOnSwitch()">DIARY</button>
                         <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')">DOCS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTDeals();_ftFundedOnSwitch()" style="display:none">PIPELINE</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTProjects(true);fetchFTDeals();_ftFundedOnSwitch()" style="display:none">PIPELINE</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');_ftLendersOnSwitch()"             style="display:none">LENDERS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"               style="display:none">INTEL</button>
                     </div>
@@ -22571,11 +22572,24 @@ function _renderFTCompanies(panel, companies, unlinked) {
             + '<div id="' + uid + '" style="display:none;padding-top:8px">' + unlinked.map(_ftUnlinkedTaskRow).join('') + '</div>'
             + '</div>';
     }
+    var _scr = {};
+    ['ft-col-wrap-active','ft-col-wrap-past','ft-col-wrap-conv'].forEach(function(cls){ var e=panel.querySelector('.'+cls); if(e) _scr[cls]=e.scrollTop; });
     panel.innerHTML = summaryBar + unlinkedStrip + '<div class="ft-cols">'
         + '<div class="ft-col-wrap ft-col-wrap-active">' + colHdr('Active', 'amber', active.length, activePipe > 0 ? _ftFmt(activePipe) : null) + '<div id="ft-col-body-active" class="ft-col-body">' + col1 + '</div></div>'
         + '<div class="ft-col-wrap ft-col-wrap-past">'   + colHdr('Funded', 'green', pastClients.length, pastTotal > 0 ? _ftFmt(pastTotal) + ' total' : null) + '<div id="ft-col-body-funded" class="ft-col-body">' + col2 + '</div></div>'
         + '<div class="ft-col-wrap ft-col-wrap-conv">'   + colHdr('In Conversation', 'cyan', prospects.length) + '<div id="ft-col-body-inconversation" class="ft-col-body">' + col3 + '</div></div>'
         + '</div>';
+    ['ft-col-wrap-active','ft-col-wrap-past','ft-col-wrap-conv'].forEach(function(cls){ if(!_scr[cls]) return; var e=panel.querySelector('.'+cls); if(e) e.scrollTop=_scr[cls]; });
+    Object.keys(_ftExpandedCo).forEach(function(key){
+        if(!_ftExpandedCo[key]) return;
+        var el=document.getElementById('ft-co-expand-'+key);
+        if(!el) return;
+        var co=_ftCompaniesData.companies&&_ftCompaniesData.companies.find(function(c){return c.id===key||c.name===key;});
+        var coId=co?co.id:null;
+        if(coId&&_ftCompanyDetails[coId]){_ftRenderCompanyDetail(coId,key);}
+        else if(coId){el.innerHTML='<div class="ft-expand-loading">Loading detail…</div>';fetchFTCompanyDetail(coId,key);}
+        else if(co){el.innerHTML=_ftCoExpandContent(co);}
+    });
 }
 
 function _ftActiveCoCard(co) {
@@ -22594,8 +22608,8 @@ function _ftActiveCoCard(co) {
         var col    = stageColors[stage] || 'rgba(255,255,255,0.4)';
         var close  = d.close_date || d.close_at || '';
         var daysRemain = _ftCalDays(close);
-        var daysStr = daysRemain === null ? '' : (daysRemain < 0 ? Math.abs(daysRemain) + 'd over' : daysRemain === 0 ? 'TODAY' : daysRemain + 'd');
-        var daysCol = daysRemain === null ? '' : (daysRemain < 0 ? '#ef4444' : daysRemain <= 7 ? '#f59e0b' : 'rgba(255,255,255,0.3)');
+        var daysStr = daysRemain === null ? '⚠ no date' : (daysRemain < 0 ? Math.abs(daysRemain) + 'd over' : daysRemain === 0 ? 'TODAY' : daysRemain + 'd');
+        var daysCol = daysRemain === null ? '#f59e0b' : (daysRemain < 0 ? '#ef4444' : daysRemain <= 7 ? '#f59e0b' : 'rgba(255,255,255,0.3)');
         var stageOpts = _FT_STAGES.map(function(s){ return '<option value="'+s+'"'+(s===d.stage?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'; }).join('');
         return '<div class="ft-deal-inline">'
             + '<span class="ft-sp ft-sp-' + (sOrd.indexOf(stage)>-1?stage:'other') + '">' + stage + '</span>'
@@ -22669,6 +22683,11 @@ function _ftProspectCard(co) {
     var ntOver = nt && nt.due_at && new Date(nt.due_at) < new Date();
     var ph     = _ftExtractPhone(nt ? nt.title : '');
     var ntCalD = (nt && nt.due_at) ? _ftCalDays(nt.due_at) : null;
+    var stalenessDays = null;
+    if (!nt && co.tasks && co.tasks.length) {
+        var _lastMs = co.tasks.reduce(function(m,t){ var ms=t.due_at?new Date(t.due_at).getTime():0; return ms>m?ms:m; },0);
+        if (_lastMs) stalenessDays = Math.floor((Date.now()-_lastMs)/86400000);
+    }
 
     // Day label + colour
     var ntDayStr = '', ntDayCol = 'rgba(255,255,255,0.35)';
@@ -22716,7 +22735,9 @@ function _ftProspectCard(co) {
                 + '<span class="ft-next-due" style="' + _ftUrgencyCol(nt.due_at) + '">' + _ftDate(nt.due_at) + '</span>'
                 + '</div>'
                 + '</div>'
-            : '<div class="ft-no-next">No next action — set a task</div>')
+            : (stalenessDays !== null
+                ? '<div class="ft-no-next" style="color:'+(stalenessDays>30?'rgba(239,68,68,0.75)':'rgba(245,158,11,0.8)')+';border-left-color:'+(stalenessDays>30?'rgba(239,68,68,0.4)':'rgba(245,158,11,0.35)')+';background:'+(stalenessDays>30?'rgba(239,68,68,0.05)':'rgba(245,158,11,0.04)')+'">&#9888; No action — last: '+stalenessDays+'d ago</div>'
+                : '<div class="ft-no-next" style="color:rgba(239,68,68,0.6);border-left-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.04)">&#9888; No task ever set</div>'))
         + '</div>'
         + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;padding-left:10px">'
         + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" class="ds-btn xs green" aria-label="Complete task">&#10003; Done</button>' : '')
@@ -23606,8 +23627,16 @@ function _ftCompleteSimple(taskId, coKey, btnEl) {
     }).catch(function(e){ alert('Could not complete task: '+e.message); if(btnEl){btnEl.disabled=false;btnEl.textContent='✓';} });
 }
 
+function _ftToast(msg) {
+    var t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(16,185,129,0.3);color:#22c55e;font:600 11px/1 \'JetBrains Mono\',monospace;padding:9px 18px;border-radius:6px;z-index:9999;pointer-events:none';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity 300ms'; t.style.opacity='0'; setTimeout(function(){ if(t.parentNode) t.remove(); }, 320); }, 2200);
+}
+
 function _ftAfterTaskComplete(coKey) {
-    // Refresh both COMPANIES tab and TASKS tab
+    _ftToast('Task completed ✓');
     setTimeout(function() {
         fetchFTProjects();
         fetchFTTasks();
