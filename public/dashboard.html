@@ -400,6 +400,23 @@ body.apex-role-user #page-university { display: none !important; }
 /* ── Micro-interactions ── */
 .ft-diary-done-btn:active{transform:scale(0.88);background:rgba(16,185,129,0.4)!important;border-color:rgba(16,185,129,0.7)!important;transition:none}
 .ft-sel:active,.ft-sel:focus{background:rgba(6,182,212,0.07)!important}
+/* ── In Conversation sub-group sections ── */
+.ft-conv-sec{margin-bottom:10px}
+.ft-conv-sec-hdr{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;margin-bottom:4px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05)}
+.ft-conv-sec-label{font:700 8px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;flex:1;color:var(--text-mute)}
+.ft-conv-sec-n{font:600 9px/1 'JetBrains Mono',monospace;color:var(--text-faint);background:rgba(255,255,255,0.05);padding:1px 6px;border-radius:3px}
+.ft-conv-sec.overdue .ft-conv-sec-hdr{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.15)}
+.ft-conv-sec.overdue .ft-conv-sec-label{color:#ef4444}
+.ft-conv-sec.today .ft-conv-sec-hdr{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.15)}
+.ft-conv-sec.today .ft-conv-sec-label{color:#f59e0b}
+.ft-conv-sec.soon .ft-conv-sec-hdr{background:rgba(6,182,212,0.04);border-color:rgba(6,182,212,0.12)}
+.ft-conv-sec.soon .ft-conv-sec-label{color:#06b6d4}
+.ft-conv-sec.notask .ft-conv-sec-hdr{background:rgba(239,68,68,0.04);border-color:rgba(239,68,68,0.1)}
+.ft-conv-sec.notask .ft-conv-sec-label{color:rgba(239,68,68,0.6)}
+/* prospect pill */
+.ft-conv-pill{display:inline-flex;padding:2px 6px;border-radius:3px;font:700 7px/1 'JetBrains Mono',monospace;letter-spacing:.1em;background:rgba(6,182,212,0.08);color:rgba(6,182,212,0.6);border:1px solid rgba(6,182,212,0.15);text-transform:uppercase;vertical-align:middle;margin-left:5px}
+/* day countdown badge on prospect card */
+.ft-conv-day{font:600 8px/1 'JetBrains Mono',monospace;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);white-space:nowrap}
 /* ── Keyframes ── */
 @keyframes ft-dpulse{0%,100%{opacity:0.4}50%{opacity:1}}
 @keyframes ft-slide-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
@@ -22427,13 +22444,38 @@ function _renderFTCompanies(panel, companies, unlinked) {
 
     var col1 = active.map(_ftActiveCoCard).join('') || '<div class="ft-empty-col">No active deals.</div>';
     var col2 = pastClients.map(_ftPastClientCard).join('') || '<div class="ft-empty-col">No funded clients yet.</div>';
-    var col3 = prospects.map(_ftProspectCard).join('');
+
+    // Sub-group prospects by urgency
+    var convOverdue = [], convToday = [], convSoon = [], convLater = [], convNone = [];
+    prospects.forEach(function(co) {
+        var nt = co.next_task;
+        var calD = (nt && nt.due_at) ? _ftCalDays(nt.due_at) : null;
+        if (co.overdue_task_count > 0 || (calD !== null && calD < 0)) { convOverdue.push(co); }
+        else if (calD === 0) { convToday.push(co); }
+        else if (calD !== null && calD <= 7) { convSoon.push(co); }
+        else if (calD !== null) { convLater.push(co); }
+        else { convNone.push(co); }
+    });
+    function convSec(label, cls, items) {
+        if (!items.length) return '';
+        return '<div class="ft-conv-sec ' + cls + '">'
+            + '<div class="ft-conv-sec-hdr"><span class="ds-dot ' + (cls === 'overdue' ? 'red pulse' : cls === 'today' ? 'amber pulse' : cls === 'soon' ? 'cyan' : cls === 'notask' ? 'red' : '') + '"></span>'
+            + '<span class="ft-conv-sec-label">' + label + '</span>'
+            + '<span class="ft-conv-sec-n">' + items.length + '</span></div>'
+            + items.map(_ftProspectCard).join('')
+            + '</div>';
+    }
+    var col3 = convSec('Overdue', 'overdue', convOverdue)
+        + convSec('Today', 'today', convToday)
+        + convSec('This Week', 'soon', convSoon)
+        + convSec('Later', 'later', convLater)
+        + convSec('No Task Set', 'notask', convNone);
     if (unlinked && unlinked.length) {
         col3 += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06)">'
             + '<div class="ft-detail-sec" style="margin-top:0">Unlinked tasks (' + unlinked.length + ')</div>'
             + unlinked.map(_ftUnlinkedTaskRow).join('') + '</div>';
     }
-    if (!col3) col3 = empty + 'No prospects yet.</div>';
+    if (!col3) col3 = '<div class="ft-empty-col">No prospects yet.</div>';
 
     var activePipe = active.reduce(function(s,c){ return s + (c.pipeline_value||0); }, 0);
     var pastTotal  = pastClients.reduce(function(s,c){ return s + (c.total_funded||0); }, 0);
@@ -22537,27 +22579,64 @@ function _ftPastClientCard(co) {
 }
 
 function _ftProspectCard(co) {
-    var key = co.id || co.name;
-    var nt  = co.next_task;
+    var key    = co.id || co.name;
+    var nt     = co.next_task;
     var ntOver = nt && nt.due_at && new Date(nt.due_at) < new Date();
-    var ph = _ftExtractPhone(nt ? nt.title : '');
-    var borderCls = (nt && ntOver) ? 'ft-co-overdue' : '';
+    var ph     = _ftExtractPhone(nt ? nt.title : '');
+    var ntCalD = (nt && nt.due_at) ? _ftCalDays(nt.due_at) : null;
+
+    // Day label + colour
+    var ntDayStr = '', ntDayCol = 'rgba(255,255,255,0.35)';
+    if (ntCalD !== null) {
+        if (ntOver)        { ntDayStr = ntCalD < 0 ? Math.abs(ntCalD) + 'd overdue' : 'Today'; ntDayCol = '#ef4444'; }
+        else if (ntCalD === 0) { ntDayStr = 'Today';    ntDayCol = '#f59e0b'; }
+        else if (ntCalD === 1) { ntDayStr = 'Tomorrow'; ntDayCol = '#f59e0b'; }
+        else                   { ntDayStr = 'In ' + ntCalD + 'd'; }
+    }
+
+    // Deal summary row (top proposal/info deal if present)
+    var topDeal = (co.live_deals && co.live_deals.length) ? co.live_deals[0] : null;
+    var dealRow = '';
+    if (topDeal) {
+        var ds = (topDeal.stage || '').toLowerCase();
+        var dsValid = ['proposal','info','underwriting','approved'].indexOf(ds) > -1 ? ds : 'other';
+        dealRow = '<div style="display:flex;align-items:center;gap:6px;margin-top:5px">'
+            + '<span class="ft-sp ft-sp-' + dsValid + '">' + ds + '</span>'
+            + (topDeal.value ? '<span class="ft-co-val">' + _ftFmt(topDeal.value) + '</span>' : '')
+            + (co.live_deals.length > 1 ? '<span style="font:400 8px/1 \'JetBrains Mono\',monospace;color:var(--text-faint)">+' + (co.live_deals.length - 1) + ' more</span>' : '')
+            + '</div>';
+    } else if (co.pipeline_value > 0) {
+        dealRow = '<div style="margin-top:4px"><span class="ft-co-val">' + _ftFmt(co.pipeline_value) + '</span></div>';
+    }
+
+    var overdueBadge = co.overdue_task_count > 0
+        ? '<span class="ft-od-pill">&#9888; ' + co.overdue_task_count + '</span>' : '';
+    var borderCls = (ntOver || co.overdue_task_count > 0) ? 'ft-co-overdue' : '';
+
     return '<div class="ft-co ' + borderCls + '" data-co-key="' + _esc(key) + '">'
         + '<div class="ft-co-hdr" onclick="ftToggleCompany(\'' + _esc(key) + '\')">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
-            + '<span style="display:inline-flex;padding:2px 6px;border-radius:3px;font:700 7px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;background:rgba(6,182,212,0.08);color:rgba(6,182,212,0.6);border:1px solid rgba(6,182,212,0.15);text-transform:uppercase">prospect</span>'
+            + overdueBadge
+            + '<span class="ft-conv-pill">prospect</span>'
             + ' <span class="ft-co-arrow">&#9658;</span></div>'
+        + dealRow
         + (nt
             ? '<div class="ft-next-block" style="margin-top:6px">'
-                + '<div class="ft-next-text">' + _esc(_ftTruncate(nt.title, 65))
+                + '<div class="ft-next-text">&#9654; ' + _esc(_ftTruncate(nt.title, 55))
                     + (ph ? ' <a href="tel:' + ph + '" onclick="event.stopPropagation()" style="color:#06b6d4;text-decoration:none">' + ph + '</a>' : '')
                     + '</div>'
-                + '<div class="ft-next-due" style="' + _ftUrgencyCol(nt.due_at) + '">' + (ntOver ? '&#9888; ' : '') + _ftDate(nt.due_at) + '</div>'
+                + '<div style="display:flex;align-items:center;gap:6px;margin-top:3px">'
+                + (ntDayStr ? '<span class="ft-conv-day" style="color:' + ntDayCol + '">' + ntDayStr + '</span>' : '')
+                + '<span class="ft-next-due" style="' + _ftUrgencyCol(nt.due_at) + '">' + _ftDate(nt.due_at) + '</span>'
                 + '</div>'
-            : '<div class="ft-no-next" style="margin-top:5px">No next action set</div>')
+                + '</div>'
+            : '<div class="ft-no-next">No next action — set a task</div>')
         + '</div>'
-        + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs" style="flex-shrink:0;font-size:9px" aria-label="Add task">+ Task</button>'
+        + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;padding-left:10px">'
+        + (nt ? '<button onclick="event.stopPropagation();ftCompleteTask(\'' + _esc(nt.id) + '\',\'' + _esc(key) + '\',this)" class="ds-btn xs green" aria-label="Complete task">&#10003; Done</button>' : '')
+        + '<button onclick="event.stopPropagation();ftQuickAddTask(\'' + _esc(co.id||'') + '\',\'' + _esc(co.name) + '\')" class="ds-btn xs" style="font-size:9px" aria-label="Add task">+ Task</button>'
+        + '</div>'
         + '</div>'
         + '<div id="ft-co-expand-' + _esc(key) + '" class="ft-co-expand"></div>'
         + '</div>';
