@@ -22334,7 +22334,7 @@ function _bizL0Update() {
 }
 
 function fetchBizApprovals() {
-    fetch('/api/tasks/standing-approvals').then(function(r){return r.json();}).then(function(d){
+    fetch('/api/tasks/standing-approvals').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
         var list = document.getElementById('bizApprovalList');
         var badge = document.getElementById('bizApprovalBadge');
         var statEl = document.getElementById('bizStatApprovals');
@@ -22364,7 +22364,7 @@ function fetchBizApprovals() {
 }
 
 function fetchBizCrm() {
-    fetch('/api/operations/clients',{headers:{'x-app-key':APP_KEY}}).then(function(r){return r.json();}).then(function(d){
+    fetch('/api/operations/clients',{headers:{'x-app-key':APP_KEY}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
         var clients = d.clients || d.data || [];
         _bizCrmData = clients;
         _bizTZ.clients = clients;
@@ -22390,7 +22390,7 @@ function fetchBizCrm() {
 }
 
 function fetchBizProjects() {
-    fetch('/api/operations/projects',{headers:{'x-app-key':APP_KEY}}).then(function(r){return r.json();}).then(function(d){
+    fetch('/api/operations/projects',{headers:{'x-app-key':APP_KEY}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
         var projects = d.projects || d.data || [];
         _bizTZ.projects = projects;
         _updateBizTZ();
@@ -22412,7 +22412,7 @@ function fetchBizProjects() {
 }
 
 function fetchBizTasks() {
-    fetch('/api/tasks?sort=priority&limit=10').then(function(r){return r.json();}).then(function(d){
+    fetch('/api/tasks?sort=priority&limit=10').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
         var tasks = d.tasks || d.data || [];
         var panel = document.getElementById('bizTaskQueue');
         var statEl = document.getElementById('bizStatTasks');
@@ -23453,7 +23453,7 @@ function _ftRenderLenders() {
     var sl = search.toLowerCase();
     // Build deal map: lender name → live deals
     var dealsByLender = {};
-    _ftCompaniesData.companies.forEach(function(co) {
+    (_ftCompaniesData.companies || []).forEach(function(co) {
         (co.live_deals||[]).forEach(function(d) {
             var ln = (d.lender&&d.lender.name)||d.lender_name||'';
             if (!ln) return;
@@ -23614,21 +23614,6 @@ function fetchFTDeals() {
     var countEl = document.getElementById('ft-live-count');
     if (!panel) return;
 
-    // Use already-loaded companies data if available (avoids redundant API call)
-    if (_ftCompaniesData.companies && _ftCompaniesData.companies.length) {
-        var deals = [];
-        _ftCompaniesData.companies.forEach(function(co) {
-            (co.live_deals || []).forEach(function(d) {
-                if (!d.company_name && co.name) d.company_name = co.name;
-                if (!d.company_id && co.id) d.company_id = co.id;
-                deals.push(d);
-            });
-        });
-        if (countEl) countEl.textContent = deals.length ? deals.length + ' deals' : '';
-        panel.innerHTML = _ftRenderDealsHtml(deals);
-        return;
-    }
-
     panel.innerHTML = '<div class="ds-loading-msg">Loading pipeline…</div>';
     fetch('/api/funding-time/data?view=deals', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
@@ -23644,7 +23629,7 @@ function fetchFTDeals() {
 function _ftBuildDealTaskMap() {
     var map = {};
     var allTasks = [];
-    _ftCompaniesData.companies.forEach(function(c){ allTasks = allTasks.concat(c.tasks||[]); });
+    (_ftCompaniesData.companies || []).forEach(function(c){ allTasks = allTasks.concat(c.tasks||[]); });
     allTasks.forEach(function(t){ if(t.deal_id) map[t.deal_id]=true; });
     return map;
 }
