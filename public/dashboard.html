@@ -14895,7 +14895,7 @@ function _showKeyModal() {
     var overlay = document.createElement('div');
     overlay.id = 'apexKeyOverlay';
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(8,9,14,0.97);display:flex;align-items:center;justify-content:center;z-index:99999;font-family:monospace';
-    overlay.innerHTML = '<div style="background:#0d0e14;border:1px solid #1e2235;border-radius:12px;padding:36px 40px;max-width:380px;width:90%;text-align:center"><div style="color:#7b8cff;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px">APEX AI OS</div><div style="color:#888;font-size:12px;margin-bottom:20px">Enter your access key to continue</div><input id="apexKeyInput" type="password" placeholder="Access key…" style="width:100%;background:#0a0b10;border:1px solid #2a2f45;border-radius:8px;color:#e0e0e0;font-family:monospace;font-size:14px;padding:12px 14px;box-sizing:border-box;outline:none;margin-bottom:12px"><button id="apexKeyBtn" style="width:100%;background:#7b8cff;border:none;border-radius:8px;color:#fff;font-family:monospace;font-size:13px;font-weight:600;padding:12px;cursor:pointer;letter-spacing:1px">UNLOCK</button><div id="apexKeyErr" style="color:#ff6b6b;font-size:11px;margin-top:10px;min-height:16px"></div></div>';
+    overlay.innerHTML = '<div style="background:#0d0e14;border:1px solid #1e2235;border-radius:12px;padding:36px 40px;max-width:380px;width:90%;text-align:center"><div style="color:#7b8cff;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px">APEX AI OS</div><div style="color:#888;font-size:12px;margin-bottom:20px">Enter your access key to continue</div><input id="apexKeyInput" type="password" placeholder="Access key…" style="width:100%;background:#0a0b10;border:1px solid #2a2f45;border-radius:8px;color:#e0e0e0;font-family:monospace;font-size:14px;padding:12px 14px;box-sizing:border-box;outline:none;margin-bottom:12px"><button id="apexKeyBtn" style="width:100%;background:#7b8cff;border:none;border-radius:8px;color:#fff;font-family:monospace;font-size:13px;font-weight:600;padding:12px;cursor:pointer;letter-spacing:1px">UNLOCK</button><div id="apexKeyErr" style="color:#ff6b6b;font-size:11px;margin-top:10px;min-height:16px"></div><div style="color:rgba(255,255,255,0.25);font-size:10px;margin-top:12px">Session only — key clears when this tab closes</div></div>';
     document.body.appendChild(overlay);
     function tryKey(){
         var k=(document.getElementById('apexKeyInput').value||'').trim();
@@ -19948,7 +19948,7 @@ function _crDraw(dir) {
     var btnIn  = document.getElementById('cal-zoom-in');
     if (btnOut) btnOut.style.opacity = _crZoom === 0 ? '0.22' : '1';
     if (btnIn)  btnIn.style.opacity  = _crZoom === 2 ? '0.22' : '1';
-    if (!dir) { _crFill(rail); return; }
+    if (!dir) { if (_crDrawTimer) { clearTimeout(_crDrawTimer); _crDrawTimer = null; } _crFill(rail); return; }
     if (_crDrawTimer) { clearTimeout(_crDrawTimer); _crDrawTimer = null; }
     var scaleFrom = dir === 'in' ? 'scale(0.95)' : 'scale(1.05)';
     rail.style.cssText = 'opacity:0;transform:'+scaleFrom+';transition:none;flex:1;overflow-y:scroll;padding:6px 0 32px;scrollbar-width:thin;scrollbar-color:rgba(99,102,241,0.18) transparent;scroll-snap-type:y mandatory';
@@ -23945,8 +23945,10 @@ function ftAction(tool, args, onSuccess) {
 var _ftCompleteCtx = null;
 function _ftCancelComplete() {
     if (!_ftCompleteCtx) return;
-    _ftCompleteCtx.row.innerHTML = _ftCompleteCtx.orig;
+    var ctx = _ftCompleteCtx;
     _ftCompleteCtx = null;
+    ctx.row.innerHTML = '';
+    ctx.origChildNodes.forEach(function(n) { ctx.row.appendChild(n); });
 }
 
 function ftCompleteTask(taskId, coKey, btnEl) {
@@ -23958,7 +23960,8 @@ function ftCompleteTask(taskId, coKey, btnEl) {
     if (!row) { _ftCompleteSimple(taskId, coKey, btnEl); return; }
     // Show inline next-task prompt
     var orig = row.innerHTML;
-    _ftCompleteCtx = { row: row, orig: orig };
+    var origChildNodes = Array.from(row.childNodes);
+    _ftCompleteCtx = { row: row, orig: orig, origChildNodes: origChildNodes };
     var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
     var isoTomorrow = tomorrow.toISOString().slice(0,10) + 'T09:00:00';
     var quick = [
@@ -27906,10 +27909,10 @@ window.apexFileDropHandler = function(e){
                 var col = t.status === 'completed' ? 'var(--ax-grn)' : t.status === 'failed' ? 'var(--ax-red)' : 'var(--text-mute)';
                 return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                     '<div style="display:flex;flex-direction:column;gap:2px">' +
-                        '<span style="font-size:11px;color:rgba(232,244,255,0.85)">' + (t.task_type || t.type || 'Task') + '</span>' +
+                        '<span style="font-size:11px;color:rgba(232,244,255,0.85)">' + escapeHtml(t.task_type || t.type || 'Task') + '</span>' +
                         '<span style="font-size:10px;color:var(--text-mute)">' + (t.created_at ? _timeAgo(t.created_at) : '') + '</span>' +
                     '</div>' +
-                    '<span style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:' + col + '">' + (t.status || 'UNKNOWN').toUpperCase() + '</span>' +
+                    '<span style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:' + col + '">' + escapeHtml((t.status || 'UNKNOWN').toUpperCase()) + '</span>' +
                 '</div>';
             }).join('');
         }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Failed to load timeline</div>'; });
@@ -30675,7 +30678,11 @@ window.apexFileDropHandler = function(e){
                 var placeholder = document.getElementById('inActionsPlaceholder');
                 if (placeholder) placeholder.style.display = anyZone ? 'none' : '';
             })
-            .catch(function(e) { console.warn('[APEX] intelligence actions load failed:', e && e.message); });
+            .catch(function(e) {
+                console.warn('[APEX] intelligence actions load failed:', e && e.message);
+                var briefEl = document.getElementById('inBriefText');
+                if (briefEl && !briefEl.textContent) { briefEl.textContent = 'Intelligence synthesis unavailable.'; briefEl.classList.add('loading'); }
+            });
     }
 
     function intelInit() {
@@ -31260,22 +31267,23 @@ window.apexFileDropHandler = function(e){
         el.setAttribute('aria-busy', 'true');
         fetch('/api/agents/domain', { headers: _h() }).then(function(r) { return r.json(); }).then(function(d) {
             el.removeAttribute('aria-busy');
-            if (panelEl) panelEl.setAttribute('data-apex-state', 'ready');
             var agents = Array.isArray(d.agents) ? d.agents : [];
             if (!agents.length) {
+                if (panelEl) panelEl.setAttribute('data-apex-state', 'empty');
                 el.innerHTML = window._apexEmptyState ? window._apexEmptyState('empty', 'No domain agents registered') : '<div style="color:var(--text-mute);font-size:11px">No domain agents registered</div>';
                 return;
             }
+            if (panelEl) panelEl.setAttribute('data-apex-state', 'ready');
             if (countEl) countEl.textContent = agents.length + ' agents';
             el.innerHTML = agents.map(function(a) {
                 if (!a) return '';
                 var agPages = (_cxPageAgentMap && _cxPageAgentMap[a.slug] || []).join(',');
-                return '<div data-slug="' + (a.slug || '') + '" data-pages="' + agPages + '" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
-                    '<div style="flex-shrink:0;width:28px;height:28px;border-radius:6px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;color:#00d4ff;font-weight:700">' + (a.name || '?').charAt(0).toUpperCase() + '</div>' +
+                return '<div data-slug="' + escapeHtml(a.slug || '') + '" data-pages="' + escapeHtml(agPages) + '" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
+                    '<div style="flex-shrink:0;width:28px;height:28px;border-radius:6px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;color:#00d4ff;font-weight:700">' + escapeHtml((a.name || '?').charAt(0).toUpperCase()) + '</div>' +
                     '<div style="flex:1;min-width:0">' +
-                        '<div style="font-size:11px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (a.name || a.slug || '—') + '</div>' +
-                        '<div style="font-size:10px;color:var(--text-mute);margin-top:2px;letter-spacing:0.05em;text-transform:uppercase">' + (a.category || 'domain') + '</div>' +
-                        '<div style="font-size:10px;color:var(--text-mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (a.description || 'No description available') + '</div>' +
+                        '<div style="font-size:11px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(a.name || a.slug || '—') + '</div>' +
+                        '<div style="font-size:10px;color:var(--text-mute);margin-top:2px;letter-spacing:0.05em;text-transform:uppercase">' + escapeHtml(a.category || 'domain') + '</div>' +
+                        '<div style="font-size:10px;color:var(--text-mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(String(a.description || 'No description available').slice(0, 140)) + '</div>' +
                     '</div>' +
                 '</div>';
             }).join('');
@@ -36026,7 +36034,7 @@ window.apexFileDropHandler = function(e){
     window._apexTemporalZone = function(domainId, cfg) {
         var el = document.getElementById('tz-' + domainId);
         if (!el) return;
-        function __esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function __esc(s){ return escapeHtml(s); }
         var c = cfg.color || '#7c6cf2';
         function _col(zone) {
             var z = cfg[zone] || {};
