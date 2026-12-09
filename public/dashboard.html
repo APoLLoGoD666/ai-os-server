@@ -24106,7 +24106,19 @@ function ftQuickAddTask(coId, coName) {
     var d = new Date(); d.setDate(d.getDate()+1);
     document.getElementById('ft-task-inp-due').value = d.toISOString().slice(0,10);
     modal.style.display = 'flex';
-    setTimeout(function(){ var t=document.getElementById('ft-task-inp-title'); if(t) t.focus(); }, 60);
+    var t = document.getElementById('ft-task-inp-title'); if (t) t.focus();
+    // Focus trap
+    if (!modal._ftTrapHandler) {
+        modal._ftTrapHandler = function(e) {
+            if (modal.style.display === 'none' || e.key !== 'Tab') return;
+            var focusables = Array.from(modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (!focusables.length) return;
+            var first = focusables[0], last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        };
+        modal.addEventListener('keydown', modal._ftTrapHandler);
+    }
 }
 
 function ftTaskPreset(daysFromNow) {
@@ -29009,15 +29021,19 @@ window.apexFileDropHandler = function(e){
     var _actnPendingModalId = null;
     var _actnLastPendingTask = null;
     var _actnLastFocusEl = null;
+    var _actnModalCtrl = null;
     function _actnOpenModal(taskId) {
+        if (_actnModalCtrl) { try { _actnModalCtrl.abort(); } catch(_) {} }
+        _actnModalCtrl = new AbortController();
         _actnPendingModalId = taskId;
         var modal = document.getElementById('apexApprModal');
         var desc  = document.getElementById('apexApprModalDesc');
         if (!modal) return;
-        // Locate the source task from the pending list DOM.
-        var card = document.querySelector('[data-actn-task-id="' + taskId.replace(/"/g,'') + '"]');
+        // Show loading state immediately so modal doesn't display stale data.
+        if (desc) desc.innerHTML = '<div style="color:var(--text-mute);font-size:12px;font-style:italic">Loading task detail…</div>';
+        _actnShowModal(modal);
         // Refetch tasks to get authoritative payload — but be resilient if not available.
-        fetch('/api/tasks', { headers: _h() })
+        fetch('/api/tasks', { headers: _h(), signal: _actnModalCtrl.signal })
             .then(function(r) { return r.json(); })
             .then(function(d) {
                 var tasks = d.tasks || d || [];
@@ -29040,12 +29056,11 @@ window.apexFileDropHandler = function(e){
                             '<strong>Reversibility:</strong> ' + _actnEscape(info.reversibility) +
                         '</div>' + irr;
                 }
-                _actnShowModal(modal);
             })
-            .catch(function() {
+            .catch(function(e) {
+                if (e && e.name === 'AbortError') return;
                 _actnLastPendingTask = null;
                 if (desc) desc.textContent = 'Approving task ' + _actnEscape(taskId) + ' — this action will run once you confirm.';
-                _actnShowModal(modal);
             });
     }
     function _actnShowModal(modal) {
@@ -29055,7 +29070,7 @@ window.apexFileDropHandler = function(e){
         modal.style.display = 'flex';
         // H-3 focus trap loop.
         var focusables = modal.querySelectorAll('button, [href], input, textarea, [tabindex]:not([tabindex="-1"])');
-        if (focusables.length) { setTimeout(function() { focusables[0].focus(); }, 40); }
+        if (focusables.length) { focusables[0].focus(); }
         modal._actnKeyHandler = function(e) {
             if (modal.style.display === 'none') return;
             if (e.key === 'Escape') { e.preventDefault(); window.apexDeclineApproval(); return; }
