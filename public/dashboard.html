@@ -23932,6 +23932,13 @@ function ftAction(tool, args, onSuccess) {
     });
 }
 
+var _ftCompleteCtx = null;
+function _ftCancelComplete() {
+    if (!_ftCompleteCtx) return;
+    _ftCompleteCtx.row.innerHTML = _ftCompleteCtx.orig;
+    _ftCompleteCtx = null;
+}
+
 function ftCompleteTask(taskId, coKey, btnEl) {
     if (!taskId) return;
     // Find the task row element — work up from the button to the containing row div
@@ -23939,6 +23946,7 @@ function ftCompleteTask(taskId, coKey, btnEl) {
     if (!row) { _ftCompleteSimple(taskId, coKey, btnEl); return; }
     // Show inline next-task prompt
     var orig = row.innerHTML;
+    _ftCompleteCtx = { row: row, orig: orig };
     var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
     var isoTomorrow = tomorrow.toISOString().slice(0,10) + 'T09:00:00';
     var quick = [
@@ -23977,6 +23985,7 @@ function ftCompleteTask(taskId, coKey, btnEl) {
         + '<button onclick="_ftCompleteWithClose(\''+taskId+'\',\''+uid+'\',\''+_esc(coKey||'')+'\',this)" class="ds-btn xs amber">Close</button>'
         + '<button onclick="_ftCompleteSimple(\''+taskId+'\',\''+_esc(coKey||'')+'\',null)" class="ds-btn xs">Done only</button>'
         + '</div>'
+        + '<button onclick="_ftCancelComplete()" class="ds-btn xs" style="width:100%;margin-top:6px;opacity:0.55">✕ Cancel</button>'
         + '</div>';
     var ti = document.getElementById(uid + '_title');
     if (ti) { ti.focus(); ti.addEventListener('keydown', function(e){ if(e.key==='Enter') _ftCompleteWithNext(taskId, uid, coKey||'', null); }); }
@@ -23990,6 +23999,7 @@ function _ftCompleteWithNext(taskId, uid, coKey, btn) {
     var due = dateVal ? dateVal + 'T09:00:00' : new Date(Date.now()+86400000).toISOString().slice(0,10)+'T09:00:00';
     if (btn) { btn.disabled=true; btn.textContent='…'; }
     ftAction('complete_task', { id:taskId, next_title:title.trim(), next_due_at:due }, function() {
+        _ftCompleteCtx = null;
         _ftAfterTaskComplete(coKey);
     }).catch(function(e){ showToast('Could not complete task: '+(e.message||'unknown'), 'error'); if(btn){btn.disabled=false;btn.textContent='Book & Complete';} });
 }
@@ -23998,8 +24008,24 @@ function _ftCompleteWithClose(taskId, uid, coKey, btn) {
     var sel = document.getElementById(uid+'_close');
     var reason = sel ? sel.value : '';
     if (!reason) { showToast('Select a close reason first', 'warning'); if(sel){sel.style.outline='1px solid #f59e0b';setTimeout(function(){sel.style.outline='';},1500);} return; }
+    // Two-click confirm pattern for destructive close action
+    if (btn && !btn._closeConfirming) {
+        btn._closeConfirming = true;
+        var origText = btn.textContent;
+        var origStyle = btn.getAttribute('style') || '';
+        btn.textContent = '⚠ Confirm close?';
+        btn.style.cssText = (origStyle ? origStyle + ';' : '') + 'background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.5);color:#ef4444';
+        btn._closeTimer = setTimeout(function() {
+            btn._closeConfirming = false;
+            btn.textContent = origText;
+            btn.setAttribute('style', origStyle);
+        }, 3000);
+        return;
+    }
+    if (btn && btn._closeTimer) { clearTimeout(btn._closeTimer); btn._closeConfirming = false; }
     if (btn) { btn.disabled=true; btn.textContent='…'; }
     ftAction('complete_task', { id:taskId, close_reason:reason, confirm_close:true }, function() {
+        _ftCompleteCtx = null;
         _ftAfterTaskComplete(coKey);
     }).catch(function(e){ showToast('Could not close: '+(e.message||'unknown'), 'error'); if(btn){btn.disabled=false;btn.textContent='Close';} });
 }
@@ -24009,6 +24035,7 @@ function _ftCompleteQuick(taskId, coKey, nextTitle, daysAhead, btn) {
     var d = new Date(); d.setDate(d.getDate() + daysAhead);
     var due = d.toISOString().slice(0, 10) + 'T09:00:00';
     ftAction('complete_task', { id: taskId, next_title: nextTitle, next_due_at: due }, function() {
+        _ftCompleteCtx = null;
         _ftAfterTaskComplete(coKey);
     }).catch(function(e){ showToast('Could not complete task: '+(e.message||'unknown'), 'error'); if (btn) { btn.disabled = false; } });
 }
@@ -24030,36 +24057,122 @@ function _ftAfterTaskComplete(coKey) {
     }, 400);
 }
 
+var _ftDealPending = null;
+
 function ftUpdateDeal(id, stage, selectEl) {
     if (!id || !stage) return;
-    if (stage === 'won') {
-        if (!confirm('Mark this deal as funded (Won)?')) {
-            if (selectEl) selectEl.value = selectEl.dataset.prev || 'proposal';
-            return;
-        }
-        ftAction('update_deal', { id:id, stage:'won' }, function() {
-            fetchFTProjects(); fetchFTDeals(); fetchFTFunded();
-        }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); });
+    if (stage === 'won' || stage === 'lost' || stage === 'lost_accepted') {
+        _ftDealModal(id, stage, selectEl);
         return;
     }
-    if (stage === 'lost' || stage === 'lost_accepted') {
-        var reasons = { credit:'Credit issue', trading_time:'Trading time', turnover:'Turnover', sector:'Sector restriction', affordability:'Affordability', other:'Other' };
-        var opts = Object.keys(reasons).map(function(k){ return k+': '+reasons[k]; }).join('\n');
-        var chosen = prompt('Decline reason (enter key):\n\n'+opts+'\n\ncredit | trading_time | turnover | sector | affordability | other');
-        if (!chosen) { if(selectEl) selectEl.value = selectEl.dataset.prev||'proposal'; return; }
-        var detail = prompt('Decline detail (optional):') || '';
-        ftAction('update_deal', { id:id, stage:'lost', decline_reason:chosen.trim(), decline_detail:detail }, function() {
-            fetchFTProjects(); fetchFTDeals();
-        }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); });
-        return;
-    }
-    // Store previous value for rollback
     if (selectEl) selectEl.dataset.prev = selectEl.dataset.prev || stage;
     ftAction('update_deal', { id:id, stage:stage }, function() {
         if (selectEl) selectEl.dataset.prev = stage;
         if (selectEl) { selectEl.classList.add('ft-sel-flash'); setTimeout(function(){ selectEl.classList.remove('ft-sel-flash'); }, 900); }
         fetchFTProjects();
     }).catch(function(e){ showToast('Could not update deal: '+(e.message||'unknown'), 'error'); if(selectEl) selectEl.value=selectEl.dataset.prev||stage; });
+}
+
+function _ftDealModal(id, stage, selectEl) {
+    _ftDealPending = { id: id, stage: stage, selectEl: selectEl };
+    var modal = document.getElementById('ft-deal-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'ft-deal-modal';
+        modal.className = 'ds-modal-backdrop';
+        modal.style.cssText = 'display:none;align-items:center;justify-content:center;z-index:600';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'ft-deal-modal-title');
+        modal.onclick = function(e) { if (e.target === modal) _ftCloseDealModal(); };
+        modal.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab') return;
+            var focusables = Array.from(modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (!focusables.length) return;
+            var first = focusables[0], last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+        document.body.appendChild(modal);
+    }
+    var isWon = stage === 'won';
+    modal.innerHTML = '<div class="ds-modal-box" style="width:420px;max-width:92vw">'
+        + '<div class="ds-modal-header"><span id="ft-deal-modal-title">' + (isWon ? 'Mark as Funded' : 'Decline Deal') + '</span>'
+        + '<button class="ds-modal-close" onclick="_ftCloseDealModal()" aria-label="Close">&times;</button></div>'
+        + '<div class="ds-modal-body" style="display:flex;flex-direction:column;gap:14px">'
+        + (isWon
+            ? '<p style="margin:0;font-size:13px;color:var(--text-mute)">Mark this deal as <strong style="color:var(--ax-acc)">Won / Funded</strong>? This will move it to your funded pipeline.</p>'
+            : '<div><label for="ft-deal-reason" style="display:block;font:600 10px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:var(--text-mute);margin-bottom:7px">DECLINE REASON</label>'
+            + '<select id="ft-deal-reason" class="ds-input" style="width:100%;box-sizing:border-box">'
+            + '<option value="">Select a reason…</option>'
+            + '<option value="credit">Credit issue</option>'
+            + '<option value="trading_time">Trading time</option>'
+            + '<option value="turnover">Turnover</option>'
+            + '<option value="sector">Sector restriction</option>'
+            + '<option value="affordability">Affordability</option>'
+            + '<option value="other">Other</option>'
+            + '</select></div>'
+            + '<div><label for="ft-deal-detail" style="display:block;font:600 10px/1 \'JetBrains Mono\',monospace;letter-spacing:.1em;color:var(--text-mute);margin-bottom:7px">DETAIL <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>'
+            + '<input id="ft-deal-detail" type="text" class="ds-input" placeholder="Additional detail…" style="width:100%;box-sizing:border-box" autocomplete="off" maxlength="300"></div>')
+        + '<div id="ft-deal-err" role="alert" style="display:none;color:#ef4444;font-size:11px;padding:6px 10px;background:rgba(239,68,68,0.07);border-radius:5px;border:1px solid rgba(239,68,68,0.18)"></div>'
+        + '</div>'
+        + '<div class="ds-modal-footer">'
+        + '<button class="ds-btn" onclick="_ftCloseDealModal()">Cancel</button>'
+        + '<button class="ds-btn ' + (isWon ? 'cyan' : '') + '" id="ft-deal-confirm-btn" onclick="_ftConfirmDeal()"'
+        + (isWon ? '' : ' style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:#ef4444"')
+        + '>' + (isWon ? 'Mark as Won' : 'Decline Deal') + '</button>'
+        + '</div></div>';
+    modal.style.display = 'flex';
+    var first = modal.querySelector('#ft-deal-reason, #ft-deal-confirm-btn');
+    if (first) first.focus();
+}
+
+function _ftCloseDealModal() {
+    var modal = document.getElementById('ft-deal-modal');
+    if (modal) modal.style.display = 'none';
+    if (_ftDealPending && _ftDealPending.selectEl) {
+        _ftDealPending.selectEl.value = _ftDealPending.selectEl.dataset.prev || 'proposal';
+    }
+    _ftDealPending = null;
+}
+
+function _ftConfirmDeal() {
+    if (!_ftDealPending) return;
+    var p = _ftDealPending;
+    var btn = document.getElementById('ft-deal-confirm-btn');
+    var errEl = document.getElementById('ft-deal-err');
+    if (p.stage === 'won') {
+        if (btn) { btn.textContent = 'Processing…'; btn.disabled = true; }
+        ftAction('update_deal', { id: p.id, stage: 'won' }, function() {
+            _ftDealPending = null;
+            var modal = document.getElementById('ft-deal-modal');
+            if (modal) modal.style.display = 'none';
+            fetchFTProjects(); fetchFTDeals(); fetchFTFunded();
+        }).catch(function(e) {
+            if (btn) { btn.textContent = 'Mark as Won'; btn.disabled = false; }
+            showToast('Could not update deal: ' + (e.message || 'unknown'), 'error');
+        });
+        return;
+    }
+    var reasonEl = document.getElementById('ft-deal-reason');
+    var chosen = reasonEl ? reasonEl.value : '';
+    if (!chosen) {
+        if (errEl) { errEl.textContent = 'Please select a decline reason.'; errEl.style.display = 'block'; }
+        if (reasonEl) reasonEl.focus();
+        return;
+    }
+    if (errEl) errEl.style.display = 'none';
+    var detail = (document.getElementById('ft-deal-detail') || {}).value || '';
+    if (btn) { btn.textContent = 'Processing…'; btn.disabled = true; }
+    ftAction('update_deal', { id: p.id, stage: 'lost', decline_reason: chosen, decline_detail: detail }, function() {
+        _ftDealPending = null;
+        var modal = document.getElementById('ft-deal-modal');
+        if (modal) modal.style.display = 'none';
+        fetchFTProjects(); fetchFTDeals();
+    }).catch(function(e) {
+        if (btn) { btn.textContent = 'Decline Deal'; btn.disabled = false; }
+        showToast('Could not update deal: ' + (e.message || 'unknown'), 'error');
+    });
 }
 
 function ftInitConnect() { window.location.href = '/api/funding-time/oauth/start'; }
@@ -24135,7 +24248,9 @@ function ftCloseTaskModal() {
 // Fix 12: Global Escape key to close open modals
 document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
-    var m = document.getElementById('ft-task-modal');
+    var m = document.getElementById('ft-deal-modal');
+    if (m && m.style.display !== 'none') { _ftCloseDealModal(); return; }
+    m = document.getElementById('ft-task-modal');
     if (m && m.style.display !== 'none') { ftCloseTaskModal(); return; }
     var actnRules = document.getElementById('actnRulesPanel');
     if (actnRules && actnRules.classList.contains('open')) {
@@ -29036,6 +29151,7 @@ window.apexFileDropHandler = function(e){
         fetch('/api/tasks', { headers: _h(), signal: _actnModalCtrl.signal })
             .then(function(r) { return r.json(); })
             .then(function(d) {
+                if (_actnPendingModalId !== taskId) return;
                 var tasks = d.tasks || d || [];
                 var task = (Array.isArray(tasks) ? tasks : []).filter(function(t) { return String(t.id) === String(taskId); })[0] || {};
                 _actnLastPendingTask = task;
