@@ -42003,6 +42003,198 @@ _loadConnections();
     padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 8px) !important;
   }
 }
+
+/* ══ APEX v13 — Visual Refinement ═══════════════════════════════════════════
+   Single pass. Unified indigo accent · blue-black depth · 8 px radii ·
+   nav pill · type scale lift · button presence · page ambiance.
+   Later document position beats prior !important cascade on custom props.
+══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · Tokens ─────────────────────────────────────────────────────────────── */
+:root {
+  /* Single UI accent: indigo. Cyan (#22d3ee) reserved for live-data only. */
+  --ax-acc:   #6366f1;
+  --ax-acc2:  #818cf8;
+  --ax-accd:  rgba(99,102,241,0.1);
+  --ax-bd-a:  rgba(99,102,241,0.22);
+  --apex-live:     #22d3ee;
+  --apex-live-dim: rgba(34,211,238,0.12);
+  /* Blue-black surfaces — space-dark, not grey-dark */
+  --ax-bg:  #02020c;
+  --ax-s1:  rgba(255,255,255,0.028);
+  --ax-s2:  rgba(255,255,255,0.052);
+  /* Borders: more structure */
+  --ax-bd:   rgba(255,255,255,0.09);
+  --ax-bd-h: rgba(255,255,255,0.16);
+  /* Text: fractionally warmer */
+  --ax-tx0: #f4f4f7;
+  --ax-tx1: rgba(244,244,247,0.6);
+  --ax-tx2: rgba(244,244,247,0.3);
+  --ax-tx3: rgba(244,244,247,0.12);
+}
+
+/* 2 · Base background ────────────────────────────────────────────────────── */
+body { background: #02020c !important; }
+
+/* 3 · Page ambient ───────────────────────────────────────────────────────── */
+.page {
+  background: radial-gradient(ellipse at 20% 0%, rgba(99,102,241,0.045) 0%, transparent 55%) !important;
+}
+
+/* 4 · Topbar ─────────────────────────────────────────────────────────────── */
+.topbar {
+  background: linear-gradient(to right,
+    rgba(99,102,241,0.09) 0%,
+    rgba(2,2,12,0.95) 220px,
+    rgba(2,2,12,0.95) 100%) !important;
+  border-bottom: 1px solid rgba(99,102,241,0.14) !important;
+}
+.brand-ring {
+  border-color: rgba(99,102,241,0.65) !important;
+  border-radius: 6px !important;
+}
+.brand-ring-dot { background: #818cf8 !important; border-radius: 2px !important; }
+.clock-time { font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0.03em !important; }
+.topbar-pill {
+  border-radius: 6px !important;
+  background: rgba(99,102,241,0.07) !important;
+  border-color: rgba(99,102,241,0.18) !important;
+}
+.topbar-pill:hover { border-color: rgba(99,102,241,0.35) !important; }
+.apex-metric-lbl { font-size: 9px !important; }
+.apex-metric-val { font-size: 13px !important; font-weight: 600 !important; }
+
+/* 5 · Sidebar nav ────────────────────────────────────────────────────────── */
+.bottom-nav {
+  background: rgba(2,2,12,0.97) !important;
+  border-right: 1px solid rgba(99,102,241,0.1) !important;
+}
+@media (min-width: 900px) {
+  .bottom-nav .nav-btn {
+    margin: 1px 8px !important;
+    width: calc(100% - 16px) !important;
+    padding: 0 10px !important;
+    height: 40px !important;
+    border-radius: 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+    color: rgba(244,244,247,0.32) !important;
+  }
+  .bottom-nav .nav-btn:hover {
+    color: rgba(244,244,247,0.78) !important;
+    background: rgba(255,255,255,0.045) !important;
+  }
+  .bottom-nav .nav-btn.active {
+    color: #c7d2fe !important;
+    background: rgba(99,102,241,0.14) !important;
+    box-shadow: inset 3px 0 0 #6366f1 !important;
+    border-left: none !important;
+  }
+  .bottom-nav .nav-btn.active::before { display: none !important; }
+  .bottom-nav .nav-icon {
+    font-size: 15px !important;
+    opacity: 0.6 !important;
+    width: 20px !important;
+  }
+  .bottom-nav .nav-btn.active .nav-icon,
+  .bottom-nav .nav-btn:hover .nav-icon { opacity: 1 !important; }
+  .bottom-nav .nav-label {
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+  }
+}
+.ds-sidebar-footer { border-top: 1px solid rgba(99,102,241,0.1) !important; }
+
+/* 6 · DS Panels ──────────────────────────────────────────────────────────── */
+.ds-panel, .ds-panel-body {
+  border-radius: 8px !important;
+  border: 1px solid rgba(255,255,255,0.09) !important;
+}
+.ds-panel-header {
+  border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+  padding: 10px 14px !important;
+}
+.ds-page-title { font-size: 15px !important; }
+
+/* 7 · Stat cards ─────────────────────────────────────────────────────────── */
+.ds-stat-card {
+  border-radius: 8px !important;
+  border: 1px solid rgba(255,255,255,0.09) !important;
+  padding: 12px 14px !important;
+}
+.ds-stat-card::before { height: 2px !important; opacity: 0.9 !important; }
+.ds-stat-value { font-size: 24px !important; font-weight: 600 !important; }
+.ds-stat-label { font-size: 9px !important; }
+.ds-stat-sub { font-size: 10px !important; }
+
+/* 8 · Buttons ────────────────────────────────────────────────────────────── */
+.send-btn {
+  background: #6366f1 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.send-btn:hover {
+  background: #818cf8 !important;
+  box-shadow: 0 0 12px rgba(99,102,241,0.3) !important;
+}
+.gate-btn-approve {
+  background: rgba(34,197,94,0.14) !important;
+  border-color: rgba(34,197,94,0.3) !important;
+  border-radius: 7px !important;
+}
+.gate-btn-approve:hover {
+  background: rgba(34,197,94,0.22) !important;
+  box-shadow: 0 0 10px rgba(34,197,94,0.14) !important;
+}
+.actn-card-btn.approve {
+  background: rgba(39,174,96,0.14) !important;
+  border-color: rgba(39,174,96,0.32) !important;
+  border-radius: 6px !important;
+}
+.actn-card-btn.approve:hover { box-shadow: 0 0 10px rgba(39,174,96,0.14) !important; }
+
+/* 9 · Input zone ─────────────────────────────────────────────────────────── */
+.input-zone {
+  height: 54px !important;
+  border-top: 1px solid rgba(99,102,241,0.1) !important;
+}
+.chat-input {
+  border-radius: 6px !important;
+  height: 34px !important;
+}
+.chat-input:focus {
+  border-color: rgba(99,102,241,0.4) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.08) !important;
+}
+.mic-btn, .clear-chat-btn, .auto-listen-btn { border-radius: 6px !important; }
+
+/* 10 · Card radii ────────────────────────────────────────────────────────── */
+.ft-co, .ft-metric-card, .ft-deal-card, .ft-pipe-total,
+.actn-card2, .agd-hero, .agd-section, .agd-tool,
+.office-dept-card, .portal-exec-card, .portal-dept-card, .portal-da-card,
+.ec-card, .ec-card-ceo, .civ-card, .civ-sess-item,
+.gate-card, .gate-rail-panel { border-radius: 8px !important; }
+.ft-col-wrap { border-radius: 10px !important; }
+
+/* 11 · Focus ring ────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(99,102,241,0.55) !important;
+  outline-offset: 2px !important;
+  border-radius: 3px !important;
+}
+
+/* 12 · Scrollbars ────────────────────────────────────────────────────────── */
+* { scrollbar-color: rgba(99,102,241,0.18) transparent !important; }
+*::-webkit-scrollbar { width: 4px !important; height: 4px !important; }
+*::-webkit-scrollbar-track { background: transparent !important; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.18) !important;
+  border-radius: 2px !important;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.35) !important; }
+
+/* ══ END APEX v13 ══ */
 </style>
 
 <script>
