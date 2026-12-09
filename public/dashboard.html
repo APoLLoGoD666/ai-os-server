@@ -23699,25 +23699,7 @@ function fetchFTFunded(silent) {
 
 function fetchFTSummary() {
     var panel = document.getElementById('ft-intel-panel');
-    // Render immediately from already-loaded companies data if available
-    if (_ftCompaniesData.companies && _ftCompaniesData.companies.length) {
-        var _cos = _ftCompaniesData.companies; var _unl = _ftCompaniesData.unlinked_tasks || [];
-        var _live=0, _pipe=0, _od=0, _bySt={};
-        _cos.forEach(function(co){ (co.live_deals||[]).forEach(function(d){ _live++; _pipe+=parseFloat(d.value||d.amount||0); var s=(d.stage||'other').toLowerCase(); _bySt[s]=(_bySt[s]||0)+1; }); _od+=co.overdue_task_count||0; });
-        var _allT=_unl.length; _cos.forEach(function(co){ _allT+=(co.tasks||[]).length; });
-        var _act=_cos.filter(function(c){return c.status==='active';}).length;
-        var _pro=_cos.filter(function(c){return c.status==='prospect';}).length;
-        var _fun=_cos.filter(function(c){return c.status==='past_client';}).length;
-        var _derived = { total_live_deals:_live, pipeline_value:_pipe, total_tasks:_allT, overdue_tasks:_od, deals_by_stage:_bySt };
-        if (panel) panel.innerHTML = _renderFTIntel(_derived)
-            + '<div class="ft-detail-sec" style="margin-top:14px">Company Breakdown</div>'
-            + '<div class="ft-metric-grid" style="grid-template-columns:repeat(3,1fr)">'
-            + '<div class="ft-metric-card ft-metric-card-amber"><div class="ft-metric-label">Active</div><div class="ft-metric-val ds-tabnum" style="color:var(--amber)">'+_act+'</div><div class="ft-metric-sub">with live deals</div></div>'
-            + '<div class="ft-metric-card ft-metric-card-cyan"><div class="ft-metric-label">Prospects</div><div class="ft-metric-val ds-tabnum" style="color:var(--cyan)">'+_pro+'</div><div class="ft-metric-sub">in conversation</div></div>'
-            + '<div class="ft-metric-card ft-metric-card-green"><div class="ft-metric-label">Funded</div><div class="ft-metric-val ds-tabnum" style="color:var(--green)">'+_fun+'</div><div class="ft-metric-sub">past clients</div></div>'
-            + '</div>';
-    }
-    if (panel && !(_ftCompaniesData.companies && _ftCompaniesData.companies.length)) panel.innerHTML = '<div class="ds-loading-msg">Loading…</div>';
+    if (panel) panel.innerHTML = '<div class="ds-loading-msg">Loading…</div>';
     fetch('/api/funding-time/data?view=summary', { headers: buildApiHeaders() })
         .then(function(r) { return r.json(); })
         .then(function(d) {
