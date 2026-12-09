@@ -23873,7 +23873,7 @@ function fetchFTTasks(silent) {
                     + '<div class="ft-diary-task-body">'
                     + '<div class="ft-diary-task-title">' + _esc(title) + '</div>'
                     + '<div class="ft-diary-task-meta">'
-                    + (daysStr ? '<span class="ft-diary-task-date" style="color:' + dateColor + '">' + daysStr + '</span>' : '')
+                    + (daysStr ? '<span class="ft-diary-task-date" style="color:' + dateColor + '"' + (over ? ' role="status" aria-label="Overdue: ' + daysStr + '"' : '') + '>' + daysStr + '</span>' : '')
                     + (who ? '<span class="ft-diary-task-who">' + _esc(who) + '</span>' : '')
                     + (ph ? '<a href="tel:' + ph + '" onclick="event.stopPropagation()" class="ft-diary-task-phone">&#128222; ' + ph + '</a>' : '')
                     + '</div>'
@@ -23910,7 +23910,7 @@ function fetchFTTasks(silent) {
             var totalTasks = tasks.length;
             var diarySummary = '<div class="ft-diary-summary" style="margin-bottom:14px">'
                 + '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:rgba(255,255,255,0.65)">' + totalTasks + '</div><div class="ft-diary-summary-label">Total</div></div>'
-                + (overdue.length  ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#ef4444">' + overdue.length  + '</div><div class="ft-diary-summary-label">Overdue</div></div>'   : '')
+                + (overdue.length  ? '<div class="ft-diary-summary-item" role="status" aria-label="' + overdue.length + ' overdue task' + (overdue.length !== 1 ? 's' : '') + '"><div class="ft-diary-summary-val" style="color:#ef4444">' + overdue.length  + '</div><div class="ft-diary-summary-label">Overdue</div></div>'   : '')
                 + (today.length    ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#f59e0b">' + today.length    + '</div><div class="ft-diary-summary-label">Today</div></div>'     : '')
                 + (thisWeek.length ? '<div class="ft-diary-summary-item"><div class="ft-diary-summary-val" style="color:#06b6d4">' + thisWeek.length + '</div><div class="ft-diary-summary-label">This Week</div></div>' : '')
                 + '</div>';
@@ -23951,6 +23951,8 @@ function _ftCancelComplete() {
 
 function ftCompleteTask(taskId, coKey, btnEl) {
     if (!taskId) return;
+    // Close any previously open completion form before opening a new one (#15/#16)
+    if (_ftCompleteCtx) { _ftCancelComplete(); }
     // Find the task row element — work up from the button to the containing row div
     var row = btnEl ? btnEl.closest('[style*="border-bottom"]') : null;
     if (!row) { _ftCompleteSimple(taskId, coKey, btnEl); return; }
@@ -28678,7 +28680,7 @@ window.apexFileDropHandler = function(e){
                 var meta = task.metadata || {};
                 var da = (meta.dispatch && meta.dispatch.slug) ? meta.dispatch.slug.replace(/-/g,' ').toUpperCase() + ' AGENT' : (dSlug ? dSlug.toUpperCase() + ' AGENT' : '');
                 var oa = (meta.execution && meta.execution.office && meta.execution.office.agent) ? '→ ' + meta.execution.office.agent.replace(/-/g,' ').toUpperCase() : '';
-                agentBar.innerHTML = (da ? '<span style="color:#7dd3fc">' + da + '</span>' : '') + (oa ? '<span style="color:#4ade80">' + oa + '</span>' : '');
+                agentBar.innerHTML = (da ? '<span style="color:#7dd3fc">' + _actnEscape(da) + '</span>' : '') + (oa ? '<span style="color:#4ade80">' + _actnEscape(oa) + '</span>' : '');
             }
             var entries = [];
             var slugRoot = dSlug ? dSlug.split('-')[0] : '';
