@@ -11830,6 +11830,7 @@ if(pipe){
                   ws.onclose=function(){document.getElementById('apx-dot').style.background='#ef4444';var st=document.getElementById('apx-stat');st.style.color='#ef4444';st.textContent='OFFLINE';setTimeout(wsConnect,Math.min(30000,2000*Math.pow(2,wsR++)));};
                   ws.onmessage=function(e){
                     var ev;try{ev=JSON.parse(e.data);}catch(_){return;}
+                    if(!ev||typeof ev!=='object'||Array.isArray(ev))return;
                     if(ev.type==='history'){
                       var hist=ev.events||[];
                       for(var hi=Math.max(0,hist.length-30);hi<hist.length;hi++){
@@ -20293,6 +20294,7 @@ async function fetchSystemAgents() {
         var successRuns = runs.filter(function(r){ return r.success || r.status === 'committed'; }).length;
         window._stackPipelineData.claude = runs.length + ' runs';
         window._stackPipelineData.memory = successRuns + ' saved';
+        window._stackPipelineData._cachedAt = Date.now();
 
         // Service status strip
         var recentRuns = runs.filter(function(r){ return new Date(r.created_at) > Date.now()-3600000; });
@@ -20505,6 +20507,11 @@ window._stackPipelineData = window._stackPipelineData || {
 };
 
 function initStackPipeline() {
+    // Invalidate stale cache (data older than 5 min shows as fresh defaults)
+    var _now = Date.now();
+    if (!window._stackPipelineData || !window._stackPipelineData._cachedAt || (_now - window._stackPipelineData._cachedAt) > 300000) {
+        window._stackPipelineData = { voice: 'live', claude: '—', memory: '—', vault: '—', github: 'main', render: 'online', _cachedAt: _now };
+    }
     var canvas = document.getElementById('sys-stack-canvas');
     if (!canvas) return;
     if (canvas._rafId) { cancelAnimationFrame(canvas._rafId); canvas._rafId = 0; }
@@ -23009,7 +23016,7 @@ function _ftActiveCoCard(co) {
         + '<div class="ft-co-hdr" role="button" tabindex="0" aria-label="Toggle ' + _esc(co.name) + ' details" onclick="ftToggleCompany(\'' + _esc(key) + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ftToggleCompany(\'' + _esc(key) + '\')}">'
         + '<div style="flex:1;min-width:0">'
         + '<div class="ft-co-name">' + _esc(co.name)
-            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill">&#9888; ' + co.overdue_task_count + '</span>' : '')
+            + (co.overdue_task_count > 0 ? '<span class="ft-od-pill" role="status" aria-label="' + co.overdue_task_count + ' overdue task' + (co.overdue_task_count !== 1 ? 's' : '') + '">&#9888; ' + co.overdue_task_count + '</span>' : '')
             + (closingSoon > 0 ? '<span class="ft-closing-badge">&#9711; ' + closingSoon + '</span>' : '')
             + '</div>'
         + '<div style="display:flex;align-items:center;gap:7px;margin-top:3px">'
@@ -23097,7 +23104,7 @@ function _ftProspectCard(co) {
     }
 
     var overdueBadge = co.overdue_task_count > 0
-        ? '<span class="ft-od-pill">&#9888; ' + co.overdue_task_count + '</span>' : '';
+        ? '<span class="ft-od-pill" role="status" aria-label="' + co.overdue_task_count + ' overdue task' + (co.overdue_task_count !== 1 ? 's' : '') + '">&#9888; ' + co.overdue_task_count + '</span>' : '';
     var borderCls = (ntOver || co.overdue_task_count > 0) ? 'ft-co-overdue' : '';
 
     return '<div class="ft-co ' + borderCls + '" data-co-key="' + _esc(key) + '">'
@@ -27863,9 +27870,10 @@ window.apexFileDropHandler = function(e){
             _actWs.onmessage = function(e) {
                 try {
                     var msg = JSON.parse(e.data);
-                    if (msg.events) {
-                        _actEvents = msg.events.map(function(ev) { return { type: ev.type, ts: ev.ts, data: ev.data }; });
-                    } else if (msg.type) {
+                    if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return;
+                    if (Array.isArray(msg.events)) {
+                        _actEvents = msg.events.map(function(ev) { return ev && typeof ev === 'object' ? { type: ev.type, ts: ev.ts, data: ev.data } : {}; });
+                    } else if (typeof msg.type === 'string') {
                         msg._new = true;
                         _actEvents.unshift({ type: msg.type, ts: msg.ts || new Date().toISOString(), data: msg.data, _new: true });
                         if (_actEvents.length > 200) _actEvents.length = 200;
@@ -28165,12 +28173,23 @@ window.apexFileDropHandler = function(e){
             var t = _q(el, '.apex-disclosure-trigger');
             if (t) t.setAttribute('aria-expanded', 'false');
         }
+        var _initTimer = null;
         function initAll(container) {
-            try {
-                var root = container || document;
-                var nodes = root.querySelectorAll('.apex-disclosure:not([data-disclosure-init])');
-                for (var i = 0; i < nodes.length; i++) init(nodes[i]);
-            } catch (_) {}
+            if (container) {
+                try {
+                    var nodes = container.querySelectorAll('.apex-disclosure:not([data-disclosure-init])');
+                    for (var i = 0; i < nodes.length; i++) init(nodes[i]);
+                } catch (_) {}
+                return;
+            }
+            if (_initTimer) return;
+            _initTimer = setTimeout(function() {
+                _initTimer = null;
+                try {
+                    var nodes = document.querySelectorAll('.apex-disclosure:not([data-disclosure-init])');
+                    for (var i = 0; i < nodes.length; i++) init(nodes[i]);
+                } catch (_) {}
+            }, 30);
         }
         return { init: init, initAll: initAll, open: open, close: close };
     })();
@@ -29627,8 +29646,10 @@ window.apexFileDropHandler = function(e){
         if (!el || !list) return;
         el.setAttribute('data-apex-state', 'loading');
         list.setAttribute('aria-busy', 'true');
+        var ctrl = new AbortController();
+        var timer = setTimeout(function() { ctrl.abort(); }, 10000);
         Promise.all(_KN_DOMAINS.map(function(d) {
-            return fetch('/api/knowledge/gaps?domain=' + encodeURIComponent(d) + '&limit=1', { headers: _h() })
+            return fetch('/api/knowledge/gaps?domain=' + encodeURIComponent(d) + '&limit=1', { headers: _h(), signal: ctrl.signal })
                 .then(function(r) { return r.json(); })
                 .then(function(body) {
                     var gapCount = 0;
@@ -29637,8 +29658,9 @@ window.apexFileDropHandler = function(e){
                     if (body && typeof body.count === 'number') gapCount = body.count;
                     return { domain: d, gapCount: gapCount };
                 })
-                .catch(function() { return { domain: d, gapCount: null }; });
+                .catch(function(e) { return { domain: d, gapCount: null }; });
         })).then(function(results) {
+            clearTimeout(timer);
             list.removeAttribute('aria-busy');
             var html = results.map(function(r) {
                 var label   = _escapeHtml(_KN_DOMAIN_LABELS[r.domain] || r.domain);
@@ -29651,6 +29673,7 @@ window.apexFileDropHandler = function(e){
             list.innerHTML = html;
             el.setAttribute('data-apex-state', 'ready');
         }).catch(function() {
+            clearTimeout(timer);
             el.setAttribute('data-apex-state', 'failed');
             list.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Coverage unavailable.</div>';
         });
@@ -30579,15 +30602,15 @@ window.apexFileDropHandler = function(e){
                 var nowZone  = document.getElementById('inZoneNow');
                 var nowEl    = document.getElementById('inZoneNowBody');
                 var nowCount = document.getElementById('inZoneNowCount');
-                var nowItems = (d.now || []).slice(0, 3);
+                var nowItems = (Array.isArray(d.now) ? d.now : []).slice(0, 3);
                 if (nowZone) nowZone.style.display = nowItems.length ? '' : 'none';
                 if (nowCount) nowCount.textContent = nowItems.length ? nowItems.length : '';
                 if (nowEl) {
-                    nowEl.innerHTML = nowItems.map(function(item, i) {
+                    nowEl.innerHTML = nowItems.filter(Boolean).map(function(item, i) {
                         return '<div class="in-now-item">' +
                             '<div class="in-now-header">' +
                                 '<span class="in-now-num">' + (i + 1) + '</span>' +
-                                '<span class="in-now-action">' + _intelEsc(item.action || '') + '</span>' +
+                                '<span class="in-now-action">' + _intelEsc((item && item.action) || '') + '</span>' +
                             '</div>' +
                         '</div>';
                     }).join('');
@@ -30597,12 +30620,12 @@ window.apexFileDropHandler = function(e){
                 var oppZone  = document.getElementById('inZoneOpp');
                 var oppEl    = document.getElementById('inZoneOppBody');
                 var oppCount = document.getElementById('inZoneOppCount');
-                var oppItems = (d.opportunities || []).slice(0, 3);
+                var oppItems = (Array.isArray(d.opportunities) ? d.opportunities : []).slice(0, 3);
                 if (oppZone) oppZone.style.display = oppItems.length ? '' : 'none';
                 if (oppCount) oppCount.textContent = oppItems.length ? oppItems.length : '';
                 if (oppEl) {
-                    oppEl.innerHTML = oppItems.map(function(item) {
-                        var urg = (item.urgency || 'low').toLowerCase();
+                    oppEl.innerHTML = oppItems.filter(Boolean).map(function(item) {
+                        var urg = ((item && item.urgency) || 'low').toLowerCase();
                         return '<div class="in-opp-item">' +
                             '<div class="in-opp-header">' +
                                 '<span class="in-opp-title">' + _intelEsc(item.title || '') + '</span>' +
@@ -30616,12 +30639,12 @@ window.apexFileDropHandler = function(e){
                 var riskZone  = document.getElementById('inZoneRisk');
                 var riskEl    = document.getElementById('inZoneRiskBody');
                 var riskCount = document.getElementById('inZoneRiskCount');
-                var riskItems = (d.risks || []).slice(0, 4);
+                var riskItems = (Array.isArray(d.risks) ? d.risks : []).slice(0, 4);
                 if (riskZone) riskZone.style.display = riskItems.length ? '' : 'none';
                 if (riskCount) riskCount.textContent = riskItems.length ? riskItems.length : '';
                 if (riskEl) {
-                    riskEl.innerHTML = riskItems.map(function(item) {
-                        var sev = (item.severity || 'medium').toLowerCase();
+                    riskEl.innerHTML = riskItems.filter(Boolean).map(function(item) {
+                        var sev = ((item && item.severity) || 'medium').toLowerCase();
                         return '<div class="in-risk-item">' +
                             '<span class="in-risk-badge ' + _intelEsc(sev) + '">' + sev + '</span>' +
                             '<span class="in-risk-flag">' + _intelEsc(item.flag || '') + '</span>' +
@@ -30633,12 +30656,12 @@ window.apexFileDropHandler = function(e){
                 var watchZone  = document.getElementById('inZoneWatch');
                 var watchEl    = document.getElementById('inZoneWatchBody');
                 var watchCount = document.getElementById('inZoneWatchCount');
-                var watchItems = (d.watch || []).slice(0, 4);
+                var watchItems = (Array.isArray(d.watch) ? d.watch : []).slice(0, 4);
                 if (watchZone) watchZone.style.display = watchItems.length ? '' : 'none';
                 if (watchCount) watchCount.textContent = watchItems.length ? watchItems.length : '';
                 if (watchEl) {
-                    watchEl.innerHTML = watchItems.map(function(item) {
-                        return '<div class="in-watch-item">' + _intelEsc(item.item || '') + '</div>';
+                    watchEl.innerHTML = watchItems.filter(Boolean).map(function(item) {
+                        return '<div class="in-watch-item">' + _intelEsc((item && item.item) || '') + '</div>';
                     }).join('');
                 }
 
@@ -31224,18 +31247,24 @@ window.apexFileDropHandler = function(e){
 
     /* ── GAP-09: Agent capability display ───────────────────────────── */
     function _loadAgentCapabilities() {
-        var el = document.getElementById('agentCapList');
+        var el = document.getElementById('actnCapList');
+        var panelEl = document.getElementById('actnCapPanel');
         var countEl = document.getElementById('agentCapCount');
         if (!el) return;
+        if (panelEl) panelEl.setAttribute('data-apex-state', 'loading');
+        el.setAttribute('aria-busy', 'true');
         fetch('/api/agents/domain', { headers: _h() }).then(function(r) { return r.json(); }).then(function(d) {
-            var agents = d.agents || [];
-            if (!Array.isArray(agents) || !agents.length) {
-                el.innerHTML = '<div style="color:var(--text-mute);font-size:11px">No domain agents registered</div>';
+            el.removeAttribute('aria-busy');
+            if (panelEl) panelEl.setAttribute('data-apex-state', 'ready');
+            var agents = Array.isArray(d.agents) ? d.agents : [];
+            if (!agents.length) {
+                el.innerHTML = window._apexEmptyState ? window._apexEmptyState('empty', 'No domain agents registered') : '<div style="color:var(--text-mute);font-size:11px">No domain agents registered</div>';
                 return;
             }
             if (countEl) countEl.textContent = agents.length + ' agents';
             el.innerHTML = agents.map(function(a) {
-                var agPages = (_cxPageAgentMap[a.slug] || []).join(',');
+                if (!a) return '';
+                var agPages = (_cxPageAgentMap && _cxPageAgentMap[a.slug] || []).join(',');
                 return '<div data-slug="' + (a.slug || '') + '" data-pages="' + agPages + '" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                     '<div style="flex-shrink:0;width:28px;height:28px;border-radius:6px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;color:#00d4ff;font-weight:700">' + (a.name || '?').charAt(0).toUpperCase() + '</div>' +
                     '<div style="flex:1;min-width:0">' +
@@ -31246,8 +31275,11 @@ window.apexFileDropHandler = function(e){
                 '</div>';
             }).join('');
             try { _cxHighlightAgents(_cxActivePage); } catch (_) {}
-        }).catch(function() {
-            el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Domain agents unavailable</div>';
+        }).catch(function(e) {
+            el.removeAttribute('aria-busy');
+            if (panelEl) panelEl.setAttribute('data-apex-state', 'failed');
+            el.innerHTML = window._apexEmptyState ? window._apexEmptyState('error', 'Agent capabilities unavailable') : '<div style="color:#ff4d6d;font-size:11px">Agent capabilities unavailable</div>';
+            console.warn('[APEX] agent capabilities load failed:', e && e.message);
         });
     }
 
@@ -31630,7 +31662,7 @@ window.apexFileDropHandler = function(e){
 
     function _cxHighlightAgents(pageName) {
         try {
-            var list = document.getElementById('agentCapList');
+            var list = document.getElementById('actnCapList');
             if (!list) return;
             var cards = list.querySelectorAll('[data-slug]');
             for (var i = 0; i < cards.length; i++) {
