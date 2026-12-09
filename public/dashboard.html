@@ -9358,7 +9358,7 @@ input:focus:not(:focus-visible) {
       <input type="password" id="apexLoginPw" placeholder="••••••••" autocomplete="current-password" autocapitalize="off" spellcheck="false"
         style="width:100%;background:#0d1424;border:1px solid #1e2d42;border-radius:8px;padding:12px 14px;color:var(--text);font-size:15px;outline:none;letter-spacing:2px;box-sizing:border-box;font-family:inherit;" />
       <button id="apexLoginBtn" onclick="apexDoLogin()" style="width:100%;background:#5b9eff;color:#000;border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:700;letter-spacing:1.5px;cursor:pointer;">SIGN IN</button>
-      <div id="apexLoginErr" style="color:#ff4d6d;font-size:12px;letter-spacing:1px;display:none;text-align:center;font-family:'Courier New',monospace;">Incorrect password.</div>
+      <div id="apexLoginErr" style="color:var(--ax-red);font-size:12px;letter-spacing:1px;display:none;text-align:center;font-family:'Courier New',monospace;">Incorrect password.</div>
     </div>
   </div>
 </div>
@@ -13375,8 +13375,8 @@ if(pipe){
                         <div style="font-size:13px;font-weight:600;color:#e8f4ff" id="apexApprModalTitle">Confirm Approval</div>
                         <div style="font-size:12px;color:var(--text-mute)" id="apexApprModalDesc">—</div>
                         <div style="display:flex;gap:10px">
-                            <button class="ds-btn" style="flex:1;background:rgba(39,174,96,0.15);color:#27ae60;border-color:rgba(39,174,96,0.4);min-height:44px;font-weight:600" data-fn="apexConfirmApproval">Confirm Approval</button>
-                            <button class="ds-btn" style="flex:1;background:rgba(255,77,109,0.08);color:#ff4d6d;border-color:rgba(255,77,109,0.2);min-height:44px" data-fn="apexDeclineApproval">Cancel</button>
+                            <button class="ds-btn" style="flex:1;background:rgba(0,229,160,0.15);color:var(--ax-grn);border-color:rgba(0,229,160,0.4);min-height:44px;font-weight:600" data-fn="apexConfirmApproval">Confirm Approval</button>
+                            <button class="ds-btn" style="flex:1;background:rgba(255,77,106,0.08);color:var(--ax-red);border-color:rgba(255,77,106,0.2);min-height:44px" data-fn="apexDeclineApproval">Cancel</button>
                         </div>
                         <div style="font-size:10px;color:var(--text-mute);text-align:center">Approval ≠ execution · Governance gate applies after approval</div>
                     </div>
@@ -17398,7 +17398,7 @@ async function refreshEmailPanel() {
                 : `<div style="font-size:10px;color:var(--muted);margin-top:5px">${escapeHtml(e.status || "")}</div>`;
             const actionBtns = draftBtns + `<div class="email-reply-row"><button class="email-btn reply" data-fn="openReplyDraft" data-args='["${String(e.id).replace(/[^a-f0-9-]/gi,'')}"]'>Reply</button></div>`;
             return `
-                <div class="email-item" id="email-${e.id}"${isUrgent ? ' style="border-left:2px solid #ff4d6d"' : ''}>
+                <div class="email-item" id="email-${e.id}"${isUrgent ? ' style="border-left:2px solid var(--ax-red)"' : ''}>
                     <div class="email-meta">
                         <span class="email-priority ${escapeHtml(e.priority)}">${escapeHtml(e.priority)}</span>
                         <span class="email-sender">${escapeHtml(e.sender || "Unknown")}</span>
@@ -17580,7 +17580,7 @@ async function refreshFinancePanel() {
         const totalHtml = `
             <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px">
                 <span style="color:#4ade80">In: £${totalIncome.toFixed(0)}</span>
-                <span style="color:#ff4d6d">Out: £${totalExpense.toFixed(0)}</span>
+                <span style="color:var(--ax-red)">Out: £${totalExpense.toFixed(0)}</span>
             </div>`;
 
         const catHtml = topCats.map(([cat, spent]) => {
@@ -18231,10 +18231,10 @@ async function refreshRecentRuns() {
     try {
         const data = await fetchJson('/api/intelligence/agent-runs?limit=6');
         if (!data.ok || !data.runs.length) { el.innerHTML = '<div class="empty-note">No runs yet</div>'; return; }
-        const tierColor = { simple: '#27ae60', moderate: '#00d4ff', complex: '#f39c12', critical: '#ff4d6d' };
+        const tierColor = { simple: 'var(--ax-grn)', moderate: '#00d4ff', complex: '#f39c12', critical: 'var(--ax-red)' };
         el.innerHTML = data.runs.map(r => {
             const ok   = r.success ? '✓' : '✗';
-            const col  = r.success ? '#27ae60' : '#ff4d6d';
+            const col  = r.success ? 'var(--ax-grn)' : 'var(--ax-red)';
             const tier = r.complexity || '—';
             const tc   = tierColor[tier] || 'rgba(255,255,255,0.45)';
             const cost = r.cost_usd != null ? `$${parseFloat(r.cost_usd).toFixed(4)}` : '';
@@ -21451,7 +21451,7 @@ function populateNetworkAttention() {
             el.innerHTML = '<div style="font-size:11px;color:var(--green);padding:6px 0">No urgent items — inbox clear</div>';
             return;
         }
-        var _esc = function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+        var _esc = escapeHtml;
         el.innerHTML = items.map(function(e){
             var isUrgent = e.priority==='urgent'||e.flagged||e.urgent;
             var dot      = isUrgent ? 'var(--red)' : 'var(--text-mute)';
@@ -24024,7 +24024,7 @@ function _ftCompleteWithClose(taskId, uid, coKey, btn) {
         var origText = btn.textContent;
         var origStyle = btn.getAttribute('style') || '';
         btn.textContent = '⚠ Confirm close?';
-        btn.style.cssText = (origStyle ? origStyle + ';' : '') + 'background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.5);color:#ef4444';
+        btn.style.cssText = (origStyle ? origStyle + ';' : '') + 'background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.5);color:var(--red)';
         btn._closeTimer = setTimeout(function() {
             btn._closeConfirming = false;
             btn.textContent = origText;
@@ -24129,7 +24129,7 @@ function _ftDealModal(id, stage, selectEl) {
         + '<div class="ds-modal-footer">'
         + '<button class="ds-btn" onclick="_ftCloseDealModal()">Cancel</button>'
         + '<button class="ds-btn ' + (isWon ? 'cyan' : '') + '" id="ft-deal-confirm-btn" onclick="_ftConfirmDeal()"'
-        + (isWon ? '' : ' style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:#ef4444"')
+        + (isWon ? '' : ' style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:var(--red)"')
         + '>' + (isWon ? 'Mark as Won' : 'Decline Deal') + '</button>'
         + '</div></div>';
     modal.style.display = 'flex';
@@ -27901,7 +27901,7 @@ window.apexFileDropHandler = function(e){
             var tasks = d.tasks || d.items || d || [];
             if (!Array.isArray(tasks) || !tasks.length) { el.innerHTML = '<div style="color:var(--text-mute);font-size:11px">No recent tasks</div>'; return; }
             el.innerHTML = tasks.slice(0, 20).map(function(t) {
-                var col = t.status === 'completed' ? '#27ae60' : t.status === 'failed' ? '#ff4d6d' : 'var(--text-mute)';
+                var col = t.status === 'completed' ? 'var(--ax-grn)' : t.status === 'failed' ? 'var(--ax-red)' : 'var(--text-mute)';
                 return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                     '<div style="display:flex;flex-direction:column;gap:2px">' +
                         '<span style="font-size:11px;color:rgba(232,244,255,0.85)">' + (t.task_type || t.type || 'Task') + '</span>' +
@@ -27910,7 +27910,7 @@ window.apexFileDropHandler = function(e){
                     '<span style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:' + col + '">' + (t.status || 'UNKNOWN').toUpperCase() + '</span>' +
                 '</div>';
             }).join('');
-        }).catch(function() { el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Failed to load timeline</div>'; });
+        }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Failed to load timeline</div>'; });
     }
 
     function _actLoadNotifs() {
@@ -27931,7 +27931,7 @@ window.apexFileDropHandler = function(e){
                     '</div>' +
                 '</div>';
             }).join('');
-        }).catch(function() { el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Failed to load notifications</div>'; });
+        }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Failed to load notifications</div>'; });
     }
 
     function actRefresh() { _actLoadTimeline(); _actLoadNotifs(); _actConnectWs(); }
@@ -27966,13 +27966,13 @@ window.apexFileDropHandler = function(e){
             if (!checks.length) { el.innerHTML = '<div style="color:var(--text-mute);font-size:11px;grid-column:1/-1">No subsystem data</div>'; return; }
             el.innerHTML = checks.map(function(c) {
                 var ok = c.status === 'ok' || c.ok === true || c.healthy === true;
-                var col = ok ? '#27ae60' : '#ff4d6d';
+                var col = ok ? 'var(--ax-grn)' : 'var(--ax-red)';
                 return '<div style="padding:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;text-align:center">' +
                     '<div style="font-size:9px;color:var(--text-mute);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px">' + (c.name || c.subsystem || '—') + '</div>' +
                     '<div style="font-size:10px;font-weight:700;color:' + col + '">' + (ok ? 'OK' : 'FAIL') + '</div>' +
                 '</div>';
             }).join('');
-        }).catch(function() { el.innerHTML = '<div style="color:#ff4d6d;font-size:11px;grid-column:1/-1">Self-check unavailable</div>'; });
+        }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px;grid-column:1/-1">Self-check unavailable</div>'; });
     }
 
     function _loadAgentRuns() {
@@ -27983,7 +27983,7 @@ window.apexFileDropHandler = function(e){
             if (!Array.isArray(runs) || !runs.length) { el.innerHTML = '<div style="color:var(--text-mute);font-size:11px">No agent runs recorded</div>'; return; }
             el.innerHTML = runs.slice(0, 20).map(function(r) {
                 var ok = r.success !== false;
-                var col = ok ? '#27ae60' : '#ff4d6d';
+                var col = ok ? 'var(--ax-grn)' : 'var(--ax-red)';
                 return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                     '<div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1">' +
                         '<span style="font-size:11px;color:rgba(232,244,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (r.task_type || r.type || r.agent_name || 'Agent Run') + '</span>' +
@@ -27995,7 +27995,7 @@ window.apexFileDropHandler = function(e){
                     '</div>' +
                 '</div>';
             }).join('');
-        }).catch(function() { el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Agent runs unavailable</div>'; });
+        }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Agent runs unavailable</div>'; });
     }
 
     function _loadStandingApprovals() {
@@ -28010,7 +28010,7 @@ window.apexFileDropHandler = function(e){
                         '<div style="font-size:11px;color:rgba(232,244,255,0.85)">' + (a.action_type || a.pattern || '—') + '</div>' +
                         '<div style="font-size:10px;color:var(--text-mute)">Pattern: ' + (a.pattern || '*') + '</div>' +
                     '</div>' +
-                    '<span style="font-size:9px;color:#27ae60;font-weight:700">ACTIVE</span>' +
+                    '<span style="font-size:9px;color:var(--ax-grn);font-weight:700">ACTIVE</span>' +
                 '</div>';
             }).join('');
         }).catch(function() { el.innerHTML = '<div style="color:var(--text-mute);font-size:11px">Standing approvals unavailable</div>'; });
@@ -28049,12 +28049,12 @@ window.apexFileDropHandler = function(e){
                     (t.description ? '<div style="font-size:11px;color:var(--text-mute)">' + String(t.description).slice(0, 140) + '</div>' : '') +
                     '<div style="font-size:10px;color:var(--text-mute)">' + (t.created_at ? _timeAgo(t.created_at) : '') + '</div>' +
                     '<div style="display:flex;gap:8px">' +
-                        '<button class="ds-btn" style="flex:1;background:rgba(39,174,96,0.12);color:#27ae60;border-color:rgba(39,174,96,0.3);min-height:44px" data-appr-id="' + t.id + '">Approve</button>' +
-                        '<button class="ds-btn" style="flex:1;background:rgba(255,77,109,0.08);color:#ff4d6d;border-color:rgba(255,77,109,0.2);min-height:44px" data-reject-id="' + t.id + '">Reject</button>' +
+                        '<button class="ds-btn" style="flex:1;background:rgba(0,229,160,0.12);color:var(--ax-grn);border-color:rgba(0,229,160,0.3);min-height:44px" data-appr-id="' + t.id + '">Approve</button>' +
+                        '<button class="ds-btn" style="flex:1;background:rgba(255,77,106,0.08);color:var(--ax-red);border-color:rgba(255,77,106,0.2);min-height:44px" data-reject-id="' + t.id + '">Reject</button>' +
                     '</div>';
                 el.appendChild(card);
             });
-        }).catch(function() { el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Failed to load approvals</div>'; });
+        }).catch(function() { el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Failed to load approvals</div>'; });
     }
 
     function _loadRecentActions() {
@@ -28067,7 +28067,7 @@ window.apexFileDropHandler = function(e){
             });
             if (!done.length) { el.innerHTML = '<div style="color:var(--text-mute);font-size:11px">No recent actions</div>'; return; }
             el.innerHTML = done.slice(0, 15).map(function(t) {
-                var cols = { completed: '#27ae60', failed: '#ff4d6d', cancelled: 'var(--text-mute)', rejected: '#ff8c42' };
+                var cols = { completed: 'var(--ax-grn)', failed: 'var(--ax-red)', cancelled: 'var(--text-mute)', rejected: '#ff8c42' };
                 var col = cols[t.status] || 'var(--text-mute)';
                 return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                     '<span style="font-size:11px;color:rgba(232,244,255,0.75)">' + (t.task_type || t.type || 'Task') + '</span>' +
@@ -28730,7 +28730,7 @@ window.apexFileDropHandler = function(e){
                 }
                 list.removeAttribute('aria-busy');
                 list.innerHTML = done.slice(0, 15).map(function(t) {
-                    var cols = { completed:'#22c55e', failed:'#ff4d6d', cancelled:'#4a5568', rejected:'#ff8c42', undone:'#a78bfa' };
+                    var cols = { completed:'var(--ax-grn)', failed:'var(--ax-red)', cancelled:'#4a5568', rejected:'#ff8c42', undone:'#a78bfa' };
                     var col = cols[t.status] || '#4a5568';
                     var tStr = (t.updated_at || t.created_at) ? _timeAgo(t.updated_at || t.created_at) : '';
                     return '<div class="gate-rail-item">' +
@@ -28809,7 +28809,7 @@ window.apexFileDropHandler = function(e){
                 list.removeAttribute('aria-busy');
                 list.innerHTML = runs.slice(0, 15).map(function(r) {
                     var ok = r.success !== false;
-                    var col = ok ? '#27ae60' : '#ff4d6d';
+                    var col = ok ? 'var(--ax-grn)' : 'var(--ax-red)';
                     return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                         '<div style="min-width:0;flex:1">' +
                             '<div style="font-size:11px;color:rgba(232,244,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _actnEscape(r.objective || r.task_type || r.type || 'Agent Run') + '</div>' +
@@ -28850,7 +28850,7 @@ window.apexFileDropHandler = function(e){
                             '<div style="font-size:11px;color:rgba(232,244,255,0.85)">' + _actnEscape(a.action_type || a.pattern || '—') + '</div>' +
                             '<div style="font-size:10px;color:var(--text-mute)">Pattern: ' + _actnEscape(a.pattern || '*') + '</div>' +
                         '</div>' +
-                        '<span style="font-size:9px;color:#27ae60;font-weight:700">ACTIVE</span>' +
+                        '<span style="font-size:9px;color:var(--ax-grn);font-weight:700">ACTIVE</span>' +
                     '</div>';
                 }).join('');
                 panel.setAttribute('data-apex-state', 'ready');
@@ -28921,7 +28921,7 @@ window.apexFileDropHandler = function(e){
                 list.removeAttribute('aria-busy');
                 list.innerHTML = checks.map(function(c) {
                     var ok = c.status === 'ok' || c.ok === true || c.healthy === true;
-                    var col = ok ? '#27ae60' : '#ff4d6d';
+                    var col = ok ? 'var(--ax-grn)' : 'var(--ax-red)';
                     return '<div style="padding:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;text-align:center">' +
                         '<div style="font-size:9px;color:var(--text-mute);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px">' + _actnEscape(c.name || c.subsystem || '—') + '</div>' +
                         '<div style="font-size:10px;font-weight:700;color:' + col + '">' + (ok ? 'OK' : 'FAIL') + '</div>' +
@@ -28952,7 +28952,7 @@ window.apexFileDropHandler = function(e){
                 if (count) count.textContent = tasks.length + ' event' + (tasks.length !== 1 ? 's' : '');
                 list.removeAttribute('aria-busy');
                 list.innerHTML = tasks.slice(0, 20).map(function(t) {
-                    var col = t.status === 'completed' ? '#27ae60' : t.status === 'failed' ? '#ff4d6d' : 'var(--text-mute)';
+                    var col = t.status === 'completed' ? 'var(--ax-grn)' : t.status === 'failed' ? 'var(--ax-red)' : 'var(--text-mute)';
                     return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)">' +
                         '<span style="font-size:11px;color:rgba(232,244,255,0.85)">' + _actnEscape(t.task_type || t.type || 'Task') + '</span>' +
                         '<div style="display:flex;align-items:center;gap:8px">' +
@@ -29182,7 +29182,7 @@ window.apexFileDropHandler = function(e){
                 var label = _actnEscape(task.task_type || 'Task');
                 var full  = _actnEscape(String(task.description || ''));
                 var irr = info.reversibility === 'no'
-                    ? '<div style="color:#ff4d6d;font-weight:600;margin-top:8px">⚠ This action cannot be undone.</div>'
+                    ? '<div style="color:var(--ax-red);font-weight:600;margin-top:8px">⚠ This action cannot be undone.</div>'
                     : '';
                 if (desc) {
                     desc.innerHTML =
@@ -29534,7 +29534,7 @@ window.apexFileDropHandler = function(e){
     /* ── KNOWLEDGE PAGE (UX-11) ─────────────────────────────────────── */
 
     function _knRenderItem(item) {
-        var stateColor = { FULLY_KNOWN:'#27ae60', PARTIALLY_KNOWN:'#ff9f43', CONFLICTING:'#ff4d6d', UNKNOWN:'var(--text-mute)' };
+        var stateColor = { FULLY_KNOWN:'var(--ax-grn)', PARTIALLY_KNOWN:'#ff9f43', CONFLICTING:'var(--ax-red)', UNKNOWN:'var(--text-mute)' };
         var sc = stateColor[item.knowledge_state] || 'var(--text-mute)';
         var confScore = (typeof item.confidence_score === 'number')
             ? item.confidence_score
@@ -29553,7 +29553,7 @@ window.apexFileDropHandler = function(e){
                 '<span style="font-size:9px;color:var(--text-mute)">' + category + '</span>' +
                 _apexConfidenceBadge(confScore) +
                 '<span style="font-size:9px;color:var(--text-mute)">Source: ' + sourceHtml + '</span>' +
-                (item.contradiction_count > 0 ? '<span style="font-size:9px;color:#ff4d6d">⚠ ' + item.contradiction_count + ' contradiction' + (item.contradiction_count !== 1 ? 's' : '') + '</span>' : '') +
+                (item.contradiction_count > 0 ? '<span style="font-size:9px;color:var(--ax-red)">⚠ ' + item.contradiction_count + ' contradiction' + (item.contradiction_count !== 1 ? 's' : '') + '</span>' : '') +
             '</div>' +
         '</div>';
     }
@@ -29584,7 +29584,7 @@ window.apexFileDropHandler = function(e){
             .then(function(r) { return r.json(); })
             .then(function(d) {
                 if (classEl) {
-                    var classColor = { SUFFICIENT:'#27ae60', PARTIAL:'#ff9f43', DEGRADED:'#ff8c42', BLOCKED:'#ff4d6d' };
+                    var classColor = { SUFFICIENT:'var(--ax-grn)', PARTIAL:'#ff9f43', DEGRADED:'#ff8c42', BLOCKED:'var(--ax-red)' };
                     classEl.textContent = _apexVocab(d.classification || '—');
                     classEl.style.color = classColor[d.classification] || 'var(--text-mute)';
                 }
@@ -29603,7 +29603,7 @@ window.apexFileDropHandler = function(e){
                     '</div>';
                 }).join('');
             })
-            .catch(function() { if (el) el.innerHTML = '<div style="color:#ff4d6d;font-size:11px">State unavailable</div>'; });
+            .catch(function() { if (el) el.innerHTML = '<div style="color:var(--ax-red);font-size:11px">State unavailable</div>'; });
     }
 
     function _knLoadGaps() {
@@ -29620,7 +29620,7 @@ window.apexFileDropHandler = function(e){
                 // V-11-K: distinct "no gaps" empty (this is genuine emptiness — APEX has looked and found none).
                 if (!gaps.length) { window.setState(el, 'empty', { message: 'No open gaps — APEX has coverage on the domains it has modelled.' }); return; }
                 var html = gaps.map(function(g) {
-                    var blocking = g.blocks_decision ? ' <span style="font-size:9px;color:#ff4d6d;font-weight:700">' + _escapeHtml(_apexVocab('BLOCKING')) + '</span>' : '';
+                    var blocking = g.blocks_decision ? ' <span style="font-size:9px;color:var(--ax-red);font-weight:700">' + _escapeHtml(_apexVocab('BLOCKING')) + '</span>' : '';
                     var subject  = _escapeHtml(g.required_subject || g.id || 'Gap');
                     var gapType  = _escapeHtml(g.gap_type || '—').toLowerCase().replace(/_/g, ' ');
                     var domain   = g.domain_id ? ' · ' + _escapeHtml(g.domain_id) : '';
@@ -29678,7 +29678,7 @@ window.apexFileDropHandler = function(e){
         }).catch(function() {
             clearTimeout(timer);
             el.setAttribute('data-apex-state', 'failed');
-            list.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Coverage unavailable.</div>';
+            list.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Coverage unavailable.</div>';
         });
     }
 
@@ -29715,8 +29715,8 @@ window.apexFileDropHandler = function(e){
                 var b = d.briefing;
                 if (ageEl && b.generated_at) ageEl.textContent = 'Generated ' + _timeAgo(b.generated_at) + ' · 6h cache';
                 var fields = [
-                    { key: 'biggest_opportunity',        label: 'Biggest Opportunity',     value: b.biggest_opportunity,        color: '#27ae60' },
-                    { key: 'biggest_threat',             label: 'Biggest Threat',           value: b.biggest_threat,             color: '#ff4d6d' },
+                    { key: 'biggest_opportunity',        label: 'Biggest Opportunity',     value: b.biggest_opportunity,        color: 'var(--ax-grn)' },
+                    { key: 'biggest_threat',             label: 'Biggest Threat',           value: b.biggest_threat,             color: 'var(--ax-red)' },
                     { key: 'biggest_bottleneck',         label: 'Biggest Bottleneck',       value: b.biggest_bottleneck,         color: '#ff8c42' },
                     { key: 'highest_leverage_action',    label: 'Highest Leverage Action',  value: b.highest_leverage_action,    color: '#00d4ff' },
                     { key: 'strategic_focus_this_week',  label: 'Focus This Week',          value: b.strategic_focus_this_week,  color: 'rgba(232,244,255,0.75)' },
@@ -29764,7 +29764,7 @@ window.apexFileDropHandler = function(e){
             if (ev.description) lines.push('<div style="font-size:11px;color:rgba(232,244,255,0.55);line-height:1.5;margin-bottom:6px">' + s(ev.description) + '</div>');
             if (ev.scores) {
                 lines.push('<div style="margin-bottom:4px">' +
-                    pill('Score', ev.score, '#27ae60') +
+                    pill('Score', ev.score, 'var(--ax-grn)') +
                     pill('Alignment', ev.scores.founder_alignment, '#7c6cf2') +
                     pill('Expected Value', ev.scores.expected_value) +
                     pill('Empire', ev.scores.empire_impact) +
@@ -29776,14 +29776,14 @@ window.apexFileDropHandler = function(e){
             lines.push('<div style="font-size:10px;color:rgba(232,244,255,0.45);margin-bottom:6px">Source: ' + s(ev.source ? ev.source.replace(/_/g, ' ') : 'threat monitor') + (ev.all_count ? ' · ' + ev.all_count + ' threats detected' : '') + '</div>');
             lines.push('<div style="margin-bottom:6px">' +
                 pill('Type', (ev.threat_type || '').replace(/_/g, ' '), '#ff8c42') +
-                pill('Severity', ev.severity, '#ff4d6d') +
+                pill('Severity', ev.severity, 'var(--ax-red)') +
                 pill('Score', ev.score) +
             '</div>');
             lines.push('<div style="font-size:11px;color:var(--text);line-height:1.5;margin-bottom:6px">' + s(ev.description) + '</div>');
             if (ev.top_others && ev.top_others.length) {
                 lines.push('<div style="font-size:10px;color:var(--text-mute);margin-bottom:4px">Also flagged:</div>');
                 ev.top_others.forEach(function(t) {
-                    lines.push('<div style="font-size:10px;color:rgba(232,244,255,0.45);padding:3px 0;border-top:1px solid rgba(255,255,255,0.04)">' + s(t.description) + ' <span style="color:#ff4d6d">[' + s(t.severity) + ']</span></div>');
+                    lines.push('<div style="font-size:10px;color:rgba(232,244,255,0.45);padding:3px 0;border-top:1px solid rgba(255,255,255,0.04)">' + s(t.description) + ' <span style="color:var(--ax-red)">[' + s(t.severity) + ']</span></div>');
                 });
             }
         } else if (ev.type === 'bottleneck') {
@@ -29864,7 +29864,7 @@ window.apexFileDropHandler = function(e){
             })
             .catch(function() {
                 var body = document.getElementById('_intTraceBody');
-                if (body) body.innerHTML = '<div style="color:#ff4d6d">Network error loading trace.</div>';
+                if (body) body.innerHTML = '<div style="color:var(--ax-red)">Network error loading trace.</div>';
             });
     }
     window._intOpenReasoningModal = _intOpenReasoningModal;
@@ -29894,10 +29894,10 @@ window.apexFileDropHandler = function(e){
                 '<div style="display:flex;align-items:center;gap:8px;margin-bottom:' + (win ? '8px' : '4px') + '">' +
                     '<span style="font-size:9px;color:var(--text-mute);width:18px;flex-shrink:0">#' + (i+1) + '</span>' +
                     '<div style="flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px">' +
-                        '<div style="width:' + pct + '%;height:100%;background:' + (win ? '#27ae60' : 'rgba(255,255,255,0.12)') + ';border-radius:2px;transition:width 0.5s"></div>' +
+                        '<div style="width:' + pct + '%;height:100%;background:' + (win ? 'var(--ax-grn)' : 'rgba(255,255,255,0.12)') + ';border-radius:2px;transition:width 0.5s"></div>' +
                     '</div>' +
-                    '<span style="font-size:10px;font-weight:' + (win ? '700' : '400') + ';color:' + (win ? '#27ae60' : 'rgba(232,244,255,0.35)') + ';width:26px;text-align:right;flex-shrink:0">' + (o.score || 0) + '</span>' +
-                    (win ? '<span style="font-size:8px;background:#27ae60;color:#000;padding:1px 5px;border-radius:3px;font-weight:700;flex-shrink:0">WINNER</span>' : '') +
+                    '<span style="font-size:10px;font-weight:' + (win ? '700' : '400') + ';color:' + (win ? 'var(--ax-grn)' : 'rgba(232,244,255,0.35)') + ';width:26px;text-align:right;flex-shrink:0">' + (o.score || 0) + '</span>' +
+                    (win ? '<span style="font-size:8px;background:var(--ax-grn);color:#000;padding:1px 5px;border-radius:3px;font-weight:700;flex-shrink:0">WINNER</span>' : '') +
                 '</div>' +
                 '<div style="padding-left:26px">' +
                     '<div style="font-size:11px;color:' + (win ? 'rgba(232,244,255,0.92)' : 'rgba(232,244,255,0.5)') + ';font-weight:' + (win ? '600' : '400') + ';margin-bottom:3px">' + _escapeHtml(String(o.title || '')) + '</div>' +
@@ -29908,7 +29908,7 @@ window.apexFileDropHandler = function(e){
                         _intTrPill('Exp. Value', o.scores.expected_value) +
                         _intTrPill('Empire', o.scores.empire_impact) +
                         _intTrPill('Financial', o.scores.financial_impact) +
-                        _intTrPill('Risk', o.scores.risk, '#ff4d6d') +
+                        _intTrPill('Risk', o.scores.risk, 'var(--ax-red)') +
                     '</div>' : '') +
                 '</div>' +
             '</div>';
@@ -29916,7 +29916,7 @@ window.apexFileDropHandler = function(e){
     }
 
     function _intTrThrList(list) {
-        var sevCol = { existential:'#ff1744', critical:'#ff4d6d', high:'#ff6b35', medium:'#ff9f43', low:'#ffd166' };
+        var sevCol = { existential:'#ff1744', critical:'var(--ax-red)', high:'#ff6b35', medium:'#ff9f43', low:'#ffd166' };
         return list.map(function(t, i) {
             var win = i === 0;
             var col = sevCol[t.severity] || '#ff8c42';
@@ -29963,7 +29963,7 @@ window.apexFileDropHandler = function(e){
         return list.map(function(g, i) {
             var win = i === 0;
             var prob = g.probability_of_success != null ? Math.round(g.probability_of_success * 100) : null;
-            var probCol = prob == null ? 'rgba(232,244,255,0.4)' : prob < 30 ? '#ff4d6d' : prob < 60 ? '#ff8c42' : '#27ae60';
+            var probCol = prob == null ? 'rgba(232,244,255,0.4)' : prob < 30 ? 'var(--ax-red)' : prob < 60 ? '#ff8c42' : 'var(--ax-grn)';
             return '<div style="padding:9px 0;border-top:' + (i ? '1px solid rgba(255,255,255,0.04)' : 'none') + '">' +
                 '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">' +
                     '<span style="font-size:9px;color:var(--text-mute);width:18px;flex-shrink:0">#' + (i+1) + '</span>' +
@@ -29985,7 +29985,7 @@ window.apexFileDropHandler = function(e){
         var h = '';
         h += '<div style="font-size:10px;margin-bottom:10px">' +
             'Claude was called: ' + (syn.parse_success ?
-                '<span style="color:#27ae60">Yes &mdash; JSON parsed and used</span>' :
+                '<span style="color:var(--ax-grn)">Yes &mdash; JSON parsed and used</span>' :
                 '<span style="color:#ff8c42">Yes &mdash; response could not be parsed, deterministic fallbacks used</span>') +
         '</div>';
         if (syn.prompt) {
@@ -30004,7 +30004,7 @@ window.apexFileDropHandler = function(e){
     }
 
     function _intRenderTrace(key, label, color, tr) {
-        if (!tr) return '<div style="color:#ff4d6d">No trace data.</div>';
+        if (!tr) return '<div style="color:var(--ax-red)">No trace data.</div>';
         var h = [];
         var isOpp  = key === 'biggest_opportunity';
         var isThr  = key === 'biggest_threat';
@@ -30082,7 +30082,7 @@ window.apexFileDropHandler = function(e){
                     window.setState(el, 'empty', { message: 'Intelligence health temporarily unavailable.' });
                     return;
                 }
-                var classColor = { thriving:'#27ae60', healthy:'#3fd29a', stable:'#ff9f43', degraded:'#ff8c42', critical:'#ff4d6d' };
+                var classColor = { thriving:'var(--ax-grn)', healthy:'#3fd29a', stable:'#ff9f43', degraded:'#ff8c42', critical:'var(--ax-red)' };
                 var col = classColor[d.classification] || 'var(--text-mute)';
                 if (scoreEl) scoreEl.textContent = (d.score || 0) + '/100 · ' + _escapeHtml(String(d.classification || '—').toUpperCase());
                 if (dotEl)   dotEl.style.background = col;
@@ -30093,7 +30093,7 @@ window.apexFileDropHandler = function(e){
                     return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0">' +
                         '<span style="font-size:10px;color:var(--text-mute);width:130px;flex-shrink:0">' + _escapeHtml(dim.label || e[0]) + '</span>' +
                         '<div style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px">' +
-                            '<div style="width:' + pct + '%;height:100%;background:' + (pct >= 70 ? '#27ae60' : pct >= 50 ? '#ff9f43' : '#ff4d6d') + ';border-radius:2px;transition:width 0.4s"></div>' +
+                            '<div style="width:' + pct + '%;height:100%;background:' + (pct >= 70 ? 'var(--ax-grn)' : pct >= 50 ? '#ff9f43' : 'var(--ax-red)') + ';border-radius:2px;transition:width 0.4s"></div>' +
                         '</div>' +
                         '<span style="font-size:10px;color:var(--text-mute);width:30px;text-align:right">' + pct + '</span>' +
                     '</div>';
@@ -31281,7 +31281,7 @@ window.apexFileDropHandler = function(e){
         }).catch(function(e) {
             el.removeAttribute('aria-busy');
             if (panelEl) panelEl.setAttribute('data-apex-state', 'failed');
-            el.innerHTML = window._apexEmptyState ? window._apexEmptyState('error', 'Agent capabilities unavailable') : '<div style="color:#ff4d6d;font-size:11px">Agent capabilities unavailable</div>';
+            el.innerHTML = window._apexEmptyState ? window._apexEmptyState('error', 'Agent capabilities unavailable') : '<div style="color:var(--ax-red);font-size:11px">Agent capabilities unavailable</div>';
             console.warn('[APEX] agent capabilities load failed:', e && e.message);
         });
     }
@@ -31334,7 +31334,7 @@ window.apexFileDropHandler = function(e){
                 var summary = _apexMemoryLabel(ep);
                 var ts = ep.created_at || ep.timestamp || ep.ts || null;
                 var success = ep.success !== undefined ? ep.success : null;
-                var badge = success === null ? '' : (success ? '<span style="color:#27ae60;font-size:9px;font-weight:700">OK</span>' : '<span style="color:#ff4d6d;font-size:9px;font-weight:700">FAIL</span>');
+                var badge = success === null ? '' : (success ? '<span style="color:var(--ax-grn);font-size:9px;font-weight:700">OK</span>' : '<span style="color:var(--ax-red);font-size:9px;font-weight:700">FAIL</span>');
                 return '<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;gap:8px;align-items:flex-start">' +
                     '<div style="flex:1;min-width:0">' +
                         '<div style="font-size:11px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _escapeHtml(summary.slice(0, 120)) + '</div>' +
@@ -31448,7 +31448,7 @@ window.apexFileDropHandler = function(e){
                         + '</div>';
                 }).join('');
             })
-            .catch(function() { if (panel) panel.innerHTML = '<div style="color:#ff4d6d;font-size:11px;grid-column:1/-1">Constitutional status unavailable</div>'; });
+            .catch(function() { if (panel) panel.innerHTML = '<div style="color:var(--ax-red);font-size:11px;grid-column:1/-1">Constitutional status unavailable</div>'; });
     }
 
     function _loadGovHistory() {
@@ -31480,7 +31480,7 @@ window.apexFileDropHandler = function(e){
                         + '</div>';
                 }).join('');
             })
-            .catch(function() { if (list) list.innerHTML = '<div style="color:#ff4d6d;font-size:11px">Constitutional history unavailable</div>'; });
+            .catch(function() { if (list) list.innerHTML = '<div style="color:var(--ax-red);font-size:11px">Constitutional history unavailable</div>'; });
     }
 
     function governanceRefresh() { _loadGovStatus(); _loadGovHistory(); }
@@ -33161,7 +33161,7 @@ window.apexFileDropHandler = function(e){
         window._closeSessionsDrawer();
     }
 
-    function _esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function _esc(s){ return escapeHtml(s); }
 
     document.addEventListener('click', function(e){
         if(!e.target) return;
@@ -33239,9 +33239,7 @@ window.apexFileDropHandler = function(e){
         return new Date(dateStr).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     }
 
-    function _esc(s) {
-        return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    function _esc(s) { return escapeHtml(s); }
 
     function _cleanCouncilText(text, maxLen) {
         if (!text) return '';
@@ -33803,9 +33801,7 @@ window.apexFileDropHandler = function(e){
     var _timer   = null;
     var _started = false;
 
-    function _esc(s) {
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    }
+    function _esc(s) { return escapeHtml(s); }
     function _ago(ts) {
         var s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
         if (s < 90)    return 'just now';
