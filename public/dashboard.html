@@ -23731,7 +23731,22 @@ function fetchFTSummary() {
             if (cl)  cl.textContent  = s.total_lenders      != null ? s.total_lenders      : (s.total_contacts != null ? s.total_contacts : '—');
             if (ld)  ld.textContent  = s.total_live_deals   != null ? s.total_live_deals   : (s.total_deals    != null ? s.total_deals    : '—');
             if (cv)  cv.textContent  = s.total_funded_deals != null ? s.total_funded_deals : '—';
-            if (panel) panel.innerHTML = _renderFTIntel(s);
+            if (panel) {
+                var _cos2 = _ftCompaniesData.companies || [];
+                var _html2 = _renderFTIntel(s);
+                if (_cos2.length) {
+                    var _act2 = _cos2.filter(function(c){return c.status==='active';}).length;
+                    var _pro2 = _cos2.filter(function(c){return c.status==='prospect';}).length;
+                    var _fun2 = _cos2.filter(function(c){return c.status==='past_client';}).length;
+                    _html2 += '<div class="ft-detail-sec" style="margin-top:14px">Company Breakdown</div>'
+                        + '<div class="ft-metric-grid" style="grid-template-columns:repeat(3,1fr)">'
+                        + '<div class="ft-metric-card ft-metric-card-amber"><div class="ft-metric-label">Active</div><div class="ft-metric-val ds-tabnum" style="color:var(--amber)">'+_act2+'</div><div class="ft-metric-sub">with live deals</div></div>'
+                        + '<div class="ft-metric-card ft-metric-card-cyan"><div class="ft-metric-label">Prospects</div><div class="ft-metric-val ds-tabnum" style="color:var(--cyan)">'+_pro2+'</div><div class="ft-metric-sub">in conversation</div></div>'
+                        + '<div class="ft-metric-card ft-metric-card-green"><div class="ft-metric-label">Funded</div><div class="ft-metric-val ds-tabnum" style="color:var(--green)">'+_fun2+'</div><div class="ft-metric-sub">past clients</div></div>'
+                        + '</div>';
+                }
+                panel.innerHTML = _html2;
+            }
         })
         .catch(function() { if (panel) panel.innerHTML = '<div class="ds-error-msg">Could not load.</div>'; });
 }
