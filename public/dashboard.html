@@ -14879,9 +14879,9 @@ if(pipe){
 <script>
 // ══ CONFIG ════════════════════════════════════════════════════════════
 const API_BASE = "";
-let APP_KEY = localStorage.getItem('apex_app_key') || new URLSearchParams(window.location.search).get("app_key") || "";
+let APP_KEY = sessionStorage.getItem('apex_app_key') || localStorage.getItem('apex_app_key') || new URLSearchParams(window.location.search).get("app_key") || "";
 if (APP_KEY) {
-    try { localStorage.setItem('apex_app_key', APP_KEY); } catch(_) {}
+    try { sessionStorage.setItem('apex_app_key', APP_KEY); localStorage.removeItem('apex_app_key'); } catch(_) {}
     const _u = new URL(window.location.href);
     if (_u.searchParams.has('app_key')) {
         _u.searchParams.delete('app_key');
@@ -14902,7 +14902,7 @@ function _showKeyModal() {
         if(!k){document.getElementById('apexKeyErr').textContent='Key required';return;}
         fetch('/api/config',{headers:{'x-app-key':k}}).then(function(r){
             if(r.ok){
-                try { localStorage.setItem('apex_app_key',k); } catch(_) {}
+                try { sessionStorage.setItem('apex_app_key',k); localStorage.removeItem('apex_app_key'); } catch(_) {}
                 APP_KEY=k;window._appKey=k;window._apexAppKey=k;
                 overlay.remove();
                 if(typeof refreshFast==='function')refreshFast();
@@ -15400,7 +15400,7 @@ async function fetchJson(path, options = {}) {
     try { data = text ? JSON.parse(text) : {}; } catch { throw new Error(`Invalid JSON from ${path}.`); }
     if (res.status === 401) {
         APP_KEY = ''; window._appKey = ''; window._apexAppKey = '';
-        localStorage.removeItem('apex_app_key');
+        sessionStorage.removeItem('apex_app_key'); localStorage.removeItem('apex_app_key');
         _showKeyModal();
     }
     if (!res.ok) throw new Error(data.reply || data.error || "Request failed.");
@@ -19938,6 +19938,7 @@ window._renderCalRail = function(d) {
 window._crZoomIn = function() { if (_crZoom >= 2) return; _crZoom++; _crDraw('in'); };
 window._crZoomOut = function() { if (_crZoom <= 0) return; _crZoom--; _crDraw('out'); };
 
+var _crDrawTimer = null;
 function _crDraw(dir) {
     var rail = document.getElementById('cal-rail-body');
     if (!rail) return;
@@ -19948,9 +19949,11 @@ function _crDraw(dir) {
     if (btnOut) btnOut.style.opacity = _crZoom === 0 ? '0.22' : '1';
     if (btnIn)  btnIn.style.opacity  = _crZoom === 2 ? '0.22' : '1';
     if (!dir) { _crFill(rail); return; }
+    if (_crDrawTimer) { clearTimeout(_crDrawTimer); _crDrawTimer = null; }
     var scaleFrom = dir === 'in' ? 'scale(0.95)' : 'scale(1.05)';
     rail.style.cssText = 'opacity:0;transform:'+scaleFrom+';transition:none;flex:1;overflow-y:scroll;padding:6px 0 32px;scrollbar-width:thin;scrollbar-color:rgba(99,102,241,0.18) transparent;scroll-snap-type:y mandatory';
-    setTimeout(function() {
+    _crDrawTimer = setTimeout(function() {
+        _crDrawTimer = null;
         _crFill(rail);
         rail.style.cssText = 'opacity:1;transform:scale(1);transition:opacity .22s ease,transform .22s ease;flex:1;overflow-y:scroll;padding:6px 0 32px;scrollbar-width:thin;scrollbar-color:rgba(99,102,241,0.18) transparent;scroll-snap-type:y mandatory';
     }, 55);
@@ -27923,7 +27926,7 @@ window.apexFileDropHandler = function(e){
                 return '<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);opacity:' + (read ? '0.6' : '1') + '">' +
                     '<span style="width:6px;height:6px;border-radius:50%;background:' + (read ? 'transparent' : '#00d4ff') + ';border:1px solid rgba(0,212,255,0.4);flex-shrink:0;margin-top:3px"></span>' +
                     '<div style="flex:1;min-width:0">' +
-                        '<div style="font-size:11px;color:rgba(232,244,255,0.85)">' + (n.message || n.title || 'Notification') + '</div>' +
+                        '<div style="font-size:11px;color:rgba(232,244,255,0.85)">' + escapeHtml(n.message || n.title || 'Notification') + '</div>' +
                         '<div style="font-size:10px;color:var(--text-mute);margin-top:2px">' + (n.created_at ? _timeAgo(n.created_at) : '') + '</div>' +
                     '</div>' +
                 '</div>';
@@ -28533,7 +28536,7 @@ window.apexFileDropHandler = function(e){
         var dSlug    = (meta.dispatch && meta.dispatch.slug) || '';
         var dc       = (_DOMAIN_COLORS && _DOMAIN_COLORS[dSlug]) || '#7c6cf2';
         var dName    = dSlug ? (dSlug.charAt(0).toUpperCase() + dSlug.slice(1).replace(/-/g, ' ')) : 'Apex';
-        var dIcon    = dSlug ? dSlug.slice(0, 2).toUpperCase() : 'AP';
+        var dIcon    = _actnEscape(dSlug ? dSlug.slice(0, 2).toUpperCase() : 'AP');
         var priority = window._apexActionPriority(t);
         var c        = priority.color;
         var raw      = String(t.title || t.task_type || t.type || 'Task').replace(/[^\x20-\x7E]/g, '').trim();
@@ -28624,7 +28627,7 @@ window.apexFileDropHandler = function(e){
                     var taskTitle  = _actnEscape(t.title || t.description || t.task_type || 'Task');
                     var agentLabel = dSlug ? dSlug.replace(/-/g,' ').toUpperCase() : 'RUNNING';
                     return '<div class="gate-rail-item"' +
-                        (dSlug ? ' style="cursor:pointer" ondblclick="_actnShowTaskFeed(\'' + t.id + '\',\'' + dSlug + '\')" title="Double-click: live feed"' : '') + '>' +
+                        (dSlug ? ' style="cursor:pointer" ondblclick="_actnShowTaskFeed(\'' + _actnEscape(String(t.id)) + '\',\'' + _actnEscape(dSlug) + '\')" title="Double-click: live feed"' : '') + '>' +
                         '<div class="gate-rail-dot" style="background:' + dotColor + ';box-shadow:0 0 5px ' + dotColor + '80;animation:actn-pulse 1.5s ease-in-out infinite"></div>' +
                         '<div class="gate-rail-text">' +
                             '<div class="gate-rail-title">' + taskTitle + '</div>' +
@@ -31465,15 +31468,15 @@ window.apexFileDropHandler = function(e){
                     var ts = rec.created_at ? new Date(rec.created_at).toLocaleString() : '—';
                     return '<div style="padding:8px 10px;border-radius:6px;background:rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:3px">'
                         + '<div style="display:flex;justify-content:space-between;align-items:center">'
-                        + '<span style="font-size:11px;color:rgba(232,244,255,0.85);font-weight:500">' + (rec.record_type || '—') + '</span>'
-                        + '<span style="font-size:9px;color:var(--text-mute)">' + ts + '</span>'
+                        + '<span style="font-size:11px;color:rgba(232,244,255,0.85);font-weight:500">' + _escapeHtml(rec.record_type || '—') + '</span>'
+                        + '<span style="font-size:9px;color:var(--text-mute)">' + _escapeHtml(ts) + '</span>'
                         + '</div>'
                         + '<div style="font-size:9px;color:var(--text-mute)">'
-                        + (rec.runtime_id ? 'Runtime: ' + rec.runtime_id : '')
-                        + (rec.wave ? ' · Wave: ' + rec.wave : '')
-                        + (rec.baseline ? ' · ' + rec.baseline : '')
+                        + (rec.runtime_id ? 'Runtime: ' + _escapeHtml(String(rec.runtime_id)) : '')
+                        + (rec.wave ? ' · Wave: ' + _escapeHtml(String(rec.wave)) : '')
+                        + (rec.baseline ? ' · ' + _escapeHtml(String(rec.baseline)) : '')
                         + '</div>'
-                        + (rec.session_id ? '<div style="font-size:9px;color:#5b6b7c">Session: ' + rec.session_id + '</div>' : '')
+                        + (rec.session_id ? '<div style="font-size:9px;color:#5b6b7c">Session: ' + _escapeHtml(String(rec.session_id)) + '</div>' : '')
                         + '</div>';
                 }).join('');
             })
