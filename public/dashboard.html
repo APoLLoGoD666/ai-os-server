@@ -23393,7 +23393,7 @@ function _ftStageColor(stage) {
 
 function _ftTruncate(s, n) { return (!s||s.length<=n) ? (s||'') : s.slice(0,n) + '…'; }
 
-function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function _esc(s) { return escapeHtml(s); }
 
 var _ftLendersRaw = [];
 var _ftLenderTierFilter = 'all';
@@ -36219,7 +36219,7 @@ window.apexFileDropHandler = function(e){
         if (s < 86400) return Math.floor(s / 3600) + 'h ago';
         return Math.floor(s / 86400) + 'd ago';
     }
-    function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function _esc(s) { return escapeHtml(s); }
     function _dur(ms) { if (!ms) return ''; if (ms < 1000) return ms + 'ms'; return (ms/1000).toFixed(1)+'s'; }
 
     var TIERS = [
@@ -40230,9 +40230,7 @@ window.apexFileDropHandler = function(e){
     };
 
     // ── Escape helper ──────────────────────────────────────────────────────────
-    function _esc(s) {
-        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    function _esc(s) { return escapeHtml(s); }
 
     // ── Provenance badge ───────────────────────────────────────────────────────
     function _badge(type) {
@@ -40816,9 +40814,7 @@ window.apexFileDropHandler = function(e){
         }, delay || 12);
     }
 
-    function _esc(s) {
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    }
+    function _esc(s) { return escapeHtml(s); }
 
     function _buildTelemetryContext(t) {
         if (!t || !t.ok) return '';
@@ -41419,7 +41415,7 @@ var TOOLS=[{"name":"Zapier","slug":"zapier","color":"FF4A00","cat":"Automation",
         return '<svg viewBox="0 0 24 24" width="32" height="32" fill="#' + color + '" xmlns="http://www.w3.org/2000/svg"><path d="' + path + '"/></svg>';
     }
 
-    function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function _esc(s) { return escapeHtml(s); }
 
     function _render() {
         var wrap = document.getElementById('tl-grid');
@@ -42145,9 +42141,7 @@ _loadConnections();
         }).join('');
     }
 
-    function _esc(s) {
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    function _esc(s) { return escapeHtml(s); }
 
     function podLoad() {
         if (_podLoaded) return;
