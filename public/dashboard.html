@@ -6639,6 +6639,7 @@ nav.bottom-nav {
 }
 
 .send-btn:hover { background: var(--ax-acc2) !important; }
+.send-btn:focus-visible { outline: 2px solid var(--ax-acc) !important; outline-offset: 2px !important; }
 
 .mic-btn {
   background: var(--ax-s2) !important;
@@ -10110,7 +10111,7 @@ input:focus:not(:focus-visible) {
                         _render();
                     };
                     window.netCalGoMonth=function(m){_s.m=m;_s.view='month';_render();};
-                    window.netCalGoDay=function(d){_s.d=d;_s.view='day';_render();};
+                    window.netCalGoDay=function(d){var daysInMonth=new Date(_s.y,_s.m,0).getDate();_s.d=Math.min(Math.max(1,d),daysInMonth);_s.view='day';_render();};
                     _init();
                     if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',_render);}else{_render();}
                     var _cp=document.getElementById('page-communication');
@@ -14944,6 +14945,7 @@ const _isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 
 let autoListen          = _isTouchDevice;
 window._apexSetAutoListen = function(v) { autoListen = v; };
 let lastSendWasVoice    = false;
+let _chatSending        = false;
 let cachedTasks         = [];
 let cachedNotifications = [];
 let srec                = null;   // SpeechRecognition instance
@@ -16524,7 +16526,7 @@ async function startVoicePipeline() {
             }
         } else {
             if (_interruptAccum !== null) {
-                _interruptAccum = (_interruptAccum + ' ' + transcript).trim();
+                _interruptAccum = (_interruptAccum + ' ' + transcript).trim().slice(0, 8000);
                 clearTimeout(_interruptSendTimer);
                 _interruptSendTimer = setTimeout(_flushInterruptAccum, 300);
                 return;
@@ -16917,6 +16919,8 @@ function renderChatMessage(role, message, opts) {
     const raw = String(message || "");
     const bubble = document.createElement("div");
     bubble.className = `chat-bubble ${role}`;
+    bubble.setAttribute('role', 'article');
+    bubble.setAttribute('aria-label', role === 'user' ? 'You' : role === 'system' ? 'System' : 'APEX');
 
     if (role === "user" || role === "system") {
         bubble.textContent = raw;
@@ -17023,6 +17027,8 @@ async function sendApprovalDecision(decision) {
 
 async function sendChatCommandFromText(command, options = {}) {
     const { silent = false } = options;
+    if (!silent && _chatSending) return;
+    if (!silent) _chatSending = true;
     const wasVoice = lastSendWasVoice;
     lastSendWasVoice = false;
 
@@ -17060,6 +17066,7 @@ async function sendChatCommandFromText(command, options = {}) {
 
         setConnStatus(true);
         _smartRefresh(command);
+        _chatSending = false;
         return data;
     } catch (error) {
         hideTypingIndicator();
@@ -17071,6 +17078,7 @@ async function sendChatCommandFromText(command, options = {}) {
         }
         setOrbState("ready");
         setConnStatus(false);
+        _chatSending = false;
         throw error;
     }
 }
@@ -19291,13 +19299,15 @@ var _moodFaces = ['😞','😕','😐','🙂','😊'];
 function initMoodSelector() {
     var container = document.getElementById('moodFacesRow');
     if (!container) return;
+    container.setAttribute('role', 'radiogroup');
+    container.setAttribute('aria-label', 'Mood score');
     container.innerHTML = _moodFaces.map(function(f, i) {
-        return '<button class="mood-face" data-fn="selectMood" data-args=\'[' + ((i+1)*2) + ',"__this__"]\' aria-label="Mood ' + ((i+1)*2) + ' out of 10">' + f + '</button>';
+        return '<button class="mood-face" role="radio" aria-checked="false" data-fn="selectMood" data-args=\'[' + ((i+1)*2) + ',"__this__"]\' aria-label="Mood ' + ((i+1)*2) + ' out of 10">' + f + '</button>';
     }).join('');
 }
 window.selectMood = async function(score, btn) {
-    document.querySelectorAll('.mood-face').forEach(function(b) { b.classList.remove('selected'); });
-    if (btn) btn.classList.add('selected');
+    document.querySelectorAll('.mood-face').forEach(function(b) { b.classList.remove('selected'); b.setAttribute('aria-checked','false'); });
+    if (btn) { btn.classList.add('selected'); btn.setAttribute('aria-checked','true'); }
     var disp = document.getElementById('moodScoreDisplay');
     if (disp) disp.textContent = score + '/10';
     try {
@@ -19392,7 +19402,7 @@ async function refreshBizCrmPanel() {
             var lc = c.updated_at ? new Date(c.updated_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) : '—';
             return '<tr><td style="color:var(--text)">' + escapeHtml(c.name) + '</td><td><span class="ds-badge ' + tone + '">' + escapeHtml(c.stage) + '</span></td><td class="t-mono">' + val + '</td><td class="t-mono">' + lc + '</td><td><span class="ds-badge ' + tone + '">' + fu + '</span></td></tr>';
         }).join('');
-    } catch (_) {}
+    } catch (e) { tbody.innerHTML = '<tr><td colspan="5" class="apex-empty-state apex-empty-error">Failed to load clients: ' + escapeHtml(e.message||'network error') + '</td></tr>'; showToast('CRM load failed', 'error'); }
 }
 async function refreshBizProjectsPanel() {
     var panel = document.getElementById('bizProjectsPanel');
@@ -19406,7 +19416,7 @@ async function refreshBizProjectsPanel() {
             var pct = p.progress_pct || 0;
             return '<div style="background:var(--surface-2);border:1px solid var(--border);border-left:2px solid var(--' + tone + ');border-radius:8px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="t-h3">' + escapeHtml(p.name) + '</span><span class="ds-badge ' + tone + '">' + escapeHtml(p.status||'active') + '</span></div><div class="ds-bar ' + tone + '" style="--pct:' + pct + '%"></div></div>';
         }).join('');
-    } catch (_) {}
+    } catch (e) { panel.innerHTML = '<div class="apex-empty-state apex-empty-error">Failed to load projects: ' + escapeHtml(e.message||'network error') + '</div>'; showToast('Projects load failed', 'error'); }
 }
 async function refreshBizDocumentsPanel() {
     var panel = document.getElementById('bizDocumentsPanel');
@@ -19420,7 +19430,7 @@ async function refreshBizDocumentsPanel() {
             var dt = doc.created_at ? new Date(doc.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}) : '—';
             return '<div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;margin-bottom:4px"><span style="width:18px;height:22px;border-radius:2px;background:var(--surface-3);border:1px solid var(--border);display:block"></span><span class="t-small" style="color:var(--text)">' + escapeHtml(doc.name) + '</span><span class="ds-badge ' + tone + '">' + escapeHtml(doc.status||'') + '</span><span class="t-mono" style="color:var(--text-mute)">' + dt + '</span></div>';
         }).join('');
-    } catch (_) {}
+    } catch (e) { panel.innerHTML = '<div class="apex-empty-state apex-empty-error">Failed to load documents: ' + escapeHtml(e.message||'network error') + '</div>'; showToast('Documents load failed', 'error'); }
 }
 async function refreshBizProposalsPanel() {
     var panel = document.getElementById('bizProposalsPanel');
@@ -19433,7 +19443,7 @@ async function refreshBizProposalsPanel() {
             var tone = STATUS_TONE[p.status] || 'grey';
             return '<div style="background:var(--surface-2);border:1px solid var(--border);border-left:2px solid var(--' + tone + ');border-radius:8px;padding:10px;margin-bottom:4px"><div class="t-h3">' + escapeHtml(p.title||p.name||'Proposal') + '</div><div class="t-small">' + escapeHtml(p.status||'draft') + (p.value ? ' · £' + Number(p.value).toLocaleString() : '') + '</div></div>';
         }).join('');
-    } catch (_) {}
+    } catch (e) { panel.innerHTML = '<div class="apex-empty-state apex-empty-error">Failed to load proposals: ' + escapeHtml(e.message||'network error') + '</div>'; showToast('Proposals load failed', 'error'); }
 }
 _addInterval(refreshBizCrmPanel, 120000);
 _addInterval(refreshBizProjectsPanel, 120000);
@@ -21905,9 +21915,13 @@ function _finSort(col) {
 }
 
 // Export CSV
+var _finExporting = false;
 function _finExportCSV() {
+    if (_finExporting) return;
+    _finExporting = true;
+    setTimeout(function(){ _finExporting = false; }, 2000);
     var txns = _finFilterByRange(_finAllTxns);
-    if (!txns.length) { _finToast('No transactions to export'); return; }
+    if (!txns.length) { _finToast('No transactions to export'); _finExporting = false; return; }
     var rows = [['Date','Description','Category','Type','Amount']];
     txns.forEach(function(t) {
         rows.push([t.date||'', (t.description||'').replace(/,/g,''), t.clean_category||t.category||'', t.type||'', parseFloat(t.amount||0).toFixed(2)]);
