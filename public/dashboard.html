@@ -12307,7 +12307,7 @@ if(pipe){
                         <button class="biz-dtab" data-tab="docs"      onclick="bizSwitchTab('docs')">DOCS</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-deals" onclick="bizSwitchTab('ft-deals');fetchFTProjects(true);fetchFTDeals();_ftFundedOnSwitch()" style="display:none">PIPELINE</button>
                         <button class="biz-dtab ft-only-tab" data-tab="ft-crm"   onclick="bizSwitchTab('ft-crm');_ftLendersOnSwitch()"             style="display:none">LENDERS</button>
-                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary()"               style="display:none">INTEL</button>
+                        <button class="biz-dtab ft-only-tab" data-tab="ft-intel" onclick="bizSwitchTab('ft-intel');fetchFTSummary();fetchFTProjects(true)" style="display:none">INTEL</button>
                     </div>
 
                     <!-- OVERVIEW tab: approvals -->
@@ -22786,6 +22786,7 @@ function fetchFTProjects(silent) {
                 panel.innerHTML = '<div style="color:var(--text-faint);font-size:11px;padding:8px 0">' + (d.reason === 'not_authenticated' ? 'Connect CRM first.' : 'Could not load companies.') + '</div>';
                 return;
             }
+            _ftCompanyDetails = {};
             _ftCompaniesData = d;
             _renderFTCompanies(panel, d.companies, d.unlinked_tasks);
             var syncEl = document.getElementById('ft-co-sync-label');
@@ -22807,6 +22808,19 @@ function fetchFTProjects(silent) {
             if (cv)  cv.textContent  = overdue > 0 ? overdue : '0';
             var pipeTab = document.querySelector('#biz-tab-bar .biz-dtab[data-tab="ft-deals"]');
             if (pipeTab && liveDeals > 0) pipeTab.textContent = 'PIPELINE · ' + liveDeals;
+            // Patch INTEL breakdown with fresh company counts if that tab is currently visible
+            var bkEl = document.getElementById('ft-intel-breakdown');
+            if (bkEl) {
+                var _act = d.companies.filter(function(c){return c.status==='active';}).length;
+                var _pro = d.companies.filter(function(c){return c.status==='prospect';}).length;
+                var _fun = d.companies.filter(function(c){return c.status==='past_client';}).length;
+                bkEl.innerHTML = '<div class="ft-detail-sec" style="margin-top:14px">Company Breakdown</div>'
+                    + '<div class="ft-metric-grid" style="grid-template-columns:repeat(3,1fr)">'
+                    + '<div class="ft-metric-card ft-metric-card-amber"><div class="ft-metric-label">Active</div><div class="ft-metric-val ds-tabnum" style="color:var(--amber)">'+_act+'</div><div class="ft-metric-sub">with live deals</div></div>'
+                    + '<div class="ft-metric-card ft-metric-card-cyan"><div class="ft-metric-label">Prospects</div><div class="ft-metric-val ds-tabnum" style="color:var(--cyan)">'+_pro+'</div><div class="ft-metric-sub">in conversation</div></div>'
+                    + '<div class="ft-metric-card ft-metric-card-green"><div class="ft-metric-label">Funded</div><div class="ft-metric-val ds-tabnum" style="color:var(--green)">'+_fun+'</div><div class="ft-metric-sub">past clients</div></div>'
+                    + '</div>';
+            }
         })
         .catch(function() { if (!silent) panel.innerHTML = '<div class="ds-error-msg">Could not load companies.</div>'; });
 }
@@ -23701,6 +23715,7 @@ function fetchFTSummary() {
             if (panel) {
                 var _cos2 = _ftCompaniesData.companies || [];
                 var _html2 = _renderFTIntel(s);
+                _html2 += '<div id="ft-intel-breakdown">';
                 if (_cos2.length) {
                     var _act2 = _cos2.filter(function(c){return c.status==='active';}).length;
                     var _pro2 = _cos2.filter(function(c){return c.status==='prospect';}).length;
@@ -23712,6 +23727,7 @@ function fetchFTSummary() {
                         + '<div class="ft-metric-card ft-metric-card-green"><div class="ft-metric-label">Funded</div><div class="ft-metric-val ds-tabnum" style="color:var(--green)">'+_fun2+'</div><div class="ft-metric-sub">past clients</div></div>'
                         + '</div>';
                 }
+                _html2 += '</div>';
                 panel.innerHTML = _html2;
             }
         })
