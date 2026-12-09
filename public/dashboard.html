@@ -12413,7 +12413,7 @@ if(pipe){
                                 </div>
                             </div>
                             <div id="taskAddRow" style="display:none;gap:6px;margin-bottom:6px">
-                                <input id="taskAddInput" class="ds-input" placeholder="Task description&#8230;">
+                                <input id="taskAddInput" class="ds-input" placeholder="Task description&#8230;" maxlength="2000">
                                 <button class="ds-btn xs green" data-fn="addTaskFromInput">Save</button>
                             </div>
                             <div id="bizTaskQueue" style="display:flex;flex-direction:column;gap:6px">
@@ -17984,7 +17984,7 @@ function toggleTaskAddRow() {
 
 async function addTaskFromInput() {
     const inp = document.getElementById('taskAddInput');
-    const title = (inp?.value || '').trim();
+    const title = (inp?.value || '').trim().slice(0, 2000);
     if (!title) return;
     try {
         const data = await fetchJson('/api/tasks/add', {
@@ -24025,8 +24025,8 @@ function _ftToast(msg) { showToast(msg, 'success'); }
 function _ftAfterTaskComplete(coKey) {
     _ftToast('Task completed ✓');
     setTimeout(function() {
-        fetchFTProjects();
-        fetchFTTasks();
+        fetchFTProjects(true);
+        fetchFTTasks(true);
     }, 400);
 }
 
@@ -28913,21 +28913,53 @@ window.apexFileDropHandler = function(e){
     }
     window.actnCancelBatch = actnCancelBatch;
 
+    var _actnBatchInFlight = false;
     function actnBatchApprove() {
+        if (_actnBatchInFlight) return;
         var ids = Array.from(_actnBatchSel);
         if (!ids.length) { if (window._apexToast) window._apexToast('Select tasks first', 'info'); return; }
+        _actnBatchInFlight = true;
+        var approveBtn = document.querySelector('[data-fn="actnBatchApprove"]');
+        var rejectBtn  = document.querySelector('[data-fn="actnBatchReject"]');
+        if (approveBtn) { approveBtn.disabled = true; approveBtn.textContent = 'Approving…'; }
+        if (rejectBtn)  rejectBtn.disabled = true;
         Promise.all(ids.map(function(id) {
             return fetch('/api/tasks/approve', { method: 'POST', headers: Object.assign({'Content-Type':'application/json'}, _h()), body: JSON.stringify({ taskId: parseInt(id, 10) || id }) }).catch(function(){});
-        })).then(function() { actnCancelBatch(); setTimeout(_actnLoadPending, 400); if (window._apexToast) window._apexToast(ids.length + ' approved', 'success'); });
+        })).then(function() {
+            actnCancelBatch(); setTimeout(_actnLoadPending, 400);
+            if (window._apexToast) window._apexToast(ids.length + ' approved', 'success');
+        }).catch(function(e) {
+            if (window._apexToast) window._apexToast('Batch approve failed: ' + (e && e.message || 'unknown'), 'error');
+        }).finally(function() {
+            _actnBatchInFlight = false;
+            if (approveBtn) { approveBtn.disabled = false; approveBtn.textContent = 'Approve All'; }
+            if (rejectBtn)  rejectBtn.disabled = false;
+        });
     }
     window.actnBatchApprove = actnBatchApprove;
 
     function actnBatchReject() {
+        if (_actnBatchInFlight) return;
         var ids = Array.from(_actnBatchSel);
         if (!ids.length) { if (window._apexToast) window._apexToast('Select tasks first', 'info'); return; }
+        if (!confirm('Reject ' + ids.length + ' task' + (ids.length > 1 ? 's' : '') + '?')) return;
+        _actnBatchInFlight = true;
+        var approveBtn = document.querySelector('[data-fn="actnBatchApprove"]');
+        var rejectBtn  = document.querySelector('[data-fn="actnBatchReject"]');
+        if (rejectBtn)  { rejectBtn.disabled = true; rejectBtn.textContent = 'Rejecting…'; }
+        if (approveBtn) approveBtn.disabled = true;
         Promise.all(ids.map(function(id) {
             return fetch('/api/tasks/reject', { method: 'POST', headers: Object.assign({'Content-Type':'application/json'}, _h()), body: JSON.stringify({ taskId: id }) }).catch(function(){});
-        })).then(function() { actnCancelBatch(); setTimeout(_actnLoadPending, 400); if (window._apexToast) window._apexToast(ids.length + ' rejected', 'info'); });
+        })).then(function() {
+            actnCancelBatch(); setTimeout(_actnLoadPending, 400);
+            if (window._apexToast) window._apexToast(ids.length + ' rejected', 'info');
+        }).catch(function(e) {
+            if (window._apexToast) window._apexToast('Batch reject failed: ' + (e && e.message || 'unknown'), 'error');
+        }).finally(function() {
+            _actnBatchInFlight = false;
+            if (rejectBtn)  { rejectBtn.disabled = false; rejectBtn.textContent = 'Reject All'; }
+            if (approveBtn) approveBtn.disabled = false;
+        });
     }
     window.actnBatchReject = actnBatchReject;
 
@@ -31151,6 +31183,7 @@ window.apexFileDropHandler = function(e){
         });
     }
 
+    var _memSemanticCtrl = null;
     function _loadMemorySemantic(q) {
         var el = document.getElementById('memSemanticList');
         var countEl = document.getElementById('memSemanticCount');
@@ -31161,9 +31194,11 @@ window.apexFileDropHandler = function(e){
             window.setState(el, 'empty', { message: 'Search facts APEX knows about you…' });
             return;
         }
+        if (_memSemanticCtrl) { try { _memSemanticCtrl.abort(); } catch(_) {} }
+        _memSemanticCtrl = new AbortController();
         window.setState(el, 'loading');
         var url = '/api/memory/semantic/search?q=' + encodeURIComponent(q) + '&limit=20';
-        fetch(url, { headers: _h() }).then(function(r) { return r.json(); }).then(function(d) {
+        fetch(url, { headers: _h(), signal: _memSemanticCtrl.signal }).then(function(r) { return r.json(); }).then(function(d) {
             var items = (d && (d.data || d.results || d.facts)) || [];
             if (!Array.isArray(items)) items = [];
             if (countEl) countEl.textContent = items.length + (items.length === 1 ? ' fact' : ' facts');
@@ -31181,7 +31216,8 @@ window.apexFileDropHandler = function(e){
                 '</div>';
             }).join('');
             window.setState(el, 'ready', { html: html });
-        }).catch(function() {
+        }).catch(function(e) {
+            if (e && e.name === 'AbortError') return;
             window.setState(el, 'failed', { message: 'Facts unavailable.', retryFn: 'memoryRefresh()' });
         });
     }
@@ -31318,25 +31354,31 @@ window.apexFileDropHandler = function(e){
 
         // Fetch health for DB / AI / Version
         try {
-            fetch('/health').then(function(r){ return r.json(); }).then(function(d){
+            var _healthCtrl = new AbortController();
+            var _healthTimeout = setTimeout(function() { _healthCtrl.abort(); }, 8000);
+            fetch('/health', { signal: _healthCtrl.signal }).then(function(r){ return r.json(); }).then(function(d){
+                clearTimeout(_healthTimeout);
                 var dbEl  = document.getElementById('settings-db');
                 var aiEl  = document.getElementById('settings-ai');
                 var verEl = document.getElementById('settings-version');
+                var ok = d && d.ok !== false;
                 if (dbEl) {
-                    dbEl.textContent = d && d.db ? 'Connected' : 'Offline';
-                    dbEl.style.color = d && d.db ? 'var(--green)' : 'var(--red, #ff5d7a)';
+                    dbEl.textContent = (ok && d.db) ? 'Connected' : 'Offline';
+                    dbEl.style.color = (ok && d.db) ? 'var(--green)' : 'var(--red, #ff5d7a)';
                 }
                 if (aiEl) {
-                    var aiOk = d && (d.ai || d.status === 'ok');
+                    var aiOk = ok && (d.ai || d.status === 'ok');
                     aiEl.textContent = aiOk ? 'Connected' : 'Offline';
                     aiEl.style.color = aiOk ? 'var(--green)' : 'var(--red, #ff5d7a)';
                 }
                 if (verEl) verEl.textContent = (d && (d.version || d.commit)) || '—';
-            }).catch(function(){
+            }).catch(function(e){
+                clearTimeout(_healthTimeout);
                 var dbEl  = document.getElementById('settings-db');
                 var aiEl  = document.getElementById('settings-ai');
-                if (dbEl) { dbEl.textContent = 'Offline'; dbEl.style.color = 'var(--red, #ff5d7a)'; }
-                if (aiEl) { aiEl.textContent = 'Offline'; aiEl.style.color = 'var(--red, #ff5d7a)'; }
+                var msg = (e && e.name === 'AbortError') ? 'Timeout' : 'Offline';
+                if (dbEl) { dbEl.textContent = msg; dbEl.style.color = 'var(--red, #ff5d7a)'; }
+                if (aiEl) { aiEl.textContent = msg; aiEl.style.color = 'var(--red, #ff5d7a)'; }
             });
         } catch(_) {}
     };
