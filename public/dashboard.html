@@ -12459,19 +12459,18 @@ if(pipe){
                         <!-- search + filter -->
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
                             <div class="ft-filter-bar" style="margin-bottom:0;flex:1">
-                            <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders" style="font-size:11px">
-                            <div style="display:flex;gap:3px;padding:3px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:7px;flex-shrink:0">
-                                <button class="ds-btn xs ft-tier-active" id="ft-ltier-all"  onclick="_ftLenderTier('all')"     style="font-size:8px;letter-spacing:.08em">ALL</button>
-                                <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')"  style="font-size:8px;letter-spacing:.08em;color:#06b6d4">T1</button>
-                                <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')"  style="font-size:8px;letter-spacing:.08em;color:#f59e0b">T2</button>
-                                <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')"  style="font-size:8px;letter-spacing:.08em">T3</button>
-                                <button class="ds-btn xs" id="ft-ltier-sec"  onclick="_ftLenderTier('Secured')" style="font-size:8px;letter-spacing:.08em;color:#a78bfa">SEC</button>
+                                <input id="ft-lender-search" type="text" placeholder="Search lenders…" oninput="_ftLenderFilter()" class="ds-input" aria-label="Search lenders" style="font-size:11px">
+                                <div style="display:flex;gap:3px;padding:3px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:7px;flex-shrink:0">
+                                    <button class="ds-btn xs ft-tier-active" id="ft-ltier-all"  onclick="_ftLenderTier('all')"     style="font-size:8px;letter-spacing:.08em">ALL</button>
+                                    <button class="ds-btn xs" id="ft-ltier-t1"   onclick="_ftLenderTier('Tier 1')"  style="font-size:8px;letter-spacing:.08em;color:#06b6d4">T1</button>
+                                    <button class="ds-btn xs" id="ft-ltier-t2"   onclick="_ftLenderTier('Tier 2')"  style="font-size:8px;letter-spacing:.08em;color:#f59e0b">T2</button>
+                                    <button class="ds-btn xs" id="ft-ltier-t3"   onclick="_ftLenderTier('Tier 3')"  style="font-size:8px;letter-spacing:.08em">T3</button>
+                                    <button class="ds-btn xs" id="ft-ltier-sec"  onclick="_ftLenderTier('Secured')" style="font-size:8px;letter-spacing:.08em;color:#a78bfa">SEC</button>
+                                </div>
                             </div>
-                        </div>
-                            </div></div>
                             <span id="ft-lenders-sync-label" style="font:400 9px/1 'JetBrains Mono',monospace;color:rgba(255,255,255,0.18);white-space:nowrap;flex-shrink:0"></span>
                         </div>
-                        <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px"><div class="ds-loading-msg">Loading lenders&hellip;</div></div>
+                        <div id="ft-lenders-panel" style="display:flex;flex-direction:column;gap:1px"></div>
                     </div>
 
                     <!-- ══ FUNDING TIME: PIPELINE TAB ══ -->
